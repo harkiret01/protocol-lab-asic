@@ -19,12 +19,16 @@ See [instruction semantics](docs/architecture.md), [host interface](docs/host.md
 With Python3 and Icarus Verilog on PATH:
 
 ```sh
-python verification/run.py --suite all
+python physical/fetch_sram_views.py --models-only
+python verification/run.py --suite all --timeout 300
 python tools/differential.py
 python tools/plasm.py asm programs/uart_tx.plasm -o build/uart_tx.hex
 ```
 
 The runner supports `--tool-dir /path/to/oss-cad-suite`. Independent benches check instruction semantics, FIFO boundaries, protocol wires and the host-facing top. Results contain source/program hashes and tool output. They are simulation evidence, not analog timing proof.
+
+See [all verification commands and evidence scopes](verification/README.md),
+including the [withheld workload reproduction](docs/review/HELDOUT_CONTRACT.md).
 
 Generic synthesis screening requires Yosys and PyYAML:
 
@@ -35,6 +39,9 @@ python physical/run_synthesis.py
 The manually dispatched `gds` workflow runs the pinned official Tiny Tapeout implementation, precheck and gate-level flow. A configured workflow is not evidence that those stages passed; consult actual run artifacts.
 
 ## Evidence and review
+
+See [the recorded protocol demonstration](docs/DEMONSTRATION.md) for the
+software-only extension, response window and bounded timeout waveforms.
 
 Each specialist records the papers/projects studied and which ideas were adopted or rejected in [research notes](docs/research/). This is source-grounded preparation for the agents, not model-weight training. The independent reviewer owns [release gates](docs/review/REVIEW_GATES.md) and records unresolved findings. Evidence is scoped to exact revisions; reports from a previous source revision are not final sign-off.
 

@@ -3,6 +3,7 @@
 Run these commands from the repository root with Python 3, Icarus Verilog and Yosys available. Native scripts use only Python's standard library. On Windows, `--tool-dir` can identify an OSS CAD Suite installation; `run.py` also discovers the workspace's `work/tools/oss-cad-suite`. This checkout's portable tool setup required its runtime DLLs to be accessible beside executables/plugins.
 
 ```sh
+python physical/fetch_sram_views.py --models-only
 python verification/run.py --suite all --timeout 300
 python tools/differential.py
 python verification/mutate.py --timeout 300
@@ -10,6 +11,8 @@ python verification/reviewer_mutations.py
 python verification/service.py
 python verification/formal.py
 python verification/formal_control.py
+python verification/reviewer_heldout.py programs/pulse_uart_heldout.hex --timeout 600 --build-dir build/heldout-complete
+python verification/evidence_index.py
 ```
 
 `--suite core`, `core256`, `fifo`, `protocols`, `top`, `top_sram`, or `timer` selects one native testbench. `core` uses 64 instruction words; `core256` repeats the same boundary/semantic checks at the final 256-word capacity. `top_sram` uses the real IHP functional model with `SIM`, `FUNCTIONAL` and `PL_USE_IHP_SRAM`, not the synthesis black box. Supply `--pdk-model-dir` containing `RM_IHPSG13_1P_256x32_c2_bm_bist.v` and `RM_IHPSG13_1P_core_behavioral_bm_bist.v`; the runner also discovers `build/pdk/sram` or the workspace's `work/pdk/sram`.

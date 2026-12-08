@@ -1,0 +1,13 @@
+{
+  "source_trace": "evidence/functional/heldout-complete/external_pins.csv",
+  "trace_sha256": "fa1e6d7d75bc8ec3b56e718f7539af012d6e18029ad78bce99fb547d13742f35",
+  "script_sha256": "d6c991db58aa9b707ccdb0e91d548bc7face6fe792b70c00bfd65c110f7fa5d4",
+  "matplotlib": "3.11.2",
+  "cases": [
+    319,
+    517
+  ],
+  "response_delay_cycles": 62.56004000008106,
+  "fault_delay_cycles": 466.560039999485,
+  "scope": "Plots of recorded digital external pins, not fabricated silicon or analog measurements."
+}
