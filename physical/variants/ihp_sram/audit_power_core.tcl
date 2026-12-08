@@ -32,7 +32,7 @@ proc pl_run_sram_power_audit {gds lef report_dir} {
     if {$count != 2} {error "Expected two SRAM instances, found $count"}
     puts "%OL_END_REPORT"
     puts "%OL_CREATE_REPORT sram_obstruction_correction.rpt"
-    pl_correct_empty_sram_obstructions $macro $gds $lef
+    pl_correct_empty_sram_obstructions $macro $gds $lef $report_dir
     puts "%OL_END_REPORT"
     foreach net {VPWR VGND} {
         # No floorplanning mode, no terminal skipping, no caught failures.

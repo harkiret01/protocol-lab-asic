@@ -1,6 +1,78 @@
 # Review of bounded SRAM power-audit correction
 
-Decision: **accepted for diagnostic replay, pending actual runtime results.** No blocking static implementation defect was found. This is not a power-grid pass or permission to treat the earlier failed GDS run as successful.
+Initial decision: **accepted for diagnostic replay, pending actual runtime results.** The initial static review did not find a blocking defect. Runtime subsequently exposed an OpenDB API misuse; the initial implementation is **not accepted for production flow**. This is not a power-grid pass or permission to treat the earlier failed GDS run as successful.
+
+## Runtime finding PHYREV-003 — HIGH, OPEN
+
+Diagnostic replay `48045849920` reported 17 original obstruction rectangles
+replaced by 34 pieces, but then reproduced the same 34 PSM instance-short markers.
+The base mode failed; negative controls did not execute. The reviewer independently
+confirmed the physical specialist's diagnosis in pinned OpenROAD commit
+`c4d317e4fa2398b9880920a1411c20258a2175a9`:
+[dbBox.cpp](https://github.com/The-OpenROAD-Project/OpenROAD/blob/c4d317e4fa2398b9880920a1411c20258a2175a9/src/odb/src/db/dbBox.cpp#L1055)
+implements `dbBox::destroy` as a no-op for `dbBoxOwner::MASTER`. The original
+rectangles therefore remain. The PSM obstruction union contains them regardless
+of the newly added pieces. Its per-master obstruction cache is local to the short
+check, not an explanation requiring a broader geometry exception.
+
+The Tcl rectangle subtraction and independent GDS empty-region certificate remain
+valid. Their arithmetic success did not prove that the database mutation occurred.
+The runtime failure must remain archived; the prior static acceptance cannot be
+represented as proof of a working correction. Owner: physical implementation.
+
+A temporary, audit-only LEF/master copy is acceptable to investigate, with exactly
+the same certified subtraction boundaries, only if all of the following hold:
+
+- Original GDS/LEF fingerprints and the complete copied non-OBS content match.
+  Only master identity and the certified Metal4 OBS subtraction may differ.
+- Runtime checks verify the clone's actual obstruction geometry, absence of the
+  original overlapping rectangles and preservation outside the approved windows.
+- Every pin's name, direction, signal type and complete geometry match the original;
+  every instance terminal retains its net, transform, placement and bounding box.
+- Both macro swaps return success, using fresh enumeration after the swap. No
+  unsupported-object failure, missing pin or protection flag is silently bypassed.
+- Original route geometry and source files remain unchanged. No modified ODB/GDS
+  becomes an implementation artifact. The cloned state serves only connectivity
+  diagnostics, not timing or routing qualification.
+- The actual runtime base and both negative controls pass their existing acceptance
+  conditions. Correction counts alone are insufficient.
+
+Independent source inspection of
+[dbInst.cpp](https://github.com/The-OpenROAD-Project/OpenROAD/blob/c4d317e4fa2398b9880920a1411c20258a2175a9/src/odb/src/db/dbInst.cpp#L1135)
+shows `swapMaster` checks terminal names/counts, not geometric equivalence. It
+retains instance-terminal objects while remapping master-terminal indices,
+recomputes the instance box, clears preferred pin-access metadata, and invalidates
+existing terminal iterators. It can fail for hierarchy or protected instances.
+Therefore these invariants need explicit checks; the API name is not evidence
+that they hold. No replacement implementation or runtime pass is approved by
+this investigation alone.
+
+### Replacement source review
+
+The subsequently inspected clone implementation is **accepted for diagnostic
+replay only**. PHYREV-003 remains open pending actual OpenDB execution and the
+base/negative controls. It computes an expected all-layer obstruction list from
+the original database, compares the loaded clone against that list, compares
+complete pin port groups/shapes/types, checks successful swaps and all instance
+terminal net mappings, and compares full before/after DEF serialization after
+normalizing exactly two component master names. These temporary DEF identity
+files are deleted after a successful comparison; they are never production
+implementation outputs. Original GDS/LEF hashes are checked again afterward.
+
+The reviewer executed the actual Tcl LEF-rewrite section with Tcl 8.6.15 on the
+pinned source LEF. Independent Python rectangle subtraction agreed with every
+resulting OBS rectangle on every layer: 1,601 original rectangles became 1,618,
+with exactly 17 originals changed. Every non-OBS source line was identical after
+normalizing the two master identifiers and removing two added provenance-comment
+lines. This check covers source transformation, not `read_lef`, `swapMaster` or
+PSM execution. The source Tcl SHA256 was
+`831427d02a0af5e77897e11cec163148ab1229e0d7a5ce749ed7dbbe415ee458`;
+the generated audit LEF SHA256 was
+`22c199c4405c205434c0bfbcdf23a6b54eede6e4d63f76d38335acb55090c156`.
+
+The following sections preserve the initial subtraction/replay review. Its
+geometry bounds and acceptance predicates remain applicable, while the original
+in-place `dbBox::destroy` implementation is superseded by the clone approach.
 
 The reviewer inspected `.github/workflows/power_audit_replay.yaml`, `physical/replay_power_audit.tcl`, and the three `audit_power`, `audit_power_core` and `audit_obstruction_windows` Tcl files. The correction is justified only by the independently checked regions in [the failure diagnosis](SRAM_POWER_FAILURE_REVIEW.md) and its unchanged geometry certificate.
 

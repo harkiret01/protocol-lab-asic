@@ -26,7 +26,39 @@ proc pl_rect_minus {rect cut} {
     return $out
 }
 
-proc pl_correct_empty_sram_obstructions {master gds lef} {
+proc pl_box_record {box} {
+    if {[$box isVia]} {error "Unexpected via representation in reviewed SRAM abstract"}
+    return [list [[$box getTechLayer] getName] [$box xMin] [$box yMin] [$box xMax] [$box yMax] [$box getMinSpacing] [$box getDesignRuleWidth] [$box getLayerMask]]
+}
+
+proc pl_master_pins {master} {
+    set result {}
+    foreach terminal [$master getMTerms] {
+        set ports {}
+        foreach port [$terminal getMPins] {
+            if {[llength [$port getPolygonGeometry]]} {error "Unexpected SRAM pin polygon representation"}
+            set shapes {}
+            foreach box [$port getGeometry false] {lappend shapes [pl_box_record $box]}
+            lappend ports [lsort $shapes]
+        }
+        lappend result [list [$terminal getName] [$terminal getIoType] [$terminal getSigType] [lsort $ports]]
+    }
+    return [lsort $result]
+}
+
+proc pl_instance_identity {inst} {
+    set box [$inst getBBox]
+    set pins {}
+    foreach terminal [$inst getITerms] {
+        set net [$terminal getNet]
+        set net_name "NULL"
+        if {$net ne "NULL"} {set net_name [$net getName]}
+        lappend pins [list [[$terminal getMTerm] getName] $net_name]
+    }
+    return [list [$inst getName] [$inst getOrient] [$inst getPlacementStatus] [$box xMin] [$box yMin] [$box xMax] [$box yMax] [lsort $pins]]
+}
+
+proc pl_correct_empty_sram_obstructions {master gds lef report_dir} {
     set expected_gds e77a4d177e02541fe6c58351008455f9a05a715b504f8e318599f3d41bf5f959
     set expected_lef 2f1e886f5c363d743da550c5d255b9f31dd62569dda1405a64e2c90b2278127f
     if {[pl_sha256 $gds] ne $expected_gds || [pl_sha256 $lef] ne $expected_lef} {
@@ -52,29 +84,121 @@ proc pl_correct_empty_sram_obstructions {master gds lef} {
     } {
         lappend windows [list [expr {$x0-1}] 39084 [expr {$x1+1}] 45206]
     }
+    # dbBox::destroy is intentionally a no-op for MASTER-owned boxes in this
+    # OpenDB revision. Use the supported LEF-reader/swapMaster path instead.
+    # Build an independent expected geometry directly from the original ODB.
+    set expected_obs {}
+    set expected_pins [pl_master_pins $master]
     set changed 0
-    set pieces_created 0
     foreach box [$master getObstructions false] {
-        if {[$box isVia]} {continue}
-        set layer [$box getTechLayer]
-        if {$layer eq "NULL" || [$layer getName] ne "Metal4"} {continue}
-        set original [list [$box xMin] [$box yMin] [$box xMax] [$box yMax]]
+        set record [pl_box_record $box]
+        if {[lindex $record 0] ne "Metal4"} {lappend expected_obs $record; continue}
+        set original [lrange $record 1 4]
         set pieces [list $original]
         foreach window $windows {
             set next {}
             foreach piece $pieces {lappend next {*}[pl_rect_minus $piece $window]}
             set pieces $next
         }
-        if {$pieces eq [list $original]} {continue}
-        odb::dbBox_destroy $box
-        incr changed
-        foreach piece $pieces {
-            set created [odb::dbBox_create $master $layer {*}$piece]
-            if {$created eq "NULL"} {error "Failed to preserve a remaining SRAM obstruction rectangle"}
-            incr pieces_created
-        }
+        if {$pieces ne [list $original]} {incr changed}
+        foreach piece $pieces {lappend expected_obs [list Metal4 {*}$piece {*}[lrange $record 5 end]]}
     }
     if {$changed != 17} {error "Expected 17 reviewed SRAM obstruction rectangles, changed $changed"}
-    puts "SRAM_OBS_AUDIT_COPY_CORRECTION master=[$master getName] windows=17 original_rectangles=$changed preserved_pieces=$pieces_created"
+
+    file mkdir $report_dir
+    set before_def [file join $report_dir audit_identity_before.def]
+    set after_def [file join $report_dir audit_identity_after.def]
+    if {[file exists $before_def] || [file exists $after_def]} {error "Audit identity scratch paths already exist"}
+    write_def -version 5.8 $before_def
+
+    # Preserve every source line except the isolated master name and the 17
+    # reviewed Metal4 OBS rectangle records. This temporary LEF is audit evidence,
+    # not a replacement for the source view used by placement/routing/streamout.
+    set macro_name [$master getName]
+    set clone_name ${macro_name}__PL_POWER_AUDIT_ONLY
+    set handle [open $lef r]
+    set source_text [read $handle]
+    close $handle
+    set lines [list "# Protocol Lab audit-only derived LEF: renamed master and subtracted 17 independently verified empty OBS windows." "# Original IHP LEF SHA256: $expected_lef. Never use this diagnostic view for placement, routing or GDS streamout."]
+    set in_obs 0
+    set layer ""
+    set source_changes 0
+    set names_changed 0
+    foreach line [split $source_text "\n"] {
+        set trimmed [string trim $line]
+        if {$trimmed eq "MACRO $macro_name"} {set line "MACRO $clone_name"; incr names_changed}
+        if {$trimmed eq "END $macro_name"} {set line "END $clone_name"; incr names_changed}
+        if {$trimmed eq "OBS"} {set in_obs 1}
+        if {$in_obs && $trimmed eq "END"} {set in_obs 0}
+        if {$in_obs && [regexp {^LAYER\s+(\S+)} $trimmed -> next_layer]} {set layer $next_layer}
+        if {$in_obs && $layer eq "Metal4" && [regexp {^RECT\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s+;} $trimmed -> x0 y0 x1 y1]} {
+            set original {}
+            foreach coordinate [list $x0 $y0 $x1 $y1] {lappend original [expr {int(round(1000*$coordinate))}]}
+            set pieces [list $original]
+            foreach window $windows {
+                set next {}
+                foreach piece $pieces {lappend next {*}[pl_rect_minus $piece $window]}
+                set pieces $next
+            }
+            if {$pieces ne [list $original]} {
+                incr source_changes
+                foreach piece $pieces {
+                    set coords {}
+                    foreach coordinate $piece {lappend coords [format %.3f [expr {$coordinate/1000.0}]]}
+                    lappend lines "      RECT [join $coords { }] ;"
+                }
+                continue
+            }
+        }
+        lappend lines $line
+    }
+    if {$names_changed != 2 || $source_changes != 17} {error "Unexpected original LEF structure for bounded audit clone"}
+    file mkdir $report_dir
+    set audit_lef [file join $report_dir ${clone_name}.lef]
+    set handle [open $audit_lef w]
+    fconfigure $handle -translation lf
+    puts -nonewline $handle [join $lines "\n"]
+    close $handle
+    read_lef -library $audit_lef
+    set clone [[ord::get_db] findMaster $clone_name]
+    if {$clone eq "NULL"} {error "Audit-only SRAM master was not loaded"}
+    foreach method {getWidth getHeight getType} {
+        if {[$clone $method] ne [$master $method]} {error "Audit clone changed SRAM $method"}
+    }
+    if {[pl_master_pins $clone] ne $expected_pins} {error "Audit clone changed SRAM pin names, types, port grouping or geometry"}
+    if {[llength [$clone getPolygonObstructions]]} {error "Unexpected audit clone polygon obstructions"}
+    set actual_obs {}
+    foreach box [$clone getObstructions false] {lappend actual_obs [pl_box_record $box]}
+    if {[lsort $actual_obs] ne [lsort $expected_obs]} {error "Audit clone obstruction geometry differs from exact bounded subtraction"}
+
+    set swapped 0
+    foreach inst [$block getInsts] {
+        if {[$inst getMaster] ne $master} {continue}
+        set before [pl_instance_identity $inst]
+        if {![$inst swapMaster $clone]} {error "Audit-only SRAM master swap failed"}
+        if {[pl_instance_identity $inst] ne $before} {error "Audit-only swap changed instance transform or terminal/net assignments"}
+        incr swapped
+    }
+    if {$swapped != 2} {error "Expected two instances of the exact original SRAM master, swapped $swapped"}
+    # Check the entire serialized design, including all signal/supply routing,
+    # after normalizing only the two deliberately changed component master names.
+    write_def -version 5.8 $after_def
+    set handle [open $before_def r]
+    set before_text [read $handle]
+    close $handle
+    set handle [open $after_def r]
+    set after_text [read $handle]
+    close $handle
+    if {[regexp -all -- $clone_name $after_text] != 2} {error "Unexpected audit master references in design serialization"}
+    if {$before_text ne [string map [list $clone_name $macro_name] $after_text]} {
+        error "Audit clone changed physical design beyond the two permitted component master names"
+    }
+    puts "SRAM_AUDIT_ROUTE_IDENTITY_PASS before_def_sha256=[pl_sha256 $before_def] after_def_sha256=[pl_sha256 $after_def] normalized_design=identical"
+    # These files were created by this invocation only; neither is a source view.
+    file delete $before_def $after_def
+    if {[pl_sha256 $gds] ne $expected_gds || [pl_sha256 $lef] ne $expected_lef} {error "Original macro views changed during diagnostic correction"}
+    puts "SRAM_OBS_AUDIT_COPY_CORRECTION master=$macro_name windows=17 original_rectangles=$changed cloned_instances=$swapped"
+    puts "SRAM_AUDIT_MODEL_IDENTITY_PASS pins=identical all_unmodified_obstructions=identical transforms=identical iterm_nets=identical source_views=unchanged"
+    puts "SRAM_AUDIT_ONLY_LEF sha256=[pl_sha256 $audit_lef] path=$audit_lef"
     puts "SRAM_OBS_PINNED_VIEWS gds_sha256=$expected_gds lef_sha256=$expected_lef"
 }
