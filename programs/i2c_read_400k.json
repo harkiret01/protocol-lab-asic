@@ -1,0 +1,432 @@
+{
+  "symbols": {
+    "LOW": 60,
+    "HIGH": 40,
+    "START": 24,
+    "TIMEOUT": 400000,
+    "byte": 8,
+    "bit": 10,
+    "read": 37,
+    "read_bit": 39,
+    "nack": 53,
+    "stop": 54
+  },
+  "listing": [
+    {
+      "address": 0,
+      "word": "10030303",
+      "line": 8,
+      "source": "PINS 3, 3, 3"
+    },
+    {
+      "address": 1,
+      "word": "74061a80",
+      "line": 9,
+      "source": "WAIT HIGH, 0, TIMEOUT"
+    },
+    {
+      "address": 2,
+      "word": "74861a80",
+      "line": 10,
+      "source": "WAIT HIGH, 1, TIMEOUT"
+    },
+    {
+      "address": 3,
+      "word": "6000003c",
+      "line": 11,
+      "source": "DELAY LOW"
+    },
+    {
+      "address": 4,
+      "word": "10020002",
+      "line": 12,
+      "source": "PINS 2, 0, 2"
+    },
+    {
+      "address": 5,
+      "word": "60000018",
+      "line": 13,
+      "source": "DELAY START"
+    },
+    {
+      "address": 6,
+      "word": "10010001",
+      "line": 14,
+      "source": "PINS 1, 0, 1"
+    },
+    {
+      "address": 7,
+      "word": "23000002",
+      "line": 15,
+      "source": "LDI Y, 2"
+    },
+    {
+      "address": 8,
+      "word": "90061a80",
+      "line": 17,
+      "source": "PULL TIMEOUT"
+    },
+    {
+      "address": 9,
+      "word": "21000008",
+      "line": 18,
+      "source": "LDI X, 8"
+    },
+    {
+      "address": 10,
+      "word": "38000001",
+      "line": 20,
+      "source": "OUT MSB, 1"
+    },
+    {
+      "address": 11,
+      "word": "6000003c",
+      "line": 21,
+      "source": "DELAY LOW"
+    },
+    {
+      "address": 12,
+      "word": "10010101",
+      "line": 22,
+      "source": "PINS 1, 1, 1"
+    },
+    {
+      "address": 13,
+      "word": "74061a80",
+      "line": 23,
+      "source": "WAIT HIGH, 0, TIMEOUT"
+    },
+    {
+      "address": 14,
+      "word": "60000028",
+      "line": 24,
+      "source": "DELAY HIGH"
+    },
+    {
+      "address": 15,
+      "word": "10010001",
+      "line": 25,
+      "source": "PINS 1, 0, 1"
+    },
+    {
+      "address": 16,
+      "word": "5100000a",
+      "line": 26,
+      "source": "JMP LOOP, bit"
+    },
+    {
+      "address": 17,
+      "word": "10020202",
+      "line": 27,
+      "source": "PINS 2, 2, 2"
+    },
+    {
+      "address": 18,
+      "word": "6000003c",
+      "line": 28,
+      "source": "DELAY LOW"
+    },
+    {
+      "address": 19,
+      "word": "10010101",
+      "line": 29,
+      "source": "PINS 1, 1, 1"
+    },
+    {
+      "address": 20,
+      "word": "74061a80",
+      "line": 30,
+      "source": "WAIT HIGH, 0, TIMEOUT"
+    },
+    {
+      "address": 21,
+      "word": "60000028",
+      "line": 31,
+      "source": "DELAY HIGH"
+    },
+    {
+      "address": 22,
+      "word": "53200035",
+      "line": 32,
+      "source": "JMP PINHIGH, 1, nack"
+    },
+    {
+      "address": 23,
+      "word": "10010001",
+      "line": 33,
+      "source": "PINS 1, 0, 1"
+    },
+    {
+      "address": 24,
+      "word": "56000008",
+      "line": 34,
+      "source": "JMP YLOOP, byte"
+    },
+    {
+      "address": 25,
+      "word": "55000025",
+      "line": 35,
+      "source": "JMP NONZERO, read"
+    },
+    {
+      "address": 26,
+      "word": "10020202",
+      "line": 36,
+      "source": "PINS 2, 2, 2"
+    },
+    {
+      "address": 27,
+      "word": "6000003c",
+      "line": 37,
+      "source": "DELAY LOW"
+    },
+    {
+      "address": 28,
+      "word": "10010101",
+      "line": 38,
+      "source": "PINS 1, 1, 1"
+    },
+    {
+      "address": 29,
+      "word": "74061a80",
+      "line": 39,
+      "source": "WAIT HIGH, 0, TIMEOUT"
+    },
+    {
+      "address": 30,
+      "word": "6000003c",
+      "line": 40,
+      "source": "DELAY LOW"
+    },
+    {
+      "address": 31,
+      "word": "10020002",
+      "line": 41,
+      "source": "PINS 2, 0, 2"
+    },
+    {
+      "address": 32,
+      "word": "60000018",
+      "line": 42,
+      "source": "DELAY START"
+    },
+    {
+      "address": 33,
+      "word": "10010001",
+      "line": 43,
+      "source": "PINS 1, 0, 1"
+    },
+    {
+      "address": 34,
+      "word": "22000001",
+      "line": 44,
+      "source": "LDI ISR, 1"
+    },
+    {
+      "address": 35,
+      "word": "23000001",
+      "line": 45,
+      "source": "LDI Y, 1"
+    },
+    {
+      "address": 36,
+      "word": "50000008",
+      "line": 46,
+      "source": "JMP byte"
+    },
+    {
+      "address": 37,
+      "word": "22000000",
+      "line": 48,
+      "source": "LDI ISR, 0"
+    },
+    {
+      "address": 38,
+      "word": "21000008",
+      "line": 49,
+      "source": "LDI X, 8"
+    },
+    {
+      "address": 39,
+      "word": "6000003c",
+      "line": 51,
+      "source": "DELAY LOW"
+    },
+    {
+      "address": 40,
+      "word": "10010101",
+      "line": 52,
+      "source": "PINS 1, 1, 1"
+    },
+    {
+      "address": 41,
+      "word": "74061a80",
+      "line": 53,
+      "source": "WAIT HIGH, 0, TIMEOUT"
+    },
+    {
+      "address": 42,
+      "word": "60000028",
+      "line": 54,
+      "source": "DELAY HIGH"
+    },
+    {
+      "address": 43,
+      "word": "48000001",
+      "line": 55,
+      "source": "IN MSB, 1"
+    },
+    {
+      "address": 44,
+      "word": "10010001",
+      "line": 56,
+      "source": "PINS 1, 0, 1"
+    },
+    {
+      "address": 45,
+      "word": "51000027",
+      "line": 57,
+      "source": "JMP LOOP, read_bit"
+    },
+    {
+      "address": 46,
+      "word": "80000000",
+      "line": 58,
+      "source": "PUSH"
+    },
+    {
+      "address": 47,
+      "word": "6000003c",
+      "line": 59,
+      "source": "DELAY LOW"
+    },
+    {
+      "address": 48,
+      "word": "10010101",
+      "line": 60,
+      "source": "PINS 1, 1, 1"
+    },
+    {
+      "address": 49,
+      "word": "74061a80",
+      "line": 61,
+      "source": "WAIT HIGH, 0, TIMEOUT"
+    },
+    {
+      "address": 50,
+      "word": "60000028",
+      "line": 62,
+      "source": "DELAY HIGH"
+    },
+    {
+      "address": 51,
+      "word": "10010001",
+      "line": 63,
+      "source": "PINS 1, 0, 1"
+    },
+    {
+      "address": 52,
+      "word": "50000036",
+      "line": 64,
+      "source": "JMP stop"
+    },
+    {
+      "address": 53,
+      "word": "22000001",
+      "line": 66,
+      "source": "LDI ISR, 1"
+    },
+    {
+      "address": 54,
+      "word": "10010001",
+      "line": 68,
+      "source": "PINS 1, 0, 1"
+    },
+    {
+      "address": 55,
+      "word": "10020002",
+      "line": 69,
+      "source": "PINS 2, 0, 2"
+    },
+    {
+      "address": 56,
+      "word": "6000003c",
+      "line": 70,
+      "source": "DELAY LOW"
+    },
+    {
+      "address": 57,
+      "word": "10010101",
+      "line": 71,
+      "source": "PINS 1, 1, 1"
+    },
+    {
+      "address": 58,
+      "word": "74061a80",
+      "line": 72,
+      "source": "WAIT HIGH, 0, TIMEOUT"
+    },
+    {
+      "address": 59,
+      "word": "60000028",
+      "line": 73,
+      "source": "DELAY HIGH"
+    },
+    {
+      "address": 60,
+      "word": "10020202",
+      "line": 74,
+      "source": "PINS 2, 2, 2"
+    },
+    {
+      "address": 61,
+      "word": "6000003c",
+      "line": 75,
+      "source": "DELAY LOW"
+    },
+    {
+      "address": 62,
+      "word": "80000000",
+      "line": 76,
+      "source": "PUSH"
+    },
+    {
+      "address": 63,
+      "word": "00000000",
+      "line": 77,
+      "source": "HALT"
+    }
+  ],
+  "words": 64,
+  "address_width": 6,
+  "owner": 3,
+  "open_drain": 3,
+  "tx_bytes": 3,
+  "rx_bytes": 2,
+  "tx_example": [
+    160,
+    16,
+    161
+  ],
+  "rx_example": [
+    90,
+    0
+  ],
+  "result": "success [data,0]; address/register NACK [1]; missing SCL high fault4",
+  "protocol": "I2C single-controller register write + repeated START + one-byte read",
+  "target_mode_hz": 400000,
+  "timing_minimum_ticks": {
+    "low": 60,
+    "high": 40,
+    "start": 24
+  },
+  "excludes": [
+    "multi-controller arbitration",
+    "10-bit addresses",
+    "multi-byte read",
+    "electrical compliance claim"
+  ],
+  "padded_words": 64,
+  "clock_hz": 40000000,
+  "status": "generated; consult verification evidence for tested capabilities"
+}

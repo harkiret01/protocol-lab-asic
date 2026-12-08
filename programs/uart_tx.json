@@ -1,0 +1,92 @@
+{
+  "symbols": {
+    "BIT": 347,
+    "bits": 5
+  },
+  "listing": [
+    {
+      "address": 0,
+      "word": "90061a80",
+      "line": 3,
+      "source": "PULL 400000"
+    },
+    {
+      "address": 1,
+      "word": "21000008",
+      "line": 4,
+      "source": "LDI X, 8"
+    },
+    {
+      "address": 2,
+      "word": "10010101",
+      "line": 5,
+      "source": "PINS 1, 1, 1"
+    },
+    {
+      "address": 3,
+      "word": "a0000000",
+      "line": 6,
+      "source": "MARK"
+    },
+    {
+      "address": 4,
+      "word": "10010001",
+      "line": 7,
+      "source": "PINS 1, 0, 1"
+    },
+    {
+      "address": 5,
+      "word": "b000015b",
+      "line": 9,
+      "source": "WAIT_AT BIT"
+    },
+    {
+      "address": 6,
+      "word": "30000000",
+      "line": 10,
+      "source": "OUT LSB, 0"
+    },
+    {
+      "address": 7,
+      "word": "51000005",
+      "line": 11,
+      "source": "JMP LOOP, bits"
+    },
+    {
+      "address": 8,
+      "word": "b000015b",
+      "line": 12,
+      "source": "WAIT_AT BIT"
+    },
+    {
+      "address": 9,
+      "word": "10010101",
+      "line": 13,
+      "source": "PINS 1, 1, 1"
+    },
+    {
+      "address": 10,
+      "word": "b000015b",
+      "line": 14,
+      "source": "WAIT_AT BIT"
+    },
+    {
+      "address": 11,
+      "word": "00000000",
+      "line": 15,
+      "source": "HALT"
+    }
+  ],
+  "words": 12,
+  "address_width": 6,
+  "owner": 1,
+  "open_drain": 0,
+  "tx_bytes": 1,
+  "rx_bytes": 0,
+  "bit_ticks": 347,
+  "baud_actual": 115273.77521613833,
+  "protocol": "UART TX 8N1",
+  "padded_words": 64,
+  "clock_hz": 40000000,
+  "status": "generated; consult verification evidence for tested capabilities"
+}

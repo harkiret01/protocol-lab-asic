@@ -1,0 +1,27 @@
+; RX pin0. Results are [data,status]: 0 valid,1 bad stop,2 false start.
+.equ BIT 347
+WAIT FALL, 0, 400000
+WAIT_AT 173
+JMP PINHIGH, 0, false_start
+LDI X, 8
+bits:
+WAIT_AT BIT
+IN LSB, 0
+JMP LOOP, bits
+WAIT_AT BIT
+JMP PINLOW, 0, bad_stop
+PUSH
+LDI ISR, 0
+PUSH
+HALT
+bad_stop:
+PUSH
+LDI ISR, 1
+PUSH
+HALT
+false_start:
+LDI ISR, 0
+PUSH
+LDI ISR, 2
+PUSH
+HALT

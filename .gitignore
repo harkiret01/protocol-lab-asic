@@ -11,3 +11,11 @@ test/sim_build
 test/__pycache__/
 test/results.xml
 test/gate_level_netlist.v
+build/
+__pycache__/
+*.pyc
+evidence/synthesis/netlist.v
+evidence/synthesis/synthesis.log
+evidence/synthesis/synthesis.ys
+physical/tt/
+artifacts/

@@ -1,42 +1,44 @@
-![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg) ![](../../workflows/test/badge.svg) ![](../../workflows/fpga/badge.svg)
+# Protocol Lab ASIC
 
-# Tiny Tapeout Verilog Project Template
+A firmware-programmable digital protocol instrument for the Jane Street / Tiny Tapeout CMOS5L competition. Two small engines share a timebase and operate independently on configured pins. Instructions express pin changes, sampling, shifting, loops, bounded waits and scheduled updates. UART, SPI and I2C are programs.
 
-- [Read the documentation for project](docs/info.md)
+**Status: active implementation and independent review.** RTL simulation and technology-independent synthesis are available; physical implementation, gate-level verification and release review are still in progress. No fabricated-silicon measurements or guaranteed protocol maximums are claimed.
 
-## What is Tiny Tapeout?
+## Architecture
 
-Tiny Tapeout is an educational project that aims to make it easier and cheaper than ever to get your digital and analog designs manufactured on a real chip.
+- Two engines, each with a synchronous 64×32-bit program store, separate 8-bit input/output shifters, two loop counters and bounded timing operations.
+- Ordinary instructions take two core clocks. Waiting instructions observe their conditions on every clock. Scheduled changes use a shared 24-bit cycle timebase with explicit wrap/expiry rules.
+- Static output ownership, open-drain enforcement, cancellation on reset/stop/fault, and rejection of uninitialized instructions.
+- Per-engine TX/RX buffering and a small nonblocking event recorder. Overflow is visible; recording does not stall execution.
+- Sampled SPI management interface for loading, readback, configuration, start/stop and data/capture retrieval.
 
-To learn more and get started, visit https://tinytapeout.com.
+See [instruction semantics](docs/architecture.md), [host interface](docs/host.md), and [physical implementation](physical/README.md). The baseline uses register-based instruction memory; SRAM integration remains an explicit physical tradeoff, not an assumed density result.
 
-## Set up your Verilog project
+## Reproduce
 
-1. Add your Verilog files to the `src` folder.
-2. Edit the [info.yaml](info.yaml) and update information about your project, paying special attention to the `source_files` and `top_module` properties. If you are upgrading an existing Tiny Tapeout project, check out our [online info.yaml migration tool](https://tinytapeout.github.io/tt-yaml-upgrade-tool/).
-3. Edit [docs/info.md](docs/info.md) and add a description of your project.
-4. Adapt the testbench to your design. See [test/README.md](test/README.md) for more information.
+With Python3 and Icarus Verilog on PATH:
 
-The GitHub action will automatically build the ASIC files using [LibreLane](https://www.zerotoasiccourse.com/terminology/librelane/).
+```sh
+python verification/run.py --suite all
+python tools/plasm.py asm programs/uart_tx.plasm -o build/uart_tx.hex
+```
 
-## Enable GitHub actions to build the results page
+The runner supports `--tool-dir /path/to/oss-cad-suite`. Independent benches check instruction semantics, FIFO boundaries, protocol wires and the host-facing top. Results contain source/program hashes and tool output. They are simulation evidence, not analog timing proof.
 
-- [Enabling GitHub Pages](https://tinytapeout.com/faq/#my-github-action-is-failing-on-the-pages-part)
+Generic synthesis screening requires Yosys and PyYAML:
 
-## Resources
+```sh
+python physical/run_synthesis.py
+```
 
-- [FAQ](https://tinytapeout.com/faq/)
-- [Digital design lessons](https://tinytapeout.com/digital_design/)
-- [Learn how semiconductors work](https://tinytapeout.com/siliwiz/)
-- [Join the community](https://tinytapeout.com/discord)
-- [Build your design locally](https://www.tinytapeout.com/guides/local-hardening/)
+The manually dispatched `gds` workflow runs the pinned official Tiny Tapeout implementation, precheck and gate-level flow. A configured workflow is not evidence that those stages passed; consult actual run artifacts.
 
-## What next?
+## Evidence and review
 
-- [Submit your design to the next shuttle](https://app.tinytapeout.com/).
-- Edit [this README](README.md) and explain your design, how it works, and how to test it.
-- Share your project on your social network of choice:
-  - LinkedIn [#tinytapeout](https://www.linkedin.com/search/results/content/?keywords=%23tinytapeout) [@TinyTapeout](https://www.linkedin.com/company/100708654/)
-  - Mastodon [#tinytapeout](https://chaos.social/tags/tinytapeout) [@matthewvenn](https://chaos.social/@matthewvenn)
-  - X (formerly Twitter) [#tinytapeout](https://twitter.com/hashtag/tinytapeout) [@tinytapeout](https://twitter.com/tinytapeout)
-  - Bluesky [@tinytapeout.com](https://bsky.app/profile/tinytapeout.com)
+Each specialist records the papers/projects studied and which ideas were adopted or rejected in [research notes](docs/research/). The independent reviewer owns [release gates](docs/review/REVIEW_GATES.md) and records unresolved findings. Evidence is scoped to exact revisions; reports from a previous source revision are not final sign-off.
+
+The principal demonstration under development is programmable timing-sensitive target behavior, independent concurrent execution and software-only extension after an ISA freeze. Generality and physical claims require their respective tests before being advertised as completed.
+
+## Attribution and license
+
+Based on the official [Tiny Tapeout IHP Verilog template](https://github.com/TinyTapeout/ttihp-verilog-template), with its history and Apache-2.0 license retained. Research references are linked in the decision notes. The design and tooling are developed with AI specialist agents and independent AI review; simulations, proofs and physical checks—not agreement between agents—determine acceptance. Course materials informed original explanations and are not redistributed.

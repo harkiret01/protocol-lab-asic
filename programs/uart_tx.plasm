@@ -1,0 +1,15 @@
+; One 8N1 byte from TX FIFO. TX pin0 needs external idle pull-up after HALT.
+.equ BIT 347
+PULL 400000
+LDI X, 8
+PINS 1, 1, 1
+MARK
+PINS 1, 0, 1
+bits:
+WAIT_AT BIT
+OUT LSB, 0
+JMP LOOP, bits
+WAIT_AT BIT
+PINS 1, 1, 1
+WAIT_AT BIT
+HALT

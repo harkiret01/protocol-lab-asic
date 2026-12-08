@@ -1,20 +1,17 @@
-<!---
-
-This file is used to generate your project datasheet. Please fill in the information below and delete any unused
-sections.
-
-You can also include images in this folder and reference them in the markdown. Each image must be less than
-512 kb in size, and the combined size of all images must be less than 1 MB.
--->
-
 ## How it works
 
-Explain how your project works
+Protocol Lab has two independently programmable timing engines. Firmware controls the eight bidirectional digital pins; static ownership prevents conflicting outputs. Each engine has a synchronous64-word instruction store, separate transmit/receive shifters, bounded waits, loop counters and scheduled output updates. A shared cycle counter supplies timestamps. Programs implement protocols rather than selecting fixed UART/SPI/I2C blocks.
+
+The default implementation target is40MHz in8×4 CMOS5L tiles. This is a build target, not a measured silicon specification. See the repository evidence for current simulation and physical status.
 
 ## How to test
 
-Explain how to use your project
+Reset the chip, then use the mode0 SPI management interface: ui0=CS_n,ui1=SCLK,ui2=MOSI,uo0=MISO. Transfer64bits per CS interval. Responses are pipelined by one transaction. Maintain at least8core clocks per SPI half-cycle and the documented setup/hold/CS gaps.
+
+Stop an engine, flush its queues, invalidate instruction memory, load an assembled program, read it back, assign pin ownership, preload data and start. Read status and receive/capture queues. Consult docs/host.md for exact commands and docs/architecture.md for ISA semantics.
+
+uo1/2 show engine running,uo3/4 indicate faults,uo5/6 indicate receive data,uo7 indicates a malformed host frame. Reset/stop/fault release bidirectional outputs. Program memory must be reloaded after reset.
 
 ## External hardware
 
-List external hardware used in your project (e.g. PMOD, LED display, etc), if any
+A host capable of the documented SPI timing is required. Use external pull-ups for open-drain buses and for inactive levels that must persist while an engine is stopped. Account for the board's I/O voltage and connected device limits. Protocols requiring physical transceivers or level translation need suitable external parts. All signals are digital; this design does not itself provide USB/Ethernet/CAN analog line interfaces.

@@ -1,0 +1,66 @@
+--- a/src/pl_engine.v
++++ b/src/pl_engine.v
+@@ -36,7 +36,7 @@
+                      WAITING_PIN=4, WAITING_TX=5, SCHEDULED=6;
+     reg [2:0] state;
+     reg [IMEM_AW-1:0] pc;
+-    reg [7:0] osr, isr, loop_count, loop_count_y;
++    reg [7:0] osr, isr, loop_count;
+     reg [7:0] owner, open_drain;
+     reg [23:0] anchor, deadline;
+     reg anchor_valid;
+@@ -85,11 +85,11 @@
+                 instruction_legal = (imem_data_i[27:24] == 0);
+             4'h2:
+                 instruction_legal = (imem_data_i[27:26] == 0) &&
+-                    (imem_data_i[23:8] == 0);
++                    (imem_data_i[23:8] == 0) && (imem_data_i[25:24] != 3);
+             4'h3,4'h4:
+                 instruction_legal = (imem_data_i[26:3] == 0);
+             4'h5:
+-                instruction_legal = (imem_data_i[27:24] <= 6) &&
++                instruction_legal = (imem_data_i[27:24] <= 5) &&
+                     (imem_data_i[20:IMEM_AW] == 0) &&
+                     ((imem_data_i[27:24] == 2) ||
+                      (imem_data_i[27:24] == 3) || imem_data_i[23:21] == 0);
+@@ -114,7 +114,6 @@
+             3: branch_taken = pins_i[imem_data_i[23:21]];
+             4: branch_taken = (isr == 0);
+             5: branch_taken = (isr != 0);
+-            6: branch_taken = (loop_count_y > 1);
+             default: branch_taken = 1'b0;
+         endcase
+     end
+@@ -171,7 +170,6 @@
+             osr <= 0;
+             isr <= 0;
+             loop_count <= 0;
+-            loop_count_y <= 0;
+             owner <= 0;
+             open_drain <= 0;
+             anchor <= 0;
+@@ -212,7 +210,6 @@
+                     osr <= 0;
+                     isr <= 0;
+                     loop_count <= 0;
+-                    loop_count_y <= 0;
+                     owner <= owner_i;
+                     open_drain <= open_drain_i;
+                     anchor <= time_i;
+@@ -257,7 +254,6 @@
+                                         0: osr <= imem_data_i[7:0];
+                                         1: loop_count <= imem_data_i[7:0];
+                                         2: isr <= imem_data_i[7:0];
+-                                        3: loop_count_y <= imem_data_i[7:0];
+                                         default: begin end
+                                     endcase
+                                     advance;
+@@ -281,8 +277,6 @@
+                                 4'h5: begin
+                                     if (imem_data_i[27:24] == 1)
+                                         loop_count <= (loop_count > 1) ? loop_count - 1'b1 : 0;
+-                                    if (imem_data_i[27:24] == 6)
+-                                        loop_count_y <= (loop_count_y > 1) ? loop_count_y - 1'b1 : 0;
+                                     if (branch_taken) begin
+                                         pc <= imem_data_i[IMEM_AW-1:0];
+                                         state <= FETCH;

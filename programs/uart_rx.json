@@ -1,0 +1,154 @@
+{
+  "symbols": {
+    "BIT": 347,
+    "bits": 4,
+    "bad_stop": 13,
+    "false_start": 17
+  },
+  "listing": [
+    {
+      "address": 0,
+      "word": "7c061a80",
+      "line": 3,
+      "source": "WAIT FALL, 0, 400000"
+    },
+    {
+      "address": 1,
+      "word": "b00000ad",
+      "line": 4,
+      "source": "WAIT_AT 173"
+    },
+    {
+      "address": 2,
+      "word": "53000011",
+      "line": 5,
+      "source": "JMP PINHIGH, 0, false_start"
+    },
+    {
+      "address": 3,
+      "word": "21000008",
+      "line": 6,
+      "source": "LDI X, 8"
+    },
+    {
+      "address": 4,
+      "word": "b000015b",
+      "line": 8,
+      "source": "WAIT_AT BIT"
+    },
+    {
+      "address": 5,
+      "word": "40000000",
+      "line": 9,
+      "source": "IN LSB, 0"
+    },
+    {
+      "address": 6,
+      "word": "51000004",
+      "line": 10,
+      "source": "JMP LOOP, bits"
+    },
+    {
+      "address": 7,
+      "word": "b000015b",
+      "line": 11,
+      "source": "WAIT_AT BIT"
+    },
+    {
+      "address": 8,
+      "word": "5200000d",
+      "line": 12,
+      "source": "JMP PINLOW, 0, bad_stop"
+    },
+    {
+      "address": 9,
+      "word": "80000000",
+      "line": 13,
+      "source": "PUSH"
+    },
+    {
+      "address": 10,
+      "word": "22000000",
+      "line": 14,
+      "source": "LDI ISR, 0"
+    },
+    {
+      "address": 11,
+      "word": "80000000",
+      "line": 15,
+      "source": "PUSH"
+    },
+    {
+      "address": 12,
+      "word": "00000000",
+      "line": 16,
+      "source": "HALT"
+    },
+    {
+      "address": 13,
+      "word": "80000000",
+      "line": 18,
+      "source": "PUSH"
+    },
+    {
+      "address": 14,
+      "word": "22000001",
+      "line": 19,
+      "source": "LDI ISR, 1"
+    },
+    {
+      "address": 15,
+      "word": "80000000",
+      "line": 20,
+      "source": "PUSH"
+    },
+    {
+      "address": 16,
+      "word": "00000000",
+      "line": 21,
+      "source": "HALT"
+    },
+    {
+      "address": 17,
+      "word": "22000000",
+      "line": 23,
+      "source": "LDI ISR, 0"
+    },
+    {
+      "address": 18,
+      "word": "80000000",
+      "line": 24,
+      "source": "PUSH"
+    },
+    {
+      "address": 19,
+      "word": "22000002",
+      "line": 25,
+      "source": "LDI ISR, 2"
+    },
+    {
+      "address": 20,
+      "word": "80000000",
+      "line": 26,
+      "source": "PUSH"
+    },
+    {
+      "address": 21,
+      "word": "00000000",
+      "line": 27,
+      "source": "HALT"
+    }
+  ],
+  "words": 22,
+  "address_width": 6,
+  "owner": 0,
+  "open_drain": 0,
+  "tx_bytes": 0,
+  "rx_bytes": 2,
+  "bit_ticks": 347,
+  "protocol": "UART RX 8N1",
+  "result": "[data, status]; timeout is hardware fault4",
+  "padded_words": 64,
+  "clock_hz": 40000000,
+  "status": "generated; consult verification evidence for tested capabilities"
+}

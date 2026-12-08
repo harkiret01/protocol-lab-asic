@@ -1,0 +1,134 @@
+{
+  "symbols": {
+    "bits": 6
+  },
+  "listing": [
+    {
+      "address": 0,
+      "word": "90061a80",
+      "line": 2,
+      "source": "PULL 400000"
+    },
+    {
+      "address": 1,
+      "word": "21000008",
+      "line": 3,
+      "source": "LDI X, 8"
+    },
+    {
+      "address": 2,
+      "word": "100b080b",
+      "line": 4,
+      "source": "PINS 0x0b, 8, 0x0b"
+    },
+    {
+      "address": 3,
+      "word": "60000014",
+      "line": 5,
+      "source": "DELAY 20"
+    },
+    {
+      "address": 4,
+      "word": "10080008",
+      "line": 6,
+      "source": "PINS 8, 0, 8"
+    },
+    {
+      "address": 5,
+      "word": "a0000000",
+      "line": 7,
+      "source": "MARK"
+    },
+    {
+      "address": 6,
+      "word": "c0010101",
+      "line": 9,
+      "source": "STAGE 1, 1, 1"
+    },
+    {
+      "address": 7,
+      "word": "d0000014",
+      "line": 10,
+      "source": "COMMIT_AT 20"
+    },
+    {
+      "address": 8,
+      "word": "38000001",
+      "line": 11,
+      "source": "OUT MSB, 1"
+    },
+    {
+      "address": 9,
+      "word": "c0010001",
+      "line": 12,
+      "source": "STAGE 1, 0, 1"
+    },
+    {
+      "address": 10,
+      "word": "d0000014",
+      "line": 13,
+      "source": "COMMIT_AT 20"
+    },
+    {
+      "address": 11,
+      "word": "48000002",
+      "line": 14,
+      "source": "IN MSB, 2"
+    },
+    {
+      "address": 12,
+      "word": "51000006",
+      "line": 15,
+      "source": "JMP LOOP, bits"
+    },
+    {
+      "address": 13,
+      "word": "80000000",
+      "line": 16,
+      "source": "PUSH"
+    },
+    {
+      "address": 14,
+      "word": "60000014",
+      "line": 17,
+      "source": "DELAY 20"
+    },
+    {
+      "address": 15,
+      "word": "10080808",
+      "line": 18,
+      "source": "PINS 8, 8, 8"
+    },
+    {
+      "address": 16,
+      "word": "60000014",
+      "line": 19,
+      "source": "DELAY 20"
+    },
+    {
+      "address": 17,
+      "word": "00000000",
+      "line": 20,
+      "source": "HALT"
+    }
+  ],
+  "words": 18,
+  "address_width": 6,
+  "owner": 11,
+  "open_drain": 0,
+  "tx_bytes": 1,
+  "rx_bytes": 1,
+  "protocol": "SPI controller mode1",
+  "sclk_hz": 1000000,
+  "half_period_ticks": 20,
+  "tx_example": [
+    166
+  ],
+  "rx_example": [
+    60
+  ],
+  "electrical_note": "External CS pull-up and SCLK idle bias needed after HALT releases OE",
+  "padded_words": 64,
+  "clock_hz": 40000000,
+  "status": "generated; consult verification evidence for tested capabilities"
+}

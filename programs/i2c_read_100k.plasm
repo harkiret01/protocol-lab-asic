@@ -1,0 +1,77 @@
+; I2C write-register/repeated-START/one-byte read.
+; TX [address_write, register, address_read]. RX [data,status] on success;
+; NACK during address/register transfer yields [1] only.
+.equ LOW 200
+.equ HIGH 200
+.equ START 200
+.equ TIMEOUT 400000
+PINS 3, 3, 3
+WAIT HIGH, 0, TIMEOUT
+WAIT HIGH, 1, TIMEOUT
+DELAY LOW
+PINS 2, 0, 2
+DELAY START
+PINS 1, 0, 1
+LDI Y, 2
+byte:
+PULL TIMEOUT
+LDI X, 8
+bit:
+OUT MSB, 1
+DELAY LOW
+PINS 1, 1, 1
+WAIT HIGH, 0, TIMEOUT
+DELAY HIGH
+PINS 1, 0, 1
+JMP LOOP, bit
+PINS 2, 2, 2
+DELAY LOW
+PINS 1, 1, 1
+WAIT HIGH, 0, TIMEOUT
+DELAY HIGH
+JMP PINHIGH, 1, nack
+PINS 1, 0, 1
+JMP YLOOP, byte
+JMP NONZERO, read
+PINS 2, 2, 2
+DELAY LOW
+PINS 1, 1, 1
+WAIT HIGH, 0, TIMEOUT
+DELAY LOW
+PINS 2, 0, 2
+DELAY START
+PINS 1, 0, 1
+LDI ISR, 1
+LDI Y, 1
+JMP byte
+read:
+LDI ISR, 0
+LDI X, 8
+read_bit:
+DELAY LOW
+PINS 1, 1, 1
+WAIT HIGH, 0, TIMEOUT
+DELAY HIGH
+IN MSB, 1
+PINS 1, 0, 1
+JMP LOOP, read_bit
+PUSH
+DELAY LOW
+PINS 1, 1, 1
+WAIT HIGH, 0, TIMEOUT
+DELAY HIGH
+PINS 1, 0, 1
+JMP stop
+nack:
+LDI ISR, 1
+stop:
+PINS 1, 0, 1
+PINS 2, 0, 2
+DELAY LOW
+PINS 1, 1, 1
+WAIT HIGH, 0, TIMEOUT
+DELAY HIGH
+PINS 2, 2, 2
+DELAY LOW
+PUSH
+HALT
