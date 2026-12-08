@@ -40,7 +40,7 @@ jobs:
           mkdir -p build/gate-diagnostic
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" > build/gate-diagnostic/source-run.json
           python - <<'PY'
-          import hashlib,json,os,subprocess,sys
+          import hashlib,json,os,shutil,subprocess,sys
           from pathlib import Path
           run=json.loads(Path('build/gate-diagnostic/source-run.json').read_text())
           assert run['path']=='.github/workflows/gds.yaml' and run['status']=='completed'
@@ -48,10 +48,24 @@ jobs:
           states=list(base.glob('**/*project-auditsrampower/state_in.json'))
           assert len(states)==1
           state=json.loads(states[0].read_text())
+          config=states[0].with_name('config.json')
+          assert config.is_file()
           netlist=(base/'runs/wokwi'/state['nl'].split('/runs/wokwi/',1)[1]).resolve()
           assert netlist.is_relative_to(base) and netlist.is_file()
           before=hashlib.sha256(netlist.read_bytes()).hexdigest()
-          result=subprocess.run([sys.executable,'physical/check_gate_netlist.py',str(netlist),'--source-run',os.environ['SOURCE_RUN']])
+          selection={'source_run':os.environ['SOURCE_RUN'],'source_commit':run['head_sha'],
+                     'state_artifact_path':str(states[0].relative_to(base)),
+                     'config_artifact_path':str(config.relative_to(base)),
+                     'netlist_artifact_path':str(netlist.relative_to(base)),
+                     'state_sha256':hashlib.sha256(states[0].read_bytes()).hexdigest(),
+                     'config_sha256':hashlib.sha256(config.read_bytes()).hexdigest(),
+                     'netlist_sha256':before}
+          Path('build/gate-diagnostic/selection.json').write_text(json.dumps(selection,indent=2)+'\n')
+          shutil.copyfile(config,'build/gate-diagnostic/source-config.json')
+          shutil.copyfile(states[0],'build/gate-diagnostic/source-state.json')
+          result=subprocess.run([sys.executable,'physical/check_gate_netlist.py',str(netlist),
+                                 '--source-run',os.environ['SOURCE_RUN'],'--source-config',str(config),
+                                 '--source-state',str(states[0]),'--source-run-metadata','build/gate-diagnostic/source-run.json'])
           assert hashlib.sha256(netlist.read_bytes()).hexdigest()==before
           raise SystemExit(result.returncode)
           PY

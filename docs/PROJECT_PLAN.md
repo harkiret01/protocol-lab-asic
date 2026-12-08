@@ -130,7 +130,7 @@ Measure worst-case input-to-output latency, output scheduling granularity, obser
 
 Compare architectures at the same process/library, workload, constraints, buffering assumptions and usable program capacity; disclose unavoidable capacity differences. Do not compare FPGA LUT counts to ASIC cells. RP2040 PIO is a functional/timing baseline, not a fair whole-chip area comparator.
 
-The [RP2040 PIO chapter](https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf) is essential because side-set, stalls and synchronizers have specific observable behavior. The [TI PRU latency note](https://www.ti.com/lit/an/sprace8a/sprace8a.pdf) illustrates why instruction timing alone does not guarantee memory-access timing. These manuals are outside the research-paper count.
+The [RP2040 PIO chapter](https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf) is essential because side-set, stalls and synchronizers have specific observable behavior. The [TI PRU latency note](https://www.ti.com/lit/pdf/sprace8) illustrates why instruction timing alone does not guarantee memory-access timing. These manuals are outside the research-paper count.
 
 ## 6. Project stages and exit gates
 

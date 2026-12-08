@@ -12,6 +12,37 @@ A firmware-programmable digital protocol instrument for the Jane Street / Tiny T
 - Per-engine TX/RX buffering and a small nonblocking event recorder. Overflow is visible; recording does not stall execution.
 - Sampled SPI management interface for loading, readback, configuration, start/stop and data/capture retrieval.
 
+```mermaid
+flowchart LR
+    H["SPI management host"] --> M0["256 × 32 SRAM + validity"]
+    H --> M1["256 × 32 SRAM + validity"]
+    M0 --> E0["Engine 0"]
+    M1 --> E1["Engine 1"]
+    T["Shared 24-bit timebase"] --> E0
+    T --> E1
+    I["8 synchronized pin inputs"] --> E0
+    I --> E1
+    E0 --> O["Owned outputs + open-drain enforcement"]
+    E1 --> O
+    O --> P["8 bidirectional protocol pins"]
+    P --> I
+    E0 <--> Q0["Lane 0 TX / RX / trace queues"]
+    E1 <--> Q1["Lane 1 TX / RX / trace queues"]
+    H <--> Q0
+    H <--> Q1
+```
+
+| Loaded firmware | Demonstrated scope |
+|---|---|
+| UART | Transmit/receive, autonomous echo and XOR response, addressed response, repeated half-duplex service |
+| SPI | Controller, modes 0–3, full-duplex byte transfers |
+| I2C | Controller write and repeated-START read, ACK/NACK, bounded stretching, Standard/Fast-mode timing profiles |
+| Withheld extension | Pulse-width request to transformed UART response; 20 instructions on frozen hardware |
+
+These are the tested digital subsets. [Examples](docs/examples.md) specify rates,
+transaction lengths and assumptions; [operating limits](docs/OPERATING_ENVELOPE.md)
+cover synchronization, external bias and queue service.
+
 See [instruction semantics](docs/architecture.md), [host interface](docs/host.md), [operating limits](docs/OPERATING_ENVELOPE.md), and [physical implementation](physical/README.md). The physical configuration selects the IHP 256×32 SRAM macro. Portable RTL tests also exercise a register-memory backend with the same single-port validity contract; dedicated SRAM tests use the unmodified, checksum-pinned PDK model.
 
 ## Reproduce
