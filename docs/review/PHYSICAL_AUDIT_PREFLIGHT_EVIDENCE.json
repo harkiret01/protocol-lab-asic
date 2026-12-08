@@ -1,0 +1,22 @@
+{
+  "status": "STATIC_AUDIT_FINDINGS_CLOSED_RUNTIME_PHYSICAL_PENDING",
+  "files_sha256": {
+    "physical/inspect_synchronizers.py": "a1c94a00e717503ea57a81cd77c5d5220b20631b678ddd8fe60a112129bf97d9",
+    ".github/workflows/physical_audit.yaml": "e425b15b8bba2d8e83da3bdef84897d9336a02f7e2ca6968edb5ba94259988ab",
+    "physical/variants/ihp_sram/audit_power.tcl": "dda7259fec1b30da0253b6bd2299301eee192ed74038c1d5a2d392bd23fb9e07",
+    "tools/plot_evidence.py": "d6c991db58aa9b707ccdb0e91d548bc7face6fe792b70c00bfd65c110f7fa5d4",
+    "docs/figures/manifest.json": "13f6a097324cf45d996716e20e4b2d30e81d0f1e1ab21aeb6944e365cf8e9daa",
+    "docs/DEMONSTRATION.md": "c6325e530341deaa4056d35673de865f82d24ec9b1f3f82db639e847f09d0266"
+  },
+  "findings": {
+    "PHYREV-001": "Closed by explicit Bash/pipefail and mandatory complete passing JSON postcondition",
+    "PHYREV-002": "Closed by database-unit geometry conversion with both unit values reported"
+  },
+  "additional_hardening": [
+    "distinct stage FFs required",
+    "intervening gate side-input nets reported"
+  ],
+  "runtime_scope": "Pinned-container API smoke and real final-ODB execution pending. Local reviewer Bash pipeline reproduction failed before script execution with Windows signal pipe error5; no runtime pass inferred.",
+  "demonstration": "Trace/script hashes and cases319/517 match accepted retained data; both rendered PNGs inspected.",
+  "physical_inputs": "13 GDS-critical inputs compared equal to rtl-freeze-1 after CRLF/LF normalization; no reroute requirement from these read-only audit/docs changes alone."
+}

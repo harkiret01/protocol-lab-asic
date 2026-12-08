@@ -20,7 +20,8 @@ output=Path(os.environ["PL_SYNC_OUTPUT"]).resolve()
 db=odb.dbDatabase.create()
 odb.read_db(db,str(source))
 block=db.getChip().getBlock()
-dbu=block.getDefUnits()
+dbu=block.getDbUnitsPerMicron()
+def_units=block.getDefUnits()
 
 def canonical(name):
     return name.replace("\\","").replace(" ","")
@@ -64,6 +65,8 @@ def walk(net,path,seen):
         if is_ff(inst):
             result.append({"endpoint":item,"path":path})
             continue
+        item["other_input_nets"]=[{"pin":other.getMTerm().getName(),"net":other.getNet().getName() if other.getNet() is not None else None}
+                                  for other in inst.getITerms() if direction(other)=="INPUT" and other.getMTerm().getName()!=term.getMTerm().getName()]
         outputs=[t for t in inst.getITerms() if direction(t)=="OUTPUT" and t.getNet() is not None]
         if not outputs:
             result.append({"error":"non-flop endpoint with no output","endpoint":item,"path":path})
@@ -81,6 +84,8 @@ for first,second in chains:
         src=driver(nets[first]);dst=driver(nets[second])
         if not is_ff(src.getInst()) or not is_ff(dst.getInst()):
             raise ValueError("a named stage is not driven by an IHP flip-flop")
+        if src.getInst().getName()==dst.getInst().getName():
+            raise ValueError("stage1 and stage2 resolve to the same flip-flop")
         paths=walk(nets[first],[],set())
         expected=dst.getInst().getName()
         topology_ok=bool(paths) and all("error" not in p and p["endpoint"]["instance"]==expected and p["endpoint"]["pin"]=="D" for p in paths)
@@ -95,6 +100,7 @@ for first,second in chains:
 
 result={"schema_version":1,"odb_sha256":hashlib.sha256(source.read_bytes()).hexdigest(),
         "audit_script_sha256":hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        "database_units_per_micron":dbu,"def_units":def_units,
         "scope":"final ODB connectivity and cell-center distance only; not routing delay, settling-time guarantee or analog MTBF",
         "expected_chains":12,"chains":reports,"topology_ok":all(r["topology_ok"] for r in reports)}
 output.parent.mkdir(parents=True,exist_ok=True)

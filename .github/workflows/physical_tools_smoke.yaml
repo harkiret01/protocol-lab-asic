@@ -1,0 +1,46 @@
+name: physical-tools-smoke
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  openroad-api:
+    runs-on: ubuntu-26.04
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check the exact audit tool interface and failure paths
+        run: |
+          set -euo pipefail
+          mkdir -p evidence/physical-tools-smoke
+          image=ghcr.io/librelane/librelane:3.1.0.dev8
+          docker pull "$image"
+          docker image inspect "$image" --format '{{json .RepoDigests}}' > evidence/physical-tools-smoke/image-digests.json
+          docker run --rm --entrypoint openroad "$image" -version > evidence/physical-tools-smoke/openroad-version.txt
+          docker run --rm --entrypoint openroad \
+            -v "$PWD:/workspace" -w /workspace "$image" \
+            -python -exit physical/smoke_openroad_audit.py 2>&1 | tee evidence/physical-tools-smoke/api.log
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report=json.loads(Path('evidence/physical-tools-smoke/summary.json').read_text())
+          assert report['passed'] is True and len(report['cases']) == 3
+          PY
+          set +e
+          bash -e -o pipefail -c '(exit 17) | tee evidence/physical-tools-smoke/injected-failure.log; touch evidence/physical-tools-smoke/unreachable'
+          status=$?
+          set -e
+          [[ "$status" -eq 17 ]]
+          [[ ! -e evidence/physical-tools-smoke/unreachable ]]
+          printf 'PIPEFAIL_INJECTION_PASS exit=%s\n' "$status" > evidence/physical-tools-smoke/pipeline-check.txt
+      - name: Preserve smoke evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: physical-tools-smoke
+          path: evidence/physical-tools-smoke

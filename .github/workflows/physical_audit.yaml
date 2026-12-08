@@ -15,6 +15,9 @@ permissions:
 jobs:
   synchronizers:
     runs-on: ubuntu-26.04
+    defaults:
+      run:
+        shell: bash
     steps:
       - name: Checkout audit implementation
         uses: actions/checkout@v7
@@ -73,12 +76,20 @@ jobs:
 
       - name: Run read-only topology audit
         run: |
+          set -euo pipefail
           docker run --rm --entrypoint openroad \
             -v "$PWD:/workspace" -w /workspace \
             -e PL_SYNC_ODB="$PL_SYNC_ODB" \
             -e PL_SYNC_OUTPUT=/workspace/evidence/synchronizers/report.json \
             ghcr.io/librelane/librelane:3.1.0.dev8 \
             -python -exit physical/inspect_synchronizers.py 2>&1 | tee evidence/synchronizers/audit.log
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report=json.loads(Path('evidence/synchronizers/report.json').read_text())
+          assert report.get('topology_ok') is True, 'Synchronizer topology audit did not pass'
+          assert report.get('expected_chains')==12 and len(report.get('chains',[]))==12, 'Incomplete synchronizer report'
+          PY
 
       - name: Upload source-bound audit evidence
         if: always()
