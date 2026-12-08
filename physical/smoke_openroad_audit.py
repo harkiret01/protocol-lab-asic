@@ -11,18 +11,41 @@ from pathlib import Path
 import runpy
 
 import odb
+from openroad import Design, Tech
 
 
 OUT = Path("evidence/physical-tools-smoke")
 OUT.mkdir(parents=True, exist_ok=True)
+TECH_LEF = OUT / "synthetic.lef"
+TECH_LEF.write_text("""VERSION 5.8 ;
+BUSBITCHARS "[]" ;
+DIVIDERCHAR "/" ;
+UNITS
+  DATABASE MICRONS 1000 ;
+END UNITS
+MANUFACTURINGGRID 0.001 ;
+LAYER M1
+  TYPE ROUTING ;
+  DIRECTION HORIZONTAL ;
+  PITCH 1.0 ;
+  WIDTH 0.2 ;
+  SPACING 0.2 ;
+END M1
+END LIBRARY
+""")
 CHAINS = [(f"pin_meta[{i}]", f"pin_sync[{i}]") for i in range(8)]
 CHAINS += [(f"host.meta[{i}]", f"host.sync[{i}]") for i in range(3)]
 CHAINS += [("reset_sync[0]", "reset_sync[1]")]
 
 
 def make_database(case):
-    db = odb.dbDatabase.create()
-    tech = odb.dbTech.create(db, "synthetic_audit_test")
+    # A bare dbTech has zero DB units. Read a real LEF to initialize units,
+    # just as the production database was initialized by its technology LEF.
+    ord_tech = Tech()
+    ord_tech.readLef(str(TECH_LEF))
+    design = Design(ord_tech)
+    db = design.getDb()
+    tech = db.getTech()
     lib = odb.dbLib.create(db, "synthetic", tech, "/")
     chip = odb.dbChip.create(db, tech)
     block = odb.dbBlock_create(chip, "synthetic_audit_test")
