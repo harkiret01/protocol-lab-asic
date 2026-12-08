@@ -1,6 +1,25 @@
 # Toolchain and host tools
 
-The tools use the Python standard library. They are intentionally small enough to audit. The model was written from the architecture contract, not translated from RTL. Protocol waveform checking is a separate verification responsibility.
+The assembler, interpreter, timing analyzer and CPython host library use the Python standard library. Optional evidence plotting uses Matplotlib. The model was written from the architecture contract, not translated from RTL. Protocol waveform checking is a separate verification responsibility.
+
+## Runtime requirements and a fresh checkout
+
+Use CPython 3.11 or later; CI selects 3.11, while the native development runs used 3.13. Run commands from the repository root. No private course files, workspace tool bundle or locally cached report is needed for the core software tools.
+
+| Task | Additional requirements |
+|---|---|
+| Assemble, disassemble, analyze, run the model or Python unit checks | None beyond CPython |
+| RTL/model differential and native wire tests | Icarus Verilog: both `iverilog` and `vvp` on PATH |
+| Whole-top actual-SRAM and held-out tests | Icarus, fetched checksum-pinned SRAM models; held-out runner also needs Git and the `rtl-freeze-1` tag |
+| FIFO formal checks | Yosys; the scripts use its built-in SAT engine |
+| Cocotb pin-level harness | GNU Make, Icarus and `python -m pip install -r test/requirements.txt` |
+| Generic synthesis screening | Yosys and `python -m pip install -r physical/requirements.txt`; scope and capacity must be selected explicitly |
+| Regenerate figures | `python -m pip install -r tools/plot-requirements.txt` |
+| Run the RP2350 adapter | MicroPython on the board, with `machine.Pin`, `machine.SPI` and `time.sleep_us`; this is separate from CPython tooling |
+
+An ordinary Git clone brings the release tag. For a shallow checkout missing it, run `git fetch origin tag rtl-freeze-1` before the held-out test. A source ZIP without Git history cannot satisfy that test's frozen-revision check. Fetch the two unmodified simulation models with `python physical/fetch_sram_views.py --models-only`; this requires network access on the first run and verifies existing cached files by SHA-256 thereafter. Models are fetched into `build/pdk/sram`, not committed as project-authored source.
+
+For a portable Windows OSS CAD Suite, put both its `bin` and `lib` directories on PATH so executables and runtime DLLs are visible. The differential runner also accepts `--tool-dir`; a developer-workspace fallback is a convenience, not a checkout prerequisite. See [verification commands](../verification/README.md) for the native suites and [the physical guide](../physical/README.md) for the separate pinned implementation environment. These requirements do not imply that physical sign-off has passed.
 
 ## Rebuild and check
 
@@ -10,12 +29,13 @@ From the repository root:
 python tools/build_programs.py
 python tools/test_toolchain.py
 python tools/differential.py
-python tools/plasm.py asm programs/uart_tx.plasm -o uart.hex --pad 256 --listing uart.json
-python tools/plasm.py dis uart.hex
+python -c "from pathlib import Path; Path('build/toolchain').mkdir(parents=True, exist_ok=True)"
+python tools/plasm.py asm programs/uart_tx.plasm -o build/toolchain/uart.hex --pad 256 --listing build/toolchain/uart.json
+python tools/plasm.py dis build/toolchain/uart.hex
 python tools/timing_check.py programs/uart_tx.plasm --owner 1 --tx-ready-max 0
 ```
 
-Generated program JSON files contain source listings, unpadded word counts, pin ownership, payload examples and assumptions. HEX files are padded to 256 words with HALT only to make simulator loading deterministic. The host loader should load the unpadded instruction count from JSON. Padded words are not evidence of program capacity use. `build_programs.py --aw 6` can regenerate 64-word fixtures for the smaller library configuration; final hardware and default outputs use AW8.
+Generated program JSON files contain source listings, unpadded word counts, pin ownership, payload examples and assumptions. HEX files are padded to 256 words with HALT only to make simulator loading deterministic. The host loader should load the unpadded instruction count from JSON. Padded words are not evidence of program capacity use. The generator rewrites the checked-in program files; `build_programs.py --aw 6` can regenerate 64-word fixtures for the smaller library configuration, and running it again with default options restores the final AW8 outputs.
 
 ## Assembly language
 
@@ -82,7 +102,7 @@ The bus has one host owner. Concurrent clients can disrupt the response pipeline
 
 `programs/pulse_uart_heldout.plasm` was authored after the implementation specialist received the reviewer’s pulse-request/UART-response contract and after `rtl-freeze-1` was published. It uses 20 existing instructions. The independent runner checks the frozen six RTL files, real SRAM models, host loading/readback, external pins and exact UART transition times. Neither its benchmark nor its acceptance checker is changed by the firmware generator.
 
-The first complete-run attempt used the runner’s default 180-second wall timeout and failed with `simulation timeout`; its report and partial trace are preserved in `build/heldout`. A second attempt uses identical firmware bytes, hardware and monitor with a 600-second wall allowance in a separate directory:
+The first complete-run attempt used the runner’s default 180-second wall timeout and failed with `simulation timeout`. Its report is preserved in the [committed timeout archive](../evidence/functional/heldout/report.json); the original local run also retained its partial trace in `build/heldout`. The [complete acceptance archive](../evidence/functional/heldout-complete/report.json) records the identical firmware passing with a 600-second wall allowance. Reproduce it in a fresh build directory:
 
 ```text
 python verification/reviewer_heldout.py programs/pulse_uart_heldout.hex --timeout 600 --build-dir build/heldout-complete
@@ -91,6 +111,8 @@ python verification/reviewer_heldout.py programs/pulse_uart_heldout.hex --timeou
 This is a resource-limit change, not an acceptance relaxation. A result is valid only if the report says PASS, `complete_case_count` is true, all 777 cases are present, and all frozen-RTL checks match. The source program and generator retain their 20-word implementation; HEX padding is solely for consistent simulator loading.
 
 The second complete run passed all 777 cases and all six frozen-source comparisons. Both attempts used the same input image (raw runner-image SHA256 `52152b7def9effc69c4fed9aa1b34988dccb9d197d3d32384304b6321a4bcdea`); there was no instruction revision between them. The first provisional artifact name was renamed to the contract’s `pulse_uart_heldout` name. The runner writes its copied HEX with native line endings; the repository keeps LF, so normalized image hashes are the relevant comparison to the source HEX. Measured response-start delays ranged from 38.24 to 62.88 core clocks after the final asynchronous request edge, within the required 20..128-clock interval. This result is whole-chip digital RTL simulation with actual SRAM functional models, not physical or silicon qualification.
+
+The `build/` directory is intentionally absent from a fresh checkout. Published results live under [evidence/functional](../evidence/functional/README.md); rerunning commands creates new reports under `build/`. Archived absolute paths identify the original runner and are provenance, not paths a new machine must recreate. The [project plan](PROJECT_PLAN.md) preserves the original gated proposal, and the [18-paper bibliography](research/BIBLIOGRAPHY.md) records source-specific decisions and reading depth.
 
 ## Review-driven fixes
 

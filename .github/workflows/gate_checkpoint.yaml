@@ -1,0 +1,64 @@
+name: gate-checkpoint-diagnostic
+
+on:
+  workflow_dispatch:
+    inputs:
+      gds_run:
+        description: "Completed GDS run with an SRAM power-audit input checkpoint"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  checkpoint:
+    runs-on: ubuntu-26.04
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: GDS_logs
+          path: artifacts/checkpoint
+          run-id: ${{ inputs.gds_run }}
+          github-token: ${{ github.token }}
+      - name: Install official-flow simulator version
+        run: |
+          wget https://github.com/TinyTapeout/iverilog/releases/download/v13.0/iverilog_13.0-1_amd64.deb
+          sudo apt-get update -y
+          sudo apt-get install -y ./iverilog_13.0-1_amd64.deb
+      - name: Check original post-fill netlist through public pins
+        env:
+          SOURCE_RUN: ${{ inputs.gds_run }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$SOURCE_RUN" =~ ^[0-9]+$ ]]
+          mkdir -p build/gate-diagnostic
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" > build/gate-diagnostic/source-run.json
+          python - <<'PY'
+          import hashlib,json,os,subprocess,sys
+          from pathlib import Path
+          run=json.loads(Path('build/gate-diagnostic/source-run.json').read_text())
+          assert run['path']=='.github/workflows/gds.yaml' and run['status']=='completed'
+          base=Path('artifacts/checkpoint').resolve()
+          states=list(base.glob('**/*project-auditsrampower/state_in.json'))
+          assert len(states)==1
+          state=json.loads(states[0].read_text())
+          netlist=(base/'runs/wokwi'/state['nl'].split('/runs/wokwi/',1)[1]).resolve()
+          assert netlist.is_relative_to(base) and netlist.is_file()
+          before=hashlib.sha256(netlist.read_bytes()).hexdigest()
+          result=subprocess.run([sys.executable,'physical/check_gate_netlist.py',str(netlist),'--source-run',os.environ['SOURCE_RUN']])
+          assert hashlib.sha256(netlist.read_bytes()).hexdigest()==before
+          raise SystemExit(result.returncode)
+          PY
+      - name: Preserve diagnostic evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: gate-checkpoint-diagnostic
+          path: |
+            build/gate-diagnostic/*.json

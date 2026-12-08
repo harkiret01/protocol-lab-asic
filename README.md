@@ -16,7 +16,7 @@ See [instruction semantics](docs/architecture.md), [host interface](docs/host.md
 
 ## Reproduce
 
-With Python3 and Icarus Verilog on PATH:
+With Python 3.11+ and Icarus Verilog on PATH (see [runtime requirements](docs/toolchain.md#runtime-requirements-and-a-fresh-checkout)):
 
 ```sh
 python physical/fetch_sram_views.py --models-only
@@ -30,11 +30,15 @@ The runner supports `--tool-dir /path/to/oss-cad-suite`. Independent benches che
 See [all verification commands and evidence scopes](verification/README.md),
 including the [withheld workload reproduction](docs/review/HELDOUT_CONTRACT.md).
 
-Generic synthesis screening requires Yosys and PyYAML:
+Historical 64-word flip-flop-store synthesis screening requires Yosys and PyYAML:
 
 ```sh
-python physical/run_synthesis.py
+python physical/run_synthesis.py --engines 2 --imem-aw 6
 ```
+
+For the selected 256-word SRAM implementation and technology-mapped comparisons,
+use the explicit macro/library configuration in [the physical guide](physical/README.md)
+and consult [the matched area experiments](physical/ppa_results.md).
 
 The manually dispatched `gds` workflow runs the pinned official Tiny Tapeout implementation, precheck and gate-level flow. A configured workflow is not evidence that those stages passed; consult actual run artifacts.
 
@@ -45,8 +49,13 @@ software-only extension, response window and bounded timeout waveforms.
 
 Each specialist records the papers/projects studied and which ideas were adopted or rejected in [research notes](docs/research/). This is source-grounded preparation for the agents, not model-weight training. The independent reviewer owns [release gates](docs/review/REVIEW_GATES.md) and records unresolved findings. Evidence is scoped to exact revisions; reports from a previous source revision are not final sign-off.
 
+The [18-paper annotated reading set](docs/research/BIBLIOGRAPHY.md) and
+[original stage-based project plan](docs/PROJECT_PLAN.md) preserve the research,
+alternatives and decision gates behind the implementation. The plan is a proposal
+record; the architecture documents and acceptance reports describe what was built.
+
 The withheld workload passed 777 whole-chip cases using a 20-instruction pulse-to-UART response program without changing the frozen RTL. Separate tests cover concurrent-engine isolation and repeated UART service without host or FIFO traffic. See [the independent acceptance review](docs/review/FUNCTIONAL_ACCEPTANCE.md) and [archived reports and raw challenge trace](evidence/functional/README.md) for exact scopes and limitations. The first challenge simulation timed out; its failure is preserved alongside the later complete run of identical instructions.
 
 ## Attribution and license
 
-Based on the official [Tiny Tapeout IHP Verilog template](https://github.com/TinyTapeout/ttihp-verilog-template), with its history and Apache-2.0 license retained. Research references are linked in the decision notes. The design and tooling are developed with AI specialist agents and independent AI review; simulations, proofs and physical checks—not agreement between agents—determine acceptance. Course materials informed original explanations and are not redistributed.
+Based on the official [Tiny Tapeout IHP Verilog template](https://github.com/TinyTapeout/ttihp-verilog-template), with its history and Apache-2.0 license retained. SRAM power-grid integration retains its [upstream attribution](physical/variants/ihp_sram/NOTICE.md). Research references are linked in the decision notes. The design and tooling are developed with AI specialist agents and independent AI review; simulations, proofs and physical checks—not agreement between agents—determine acceptance. Course materials informed original explanations and are not redistributed.

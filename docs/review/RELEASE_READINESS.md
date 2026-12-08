@@ -1,0 +1,105 @@
+# Independent release-readiness inventory
+
+This is a pre-release review of the working tree based on commit
+`1c92a53dd64224832b5510eb18f89669f4d94563`, including the current documentation
+edits. It is not approval of a final release revision. The six hardware sources
+remain subject to the `rtl-freeze-1` identity checks; physical configuration and
+audit changes require their own exact source/artifact records.
+
+**Conclusion:** the documented bounded digital behavior has independent
+functional acceptance. No unresolved critical or high nonphysical correctness
+finding was identified in this review. The design is not submission-ready:
+physical qualification and release packaging remain open. A configured action,
+a synthetic audit smoke test, or a failed routed candidate cannot close them.
+
+## R0–R8 inventory
+
+| Gate | Status | Evidence accepted and limits | Remaining work |
+|---|---|---|---|
+| R0 — Contract and research | PASS, design-contract scope | Architecture, host, operating envelope and examples state timing, pin ownership, protocol roles, queue limits, external bias and omitted features. Four specialist research notes and the 18-paper bibliography distinguish inspected mechanisms, abstract-only material, adopted/rejected ideas and falsification. Private course content is not redistributed. | Keep stated operating rates conditional on the core-clock/board contract; revise affected claims if physical results require a change. |
+| R1 — Executable semantics | PASS, scoped digital evidence | Independent model/RTL traces, literal-instruction boundary tests, strict encodings, final-slot rejection before side effects, FIFO acceptance, cancellation priority and continuous full-counter-wrap test. The core suite runs at both AW6 and AW8. | No universal engine proof is claimed. Any RTL semantic change reopens affected checks and the freeze claim. |
+| R2 — Programmable vertical slice | PASS, functional slice and initial-flow-result scope | Host load/readback/invalidate/start/stop/reload, malformed transactions, reset and stale-memory rejection run against the actual pinned SRAM functional model. The selected candidate reached detailed routing and timing analysis, supplying an initial physical result, but that run failed. | Successful physical qualification belongs to R6; the initial-flow result is explicitly not sign-off. |
+| R3 — Architecture decision | IN PROGRESS | Matched typical-library mapping compares one 128-word flop-store engine, two 64-word flop-store engines, and two SRAM-backed capacities. Generic per-feature ablations explain Y and MOV/XOR. SRAM capacity/area and independent-lane timing have concrete workload reasons. | Physical timing and routed comparisons of plausible leaders are incomplete. Fixed-slot sharing remains an analytical alternative, not an implemented measured baseline. Do not call the selected implementation the smallest, fastest or physical winner. |
+| R4 — Protocol correctness/envelope | PASS, published digital subsets | Independent UART, SPI modes 0–3 and I2C controller peers check wires, timing, ACK/NACK, stretching, repeat START, timeouts and recovery. Whole-top tests separately cover concurrent-lane isolation and host/trace pressure. | No I2C multi-controller arbitration, universal external-rate limit, analog rise-time compliance or arbitrary target-role support. UART service is valid-frame half-duplex within stated gaps. ASIC and board timing stay open under R6. |
+| R5 — Verification strength | PASS, stated finite/proof scopes | Differential traces; bounded FIFO payload/order checks without blanket zero initialization; separate control induction; reached formal witness; author-selected mutants; reviewer-selected snapshot and validity defects detected by existing tests. | Finite mutation detection is not completeness. FIFO proofs are not whole-chip or CDC proofs. The service bench is engine/synchronizer/behavioral-store scope, distinct from actual-SRAM whole-top tests. |
+| R6 — Physical implementation | IN PROGRESS; candidate/replay failures unresolved | Exact pinned flow, views, mapped experiments, failure logs, geometry diagnosis and static audit reviews exist. Prior synthetic OpenROAD API smoke passed. | Passing corrected power replay, fresh implementation with electrical repairs, setup/hold and constraint review, final DRC/LVS/precheck, actual final-ODB synchronizer audit, representative gate-level tests, and complete provenance are all required. No R6 pass. |
+| R7 — Frozen-hardware generality | PASS, one independent bounded challenge | The withheld pulse-width request/UART-transform workload passed 777 whole-chip cases using actual SRAM models and 20 useful instructions, without changing six frozen RTL files or the locked monitor. Raw trace and complete report are archived. The first wall-time failure is preserved. | Selection preceded freeze; implementation specialists received the contract after freeze, while the coordinator already knew it. This is one demonstrated retargeting example, not unlimited protocol programmability. |
+| R8 — Submission-ready release | IN PROGRESS | Repository already contains RTL, toolchain, examples, verification write-up, documented limitations, license/attribution, AI account and archived functional evidence. | Required passing physical artifact set, final source-to-artifact manifest, exact final revision review, authorized public availability and submission remain outstanding. No R8 pass. |
+
+Current functional acceptance and its independent rechecks are recorded in
+[FUNCTIONAL_ACCEPTANCE.md](FUNCTIONAL_ACCEPTANCE.md). Its report links and
+[archived evidence](../../evidence/functional/README.md) are the authority for
+individual counts and hashes; this inventory does not claim a new simulation run.
+The four mapped comparisons are explicitly synthesis-only in
+[ppa_results.md](../../physical/ppa_results.md), with no ABC timing target.
+They do not include routed overhead or establish achieved frequency.
+
+## Current physical blockers
+
+The first selected SRAM candidate, run `48033322639`, failed the custom power
+audit after routing. Independent geometry analysis explains the 34 reported
+Metal4 markers as crossings of conservative LEF obstructions in verified-empty
+GDS windows. That diagnosis does not show that the complete power grid passes.
+The first fatal VPWR check also prevented that invocation from checking VGND.
+
+The corrected diagnostic replay `48045849920` remains a **FAIL** at this review:
+although the bounded rectangle subtraction reported 17 original obstruction
+rectangles replaced with 34 pieces, the same 34 markers remained. Negative
+controls did not run. Its runtime behavior must be understood and fixed without
+widening the certified windows or disabling genuine short/connectivity checks.
+The original database and production macro views must remain unchanged.
+
+The candidate also had 74 slew, 8 capacitance and 27 fanout violations. Enabling
+post-global-route repair is an implementation change to test, not evidence those
+violations disappeared. The 25 ns target and electrical limits remain unchanged.
+The next actual route must supply clean or explicitly resolved electrical,
+setup/hold and constraint-coverage results. Final KLayout precheck and LVS must
+qualify the actual GDS; inherited disabled intermediate checks cannot substitute.
+
+The exact host synchronizer aliases were accepted in source review, with ambiguity
+rejection and unchanged 12-chain checks. The new smoke `48045855886` and actual
+final-ODB audit still require runtime review. Neither short cell-center distances
+nor a topology pass establishes metastability MTBF.
+
+## Required submission artifacts and claims
+
+The [official competition rules and FAQ](https://blog.janestreet.com/protocol-emulator-asic-competition/)
+require a public repository, RTL/tests, passing Tiny Tapeout GDS/precheck,
+architecture/ISA documentation, software/examples and a verification account.
+They permit private development before submission and request an AI-use account.
+A video is optional. The page currently states that a final submission form will
+be added later; this review does not invent a submission endpoint or claim an entry
+has been submitted.
+
+| Artifact | Present now | Release action |
+|---|---|---|
+| Competition metadata and source manifest | `info.yaml`: 8x4, 40 MHz target, unique top, all six source files, pinout | Confirm against final successful build and generated submission metadata. |
+| Architecture, ISA, host and external hardware | `docs/architecture.md`, `docs/host.md`, `docs/info.md`, operating envelope and examples | Preserve explicit timing assumptions, role limits and reset/reload instructions. |
+| Toolchain and loaded programs | Assembler/disassembler, model, timing checker, host adapters, generators and examples | Check documented clean-checkout reproduction at release; no hidden workspace dependency may be required. |
+| Verification and demonstration | `verification/README.md`, independent review, archived reports/raw challenge trace and trace-derived figures | Keep the failed timeout archive, actual-model distinctions and proof scopes visible. |
+| Research, attribution, AI account | Bibliography/decision notes, original plan, Apache-2.0/template attribution, README AI-agent account | Commit the current intended documentation, inspect licensing of any added files, and retain attribution. |
+| Passing GDS, precheck, gate-level and physical report set | Missing for the selected final implementation | Produce and retain downloadable exact-run artifacts, including failures useful to provenance. |
+| Release source/artifact manifest and accessible repository | Private development repository exists; final successful artifact identity is not available | Bind final source, tool/PDK, constraints, macro views, GDS and evidence hashes; review exact release and publish only with the coordinator's authorization process. |
+
+The current README correctly separates digital functional acceptance from open
+physical qualification. Its two 256x32 SRAM stores, 20-instruction challenge,
+independent-lane and service claims have supporting evidence at the stated scope.
+It does not claim a guaranteed win, physical maximum protocol speed, fabricated
+silicon, or globally optimal circuit. No mandatory nonphysical document is
+currently missing; final accessibility, source freshness and physical artifacts
+remain release obligations rather than reasons to weaken the claims now.
+
+## Order of remaining acceptance work
+
+1. Explain the failed power replay, repair the diagnostic implementation within
+   the independent geometry certificate, and demonstrate both supply checks plus
+   real-short and disconnection negative controls.
+2. Run the corrected selected configuration through the official flow and inspect
+   electrical limits, setup/hold, constraints, power, layout and gate-level results.
+3. Complete the final-ODB crossing review and compare the final source/artifact
+   identities. Treat any actual RTL change as reopening the affected functional
+   evidence and R7 freeze statement.
+4. Finish the R3 physical comparison or retain its explicitly incomplete status
+   and remove any physical-winner assertion. Do not manufacture a comparison.
+5. Recheck the exact release tree, downloadable artifact manifest and documented
+   reproduction, then complete authorized public release and submission.
