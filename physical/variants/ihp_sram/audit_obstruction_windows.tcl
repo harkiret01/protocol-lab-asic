@@ -165,11 +165,30 @@ proc pl_correct_empty_sram_obstructions {master gds lef report_dir} {
     foreach method {getWidth getHeight getType} {
         if {[$clone $method] ne [$master $method]} {error "Audit clone changed SRAM $method"}
     }
-    if {[pl_master_pins $clone] ne $expected_pins} {error "Audit clone changed SRAM pin names, types, port grouping or geometry"}
+    set actual_pins [pl_master_pins $clone]
     if {[llength [$clone getPolygonObstructions]]} {error "Unexpected audit clone polygon obstructions"}
     set actual_obs {}
     foreach box [$clone getObstructions false] {lappend actual_obs [pl_box_record $box]}
-    if {[lsort $actual_obs] ne [lsort $expected_obs]} {error "Audit clone obstruction geometry differs from exact bounded subtraction"}
+    foreach {filename records} [list expected_pins.tcllist $expected_pins actual_pins.tcllist $actual_pins expected_obstructions.tcllist [lsort $expected_obs] actual_obstructions.tcllist [lsort $actual_obs]] {
+        set handle [open [file join $report_dir $filename] w]
+        fconfigure $handle -translation lf
+        foreach record $records {puts $handle $record}
+        close $handle
+    }
+    set pins_equal [expr {$actual_pins eq $expected_pins}]
+    set obs_equal [expr {[lsort $actual_obs] eq [lsort $expected_obs]}]
+    puts "SRAM_AUDIT_CLONE_COMPARISON pins_equal=$pins_equal obstructions_equal=$obs_equal original_pin_count=[llength $expected_pins] clone_pin_count=[llength $actual_pins]"
+    if {!$pins_equal} {
+        set shown 0
+        foreach expected $expected_pins actual $actual_pins {
+            if {$expected ne $actual && $shown < 5} {
+                puts "SRAM_PIN_DIFFERENCE expected=[string range $expected 0 500]"
+                puts "SRAM_PIN_DIFFERENCE actual=[string range $actual 0 500]"
+                incr shown
+            }
+        }
+    }
+    if {!$pins_equal || !$obs_equal} {error "Audit clone pin/obstruction identity failed; full expected/actual records preserved"}
 
     set swapped 0
     foreach inst [$block getInsts] {
