@@ -77,11 +77,21 @@ def walk(net,path,seen):
 chains=[(f"pin_meta[{bit}]",f"pin_sync[{bit}]") for bit in range(8)]
 chains += [(f"host.meta[{bit}]",f"host.sync[{bit}]") for bit in range(3)]
 chains += [("reset_sync[0]","reset_sync[1]")]
+# pl_host.v explicitly defines these wire aliases. Synthesis/DEF chooses the
+# scalar names for the second-stage outputs; this is not a topology fallback.
+second_stage_aliases={"host.sync[0]":"host.mosi", "host.sync[1]":"host.sclk", "host.sync[2]":"host.cs"}
 reports=[]
 for first,second in chains:
     report={"stage1_net":first,"stage2_net":second}
     try:
-        src=driver(nets[first]);dst=driver(nets[second])
+        src=driver(nets[first])
+        candidate_names=[second]+([second_stage_aliases[second]] if second in second_stage_aliases else [])
+        available=[(name,driver(nets[name])) for name in candidate_names if name in nets]
+        if not available:raise KeyError(second)
+        resolved,dst=available[0]
+        if any(terminal(term)!=terminal(dst) for _,term in available):
+            raise ValueError("second-stage net and its documented RTL alias disagree")
+        report["stage2_resolved_net"]=resolved
         if not is_ff(src.getInst()) or not is_ff(dst.getInst()):
             raise ValueError("a named stage is not driven by an IHP flip-flop")
         if src.getInst().getName()==dst.getInst().getName():

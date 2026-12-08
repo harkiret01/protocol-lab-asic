@@ -1,0 +1,24 @@
+{
+  "status": "STATIC_ACCEPTED_RUNTIME_REPLAY_PENDING",
+  "files_sha256": {
+    ".github/workflows/power_audit_replay.yaml": "d6099bb2375f1bb690fcc166e59cc94d18f5fea1f998f2176bb449eb2ec198c1",
+    "physical/replay_power_audit.tcl": "0a6fb9ce295a8c6fea46f955eb74d26bcff4c3a1bf5b9912543d505fcfacb2cd",
+    "physical/variants/ihp_sram/audit_power.tcl": "229f9bf2bcafdd40da3f5a5613a38b2a4db649f5feffa230a0c533df1df4170a",
+    "physical/variants/ihp_sram/audit_power_core.tcl": "77edf661f8b219d992c67fbab520a5ad22bf365c545b66a65ccbe59be7545eb4",
+    "physical/variants/ihp_sram/audit_obstruction_windows.tcl": "669afe81c7a99aeabb8c981e0c24f21403e8dd2f9f1bcbb12afb47599837dd47",
+    "src/config.json": "55a139b3c6d425a967bc6448bf70192f32d8acfc89f9d60808cdd37a0e9c21eb",
+    "docs/review/SRAM_POWER_FAILURE_GEOMETRY.json": "06f554c0c539a2847894ac7c756d724eda19a9cc138b55b04ab0fd5ff56bc9de"
+  },
+  "independent_actual_tcl_rectangle_check": {
+    "tcl_version": "8.6.15",
+    "metal4_source_rectangles": 105,
+    "certified_unique_windows": 17,
+    "changed_rectangles": 17,
+    "retained_new_pieces": 34,
+    "removed_area_um2": 292.56048,
+    "windows_match_certificate_before_1nm_expansion": true,
+    "area_conserved_outside_windows": true,
+    "retained_pieces_disjoint_and_outside_windows": true
+  },
+  "scope": "Static implementation review and independently executed rectangle arithmetic only. Actual base, short and disconnect PSM replay pending; no global power or physical pass."
+}

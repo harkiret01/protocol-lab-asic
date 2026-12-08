@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "scope": "Tcl subtraction equals independent polygon subtraction; not a physical acceptance result",
+  "changed_original_obstructions": 17,
+  "windows": 17,
+  "xor_area_nm2": 0,
+  "gdstk_version": "1.0.2",
+  "tcl_version": "8.6.15",
+  "script_sha256": "669afe81c7a99aeabb8c981e0c24f21403e8dd2f9f1bcbb12afb47599837dd47",
+  "certificate_sha256": "06f554c0c539a2847894ac7c756d724eda19a9cc138b55b04ab0fd5ff56bc9de",
+  "macro_lef_sha256": "2f1e886f5c363d743da550c5d255b9f31dd62569dda1405a64e2c90b2278127f"
+}

@@ -7,6 +7,8 @@
     }
   },
   "SYNTH_DEFINES": ["PL_USE_IHP_SRAM"],
+  "RUN_POST_GRT_DESIGN_REPAIR": true,
+  "RUN_POST_GRT_RESIZER_TIMING": true,
   "MACROS": {
     "RM_IHPSG13_1P_256x32_c2_bm_bist": {
       "instances": {

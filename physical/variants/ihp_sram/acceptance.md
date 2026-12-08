@@ -25,11 +25,48 @@ unhandled failure stops this audit. The boolean return cannot silently turn
 a disconnected grid into success under this pin. The actual CI tool version
 must still be compared with the declared release.
 
+The first routed candidate did exercise this fatal path: run `48033322639`
+stopped at 34 VPWR overlaps with the macro's conservative LEF obstructions.
+Independent comparison with the exact macro GDS found no Metal4 drawing in any
+reported region or its 0.21 micrometer expansion, and no Via3 area in the
+reported regions.
+See `docs/review/SRAM_POWER_FAILURE_GEOMETRY.json` and the source-bound failure
+record in `physical/diagnosis_48033322639.md`.
+
+The revised audit makes a bounded correction to its process-local copy of the
+master obstructions. It requires the exact reviewed GDS and LEF hashes, macro
+identity/dimensions and database units, then subtracts only 17 unique proven-empty
+regions, expanded by 0.001 micrometer. Rectangle subtraction was independently
+checked against a polygon boolean engine with zero difference area. It changes
+no pin, signal route, supply conductor, placement, source LEF or source GDS.
+The audit step exports no ODB, so routing and final GDS retain the original
+abstract and physical views. Both complete `check_power_grid` commands remain
+fatal and retain all terminal and net-to-net checks.
+
+Before trusting this correction, the `power-audit-replay` workflow must pass on
+the exact failed-run audit input. It runs the corrected check on both supplies,
+then requires solver failures in fresh process-local copies with (1) real VGND
+metal shorted to VPWR inside a corrected region and (2) a real SRAM moved off its
+supply stripes with the terminal/net assignments intact. It preserves the
+specific error classes, original ODB hash before/after and tool image digest.
+This replay remains diagnostic evidence; the subsequent physical candidate
+also enables post-global-route design and timing repair for measured slew and
+capacitance violations, and still requires full GDS DRC/LVS and timing closure.
+
 The audit checks connectivity, not voltage drop, current density or silicon
 reliability. Such claims require characterized loading and a valid power-source
 model. Macro output timing still requires all relevant corners and constraints;
 report setup and hold separately. Inspect unconstrained paths and test the
 same routed artifact with the actual macro functional model in gate-level CI.
+
+Record the actual library pairing for each timing scenario. The supplied SRAM
+fast view is characterized at 1.32 V, -55 C, whereas the standard-cell fast
+scenario is named `nom_fast_1p32V_m40C`. The official SRAM example pairs these
+available views through its `*_fast_*` mapping, as this candidate does. That
+configured mixed-library scenario must not be described as a uniform -40 C
+characterization or as proof over an arbitrary temperature range. Keep both
+library names and the resolved corner list in the acceptance record; do not
+rename or interpolate the supplied characterization to hide this difference.
 
 References: the [pinned official SRAM example](https://github.com/TinyTapeout/ttihp-cmos5l-sram-example/tree/15ac9bc8560384d1ca7b24e5df0b7b82357d98db),
 [OpenROAD power-grid command documentation](https://openroad.readthedocs.io/en/latest/main/openroad/psm/README.html),

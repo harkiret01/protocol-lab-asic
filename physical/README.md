@@ -45,6 +45,24 @@ Record each result separately with its source hash:
 
 The default template constraints remain in use until a justified replacement is reviewed. A custom SDC replaces the defaults, so it must constrain the full interface. SDC does not establish external SPI pulse widths, pin synchronizer assumptions, pad timing or board loading. Keep those runtime/electrical contracts explicit and separate.
 
+The manual `physical-tools-smoke` workflow first checks the pinned OpenROAD
+container's Python interfaces, geometry units and the audit's failure paths using
+synthetic databases. Its result is tool validation only. After a real GDS job
+finishes, dispatch `physical-audit` with that GDS run ID. It reads the original
+final ODB and records all 12 synchronizer chains, intervening gate inputs and
+cell-center distances, with source/ODB/script hashes and the container digest.
+Review this alongside routed timing and reset behavior; a topology pass or a
+short distance does not establish analog metastability performance. Diagnostic
+inspection of a failed GDS job does not change that job's failed conclusion.
+
+For a machine with limited free disk, `fetch_gds_evidence.py --run RUN_ID --output
+DIRECTORY` inventories the original `GDS_logs` ZIP using HTTP byte ranges. Add
+explicit repeatable `--include REGEX` arguments and `--extract` to retrieve only
+selected reports or final views. The tool verifies free disk before extraction
+and records extracted hashes and the source commit. It preserves the canonical
+full archive on GitHub and refuses servers that ignore range requests. An
+authenticated `gh` CLI is required; supply `--gh PATH` for a portable install.
+
 ## SRAM decision gate
 
 The current candidate instantiates `RM_IHPSG13_1P_256x32_c2_bm_bist` explicitly, using the [official SRAM example](https://github.com/TinyTapeout/ttihp-cmos5l-sram-example) for its PDN integration. The example's 16-bit macro was not substituted with an invented LEF. Actual 32-bit GDS, LEF, all three timing libraries and both functional-model files are checksum pinned in `sram_views.lock.json`.

@@ -70,6 +70,8 @@ def make_database(case):
     gate = master("synthetic_and2", ["A", "B"], ["Y"])
     reset_net = odb.dbNet.create(block, "gate_reset")
     for i, (first, second) in enumerate(CHAINS):
+        if case == "aliases":
+            second = {"host.sync[0]":"host.mosi", "host.sync[1]":"host.sclk", "host.sync[2]":"host.cs"}.get(second, second)
         src = odb.dbInst.create(block, flop, f"meta_{i}")
         dst = odb.dbInst.create(block, flop, f"sync_{i}")
         src.setLocation(0, 2 * i * dbu)
@@ -103,7 +105,7 @@ def make_database(case):
 
 
 results = []
-for case, expected in [("valid", True), ("unrelated_fanout", False), ("same_stage", False)]:
+for case, expected in [("valid", True), ("aliases", True), ("unrelated_fanout", False), ("same_stage", False)]:
     database, dbu = make_database(case)
     report_path = OUT / f"{case}.json"
     os.environ["PL_SYNC_ODB"] = str(database)
@@ -127,6 +129,8 @@ for case, expected in [("valid", True), ("unrelated_fanout", False), ("same_stag
         assert all(chain["direct_connection"] for chain in report["chains"][1:])
     if case == "same_stage":
         assert "same flip-flop" in report["chains"][0]["error"]
+    if case == "aliases":
+        assert [chain["stage2_resolved_net"] for chain in report["chains"][8:11]] == ["host.mosi", "host.sclk", "host.cs"]
     results.append({"case": case, "expected_topology_ok": expected, "exit_code": status, "passed": True})
 
 summary = {

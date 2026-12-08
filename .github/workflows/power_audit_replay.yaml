@@ -1,0 +1,138 @@
+name: power-audit-replay
+
+on:
+  workflow_dispatch:
+    inputs:
+      gds_run:
+        description: "Completed GDS run containing the original Project.AuditSramPower input"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  diagnostic-replay:
+    runs-on: ubuntu-26.04
+    defaults:
+      run:
+        shell: bash
+    env:
+      SOURCE_RUN: ${{ inputs.gds_run }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Record the original physical source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$SOURCE_RUN" =~ ^[0-9]+$ ]]
+          mkdir -p evidence/power-replay
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" > evidence/power-replay/source-run.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          run=json.loads(Path('evidence/power-replay/source-run.json').read_text())
+          assert run['path']=='.github/workflows/gds.yaml' and run['status']=='completed'
+          PY
+      - uses: actions/download-artifact@v8
+        with:
+          name: GDS_logs
+          path: artifacts/physical-source
+          run-id: ${{ inputs.gds_run }}
+          github-token: ${{ github.token }}
+      - name: Prepare exact database and pinned macro views
+        run: |
+          python physical/fetch_sram_views.py
+          python - <<'PY'
+          import hashlib,json,os
+          from pathlib import Path
+          base=Path('artifacts/physical-source')
+          states=list(base.glob('**/*project-auditsrampower/state_in.json'))
+          assert len(states)==1, states
+          state=json.loads(states[0].read_text())
+          suffix=state['odb'].split('/runs/wokwi/',1)[1]
+          database=(base/'runs/wokwi'/suffix).resolve()
+          assert database.is_relative_to(base.resolve()) and database.is_file()
+          original_env=(states[0].parent/'_env.tcl').resolve()
+          assert original_env.is_file()
+          manifest={'source_run':os.environ['SOURCE_RUN'],'audit_commit':os.environ['GITHUB_SHA'],
+                    'original_odb_path':state['odb'],'local_odb_path':str(database),
+                    'odb_sha256_before':hashlib.sha256(database.read_bytes()).hexdigest(),
+                    'original_env_sha256':hashlib.sha256(original_env.read_bytes()).hexdigest(),
+                    'scope':'Diagnostic replay of a failed-run checkpoint; not final GDS acceptance',
+                    'scripts':{str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in [Path('physical/replay_power_audit.tcl'),*Path('physical/variants/ihp_sram').glob('audit*.tcl')]}}
+          Path('evidence/power-replay/provenance.json').write_text(json.dumps(manifest,indent=2)+'\n')
+          with open(os.environ['GITHUB_ENV'],'a') as env:
+              env.write('PL_POWER_ODB=/workspace/'+database.relative_to(Path.cwd()).as_posix()+'\n')
+              env.write('PL_ORIGINAL_ENV=/workspace/'+original_env.relative_to(Path.cwd()).as_posix()+'\n')
+          PY
+          image=ghcr.io/librelane/librelane:3.1.0.dev8
+          docker pull "$image"
+          docker image inspect "$image" --format '{{json .RepoDigests}}' > evidence/power-replay/image-digests.json
+          docker run --rm --entrypoint openroad "$image" -version > evidence/power-replay/openroad-version.txt
+      - name: Check both supplies and prove short/disconnection detection
+        run: |
+          set -euo pipefail
+          image=ghcr.io/librelane/librelane:3.1.0.dev8
+          for mode in base short disconnect; do
+            mkdir -p "evidence/power-replay/$mode"
+            set +e
+            docker run --rm --entrypoint openroad \
+              -v "$PWD:/workspace" -w /workspace \
+              -e PL_POWER_ODB="$PL_POWER_ODB" \
+              -e PL_ORIGINAL_ENV="$PL_ORIGINAL_ENV" \
+              -e PL_POWER_PROBE="$mode" \
+              -e PL_POWER_OUTPUT="/workspace/evidence/power-replay/$mode" \
+              -e PL_SRAM_GDS=/workspace/build/pdk/sram/RM_IHPSG13_1P_256x32_c2_bm_bist.gds \
+              -e PL_SRAM_LEF=/workspace/build/pdk/sram/RM_IHPSG13_1P_256x32_c2_bm_bist.lef \
+              "$image" -exit physical/replay_power_audit.tcl 2>&1 | tee "evidence/power-replay/$mode/audit.log"
+            pipeline_status=("${PIPESTATUS[@]}")
+            status=${pipeline_status[0]}
+            set -e
+            [[ "${pipeline_status[1]}" -eq 0 ]]
+            printf '%s\n' "$status" > "evidence/power-replay/$mode/exit-status.txt"
+            if [[ "$mode" == base ]]; then
+              [[ "$status" -eq 0 ]]
+              grep -q 'SRAM_FINAL_POWER_AUDIT_PASS macros=2 nets=VPWR,VGND' "evidence/power-replay/$mode/audit.log"
+            else
+              [[ "$status" -ne 0 ]]
+              grep -q 'PSM-0069' "evidence/power-replay/$mode/audit.log"
+              if [[ "$mode" == short ]]; then
+                grep -q 'Shorted shape.*net VGND' "evidence/power-replay/$mode/audit.log"
+              else
+                grep -qi 'unconnected\|disconnected' "evidence/power-replay/$mode/audit.log"
+              fi
+            fi
+          done
+          python - <<'PY'
+          import hashlib,json
+          from pathlib import Path
+          path=Path('evidence/power-replay/provenance.json')
+          record=json.loads(path.read_text())
+          record['odb_sha256_after']=hashlib.sha256(Path(record['local_odb_path']).read_bytes()).hexdigest()
+          assert record['odb_sha256_after']==record['odb_sha256_before'], 'Original physical database changed'
+          record['base_and_negative_controls_passed']=True
+          path.write_text(json.dumps(record,indent=2)+'\n')
+          PY
+      - name: Inspect synchronizers on the unchanged original checkpoint
+        run: |
+          set -euo pipefail
+          docker run --rm --entrypoint openroad \
+            -v "$PWD:/workspace" -w /workspace \
+            -e PL_SYNC_ODB="$PL_POWER_ODB" \
+            -e PL_SYNC_OUTPUT=/workspace/evidence/power-replay/synchronizers.json \
+            ghcr.io/librelane/librelane:3.1.0.dev8 \
+            -python -exit physical/inspect_synchronizers.py 2>&1 | tee evidence/power-replay/synchronizers.log
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          record=json.loads(Path('evidence/power-replay/synchronizers.json').read_text())
+          assert record['topology_ok'] is True and len(record['chains'])==12
+          PY
+      - name: Preserve diagnostic evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: power-audit-replay
+          path: evidence/power-replay

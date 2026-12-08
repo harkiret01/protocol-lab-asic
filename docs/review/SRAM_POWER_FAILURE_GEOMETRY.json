@@ -1,0 +1,711 @@
+{
+  "status": "ALL34_REPORTED_OBS_INTERSECTIONS_EMPTY_IN_PINNED_MACRO_GDS",
+  "gds_run": 48033322639,
+  "gdstk_version": "1.0.2",
+  "gds_unit": 1e-06,
+  "gds_precision": 1e-09,
+  "boolean_precision_um": 0.0001,
+  "macro_cells": 135,
+  "flattened_m4_polygons": 3943,
+  "m4_datatypes_present": [
+    0,
+    2
+  ],
+  "m4_path_present": false,
+  "macro_gds_sha256": "e77a4d177e02541fe6c58351008455f9a05a715b504f8e318599f3d41bf5f959",
+  "macro_lef_sha256": "2f1e886f5c363d743da550c5d255b9f31dd62569dda1405a64e2c90b2278127f",
+  "report_sha256": "173bf2d1accbdd242eec44c9609b6dbc4829f787e9d32a13f45766dc6307c7d9",
+  "exact_audit_input_odb_sha256": "bac58587089403408073b2e24e0f8b50781c5b4605c937ef174bc0bea7569b19",
+  "postfill_odb_same_bytes": true,
+  "placement_def_sha256": "ce8f463800e5a4699bce8b1d60536642edc0b2f035f2d7f992c3fb80550a43b2",
+  "openroad_commit": "c4d317e4fa2398b9880920a1411c20258a2175a9",
+  "inspected_psm_sources_sha256": {
+    "openroad_ir_solver.cpp": "3be7f247eb5d76a04eb4a26d1acf36273cc09cff4040f76592f3cb50a55553ac",
+    "openroad_ir_short.cpp": "67f7c313dff92f3a3b3f796924d7ecad9ce345f60790b13051509822c08a90e6"
+  },
+  "geometry_transform": "Both instances FS with bbox origins(3.36,3.78)/(452.96,3.78), width416.64 height118.78; localx=globalx-originx, localy=122.56-globaly. DEFunits1000.",
+  "reported_regions": [
+    {
+      "index": 0,
+      "instance": 0,
+      "global_box_um": [
+        7.62,
+        77.355,
+        10.43,
+        83.475
+      ],
+      "local_box_um": [
+        4.26,
+        39.085,
+        7.07,
+        45.205
+      ],
+      "m4_overlap_um2": 0,
+      "m4_with_0p21_margin_overlap_um2": 0,
+      "via3_overlap_um2": 0,
+      "synthetic_m4_positive_control_um2": 1.0000000000000009
+    },
+    {
+      "index": 1,
+      "instance": 0,
+      "global_box_um": [
+        30.1,
+        77.355,
+        32.91,
+        83.475
+      ],
+      "local_box_um": [
+        26.74,
+        39.085,
+        29.55,
+        45.205
+      ],
+      "m4_overlap_um2": 0,
+      "m4_with_0p21_margin_overlap_um2": 0,
+      "via3_overlap_um2": 0,
+      "synthetic_m4_positive_control_um2": 1.0
+    },
+    {
+      "index": 2,
+      "instance": 0,
+      "global_box_um": [
+        52.58,
+        77.355,
+        55.39,
+        83.475
+      ],
+      "local_box_um": [
+        49.22,
+        39.085,
+        52.03,
+        45.205
+      ],
+      "m4_overlap_um2": 0,
+      "m4_with_0p21_margin_overlap_um2": 0,
+      "via3_overlap_um2": 0,
+      "synthetic_m4_positive_control_um2": 1.000000000000007
+    },
+    {
+      "index": 3,
+      "instance": 0,
+      "global_box_um": [
+        75.06,
+        77.355,
+        77.87,
+        83.475
+      ],
+      "local_box_um": [
+        71.7,
+        39.085,
+        74.51,
+        45.205
+      ],
+      "m4_overlap_um2": 0,
+      "m4_with_0p21_margin_overlap_um2": 0,
+      "via3_overlap_um2": 0,
+      "synthetic_m4_positive_control_um2": 1.0
+    },
+    {
+      "index": 4,
+      "instance": 0,
+      "global_box_um": [
+        97.54,
+        77.355,
+        100.35,
+        83.475
+      ],
+      "local_box_um": [
+        94.18,
+        39.085,
+        96.99,
+        45.205
+      ],
+      "m4_overlap_um2": 0,
+      "m4_with_0p21_margin_overlap_um2": 0,
+      "via3_overlap_um2": 0,
+      "synthetic_m4_positive_control_um2": 1.0
+    },
+    {
+      "index": 5,
+      "instance": 0,
+      "global_box_um": [
+        120.02,
+        77.355,
+        122.83,
+        83.475
+      ],
+      "local_box_um": [
+        116.66,
+        39.085,
+        119.47,
+        45.205
+      ],
+      "m4_overlap_um2": 0,
+      "m4_with_0p21_margin_overlap_um2": 0,
+      "via3_overlap_um2": 0,
+      "synthetic_m4_positive_control_um2": 1.0
+    },
+    {
+      "index": 6,
+      "instance": 0,
+      "global_box_um": [
+        142.5,
+        77.355,
+        145.31,
+        83.475
+      ],
+      "local_box_um": [
+        139.14,
+        39.085,
+        141.95,
+        45.205
+      ],
+      "m4_overlap_um2": 0,
+      "m4_with_0p21_margin_overlap_um2": 0,
+      "via3_overlap_um2": 0,
+      "synthetic_m4_positive_control_um2": 1.0
+    },
+    {
+      "index": 7,
+      "instance": 0,
+      "global_box_um": [
+        164.98,
+        77.355,
+        167.79,
+        83.475
+      ],
+      "local_box_um": [
+        161.62,
+        39.085,
+        164.43,
+        45.205
+      ],
+      "m4_overlap_um2": 0,
+      "m4_with_0p21_margin_overlap_um2": 0,
+      "via3_overlap_um2": 0,
+      "synthetic_m4_positive_control_um2": 1.0
+    },
+    {
+      "index": 8,
+      "instance": 0,
+      "global_box_um": [
+        244.33,
+        77.355,
+        247.14,
+        83.475
+      ],
+      "local_box_um": [
+        240.97,
+        39.085,
+        243.78,
+        45.205
+      ],
+      "m4_overlap_um2": 0,
+      "m4_with_0p21_margin_overlap_um2": 0,
+      "via3_overlap_um2": 0,
+      "synthetic_m4_positive_control_um2": 1.0
+    },
+    {
+      "index": 9,
+      "instance": 0,
+      "global_box_um": [
+        255.57,
+        77.355,
+        258.38,
+        83.475
+      ],
+      "local_box_um": [
+        252.21,
+        39.085,
+        255.02,
+        45.205
+      ],
+      "m4_overlap_um2": 0,
+      "m4_with_0p21_margin_overlap_um2": 0,
+      "via3_overlap_um2": 0,
+      "synthetic_m4_positive_control_um2": 1.0
+    },
+    {
+      "index": 10,
+      "instance": 0,
+      "global_box_um": [
+        278.05,
+        77.355,
+        280.86,
+        83.475
+      ],
+      "local_box_um": [
+        274.69,
+        39.085,
+        277.5,
+        45.205
+      ],
+      "m4_overlap_um2": 0,
+      "m4_with_0p21_margin_overlap_um2": 0,
+      "via3_overlap_um2": 0,
+      "synthetic_m4_positive_control_um2": 1.0
+    },
+    {
+      "index": 11,
+      "instance": 0,
+      "global_box_um": [
+        300.53,
+        77.355,
+        303.34,
+        83.475
+      ],
+      "local_box_um": [
+        297.17,
+        39.085,
+        299.98,
+        45.205
+      ],
+      "m4_overlap_um2": 0,
+      "m4_with_0p21_margin_overlap_um2": 0,
+      "via3_overlap_um2": 0,
+      "synthetic_m4_positive_control_um2": 1.0
+    },
+    {
+      "index": 12,
+      "instance": 0,
+      "global_box_um": [
+        323.01,
+        77.355,
+        325.82,
+        83.475
+      ],
+      "local_box_um": [
+        319.65,
+        39.085,
+        322.46,
+        45.205
+      ],
+      "m4_overlap_um2": 0,
+      "m4_with_0p21_margin_overlap_um2": 0,
+      "via3_overlap_um2": 0,
+      "synthetic_m4_positive_control_um2": 1.0
+    },
+    {
+      "index": 13,
+      "instance": 0,
+      "global_box_um": [
+        345.49,
+        77.355,
+        348.3,
+        83.475
+      ],
+      "local_box_um": [
+        342.13,
+        39.085,
+        344.94,
+        45.205
+      ],
+      "m4_overlap_um2": 0,
+      "m4_with_0p21_margin_overlap_um2": 0,
+      "via3_overlap_um2": 0,
+      "synthetic_m4_positive_control_um2": 1.0
+    },
+    {
+      "index": 14,
+      "instance": 0,
+      "global_box_um": [
+        367.97,
+        77.355,
+        370.78,
+        83.475
+      ],
+      "local_box_um": [
+        364.61,
+        39.085,
+        367.42,
+        45.205
+      ],
+      "m4_overlap_um2": 0,
+      "m4_with_0p21_margin_overlap_um2": 0,
+      "via3_overlap_um2": 0,
+      "synthetic_m4_positive_control_um2": 1.0
+    },
+    {
+      "index": 15,
+      "instance": 0,
+      "global_box_um": [
+        390.45,
+        77.355,
+        393.26,
+        83.475
+      ],
+      "local_box_um": [
+        387.09,
+        39.085,
+        389.9,
+        45.205
+      ],
+      "m4_overlap_um2": 0,
+      "m4_with_0p21_margin_overlap_um2": 0,
+      "via3_overlap_um2": 0,
+      "synthetic_m4_positive_control_um2": 1.0
+    },
+    {
+      "index": 16,
+      "instance": 0,
+      "global_box_um": [
+        412.93,
+        77.355,
+        415.74,
+        83.475
+      ],
+      "local_box_um": [
+        409.57,
+        39.085,
+        412.38,
+        45.205
+      ],
+      "m4_overlap_um2": 0,
+      "m4_with_0p21_margin_overlap_um2": 0,
+      "via3_overlap_um2": 0,
+      "synthetic_m4_positive_control_um2": 1.0
+    },
+    {
+      "index": 17,
+      "instance": 1,
+      "global_box_um": [
+        457.22,
+        77.355,
+        460.03,
+        83.475
+      ],
+      "local_box_um": [
+        4.26,
+        39.085,
+        7.07,
+        45.205
+      ],
+      "m4_overlap_um2": 0,
+      "m4_with_0p21_margin_overlap_um2": 0,
+      "via3_overlap_um2": 0,
+      "synthetic_m4_positive_control_um2": 1.0000000000000009
+    },
+    {
+      "index": 18,
+      "instance": 1,
+      "global_box_um": [
+        479.7,
+        77.355,
+        482.51,
+        83.475
+      ],
+      "local_box_um": [
+        26.74,
+        39.085,
+        29.55,
+        45.205
+      ],
+      "m4_overlap_um2": 0,
+      "m4_with_0p21_margin_overlap_um2": 0,
+      "via3_overlap_um2": 0,
+      "synthetic_m4_positive_control_um2": 1.0
+    },
+    {
+      "index": 19,
+      "instance": 1,
+      "global_box_um": [
+        502.18,
+        77.355,
+        504.99,
+        83.475
+      ],
+      "local_box_um": [
+        49.22,
+        39.085,
+        52.03,
+        45.205
+      ],
+      "m4_overlap_um2": 0,
+      "m4_with_0p21_margin_overlap_um2": 0,
+      "via3_overlap_um2": 0,
+      "synthetic_m4_positive_control_um2": 1.000000000000007
+    },
+    {
+      "index": 20,
+      "instance": 1,
+      "global_box_um": [
+        524.66,
+        77.355,
+        527.47,
+        83.475
+      ],
+      "local_box_um": [
+        71.7,
+        39.085,
+        74.51,
+        45.205
+      ],
+      "m4_overlap_um2": 0,
+      "m4_with_0p21_margin_overlap_um2": 0,
+      "via3_overlap_um2": 0,
+      "synthetic_m4_positive_control_um2": 1.0
+    },
+    {
+      "index": 21,
+      "instance": 1,
+      "global_box_um": [
+        547.14,
+        77.355,
+        549.95,
+        83.475
+      ],
+      "local_box_um": [
+        94.18,
+        39.085,
+        96.99,
+        45.205
+      ],
+      "m4_overlap_um2": 0,
+      "m4_with_0p21_margin_overlap_um2": 0,
+      "via3_overlap_um2": 0,
+      "synthetic_m4_positive_control_um2": 1.0
+    },
+    {
+      "index": 22,
+      "instance": 1,
+      "global_box_um": [
+        569.62,
+        77.355,
+        572.43,
+        83.475
+      ],
+      "local_box_um": [
+        116.66,
+        39.085,
+        119.47,
+        45.205
+      ],
+      "m4_overlap_um2": 0,
+      "m4_with_0p21_margin_overlap_um2": 0,
+      "via3_overlap_um2": 0,
+      "synthetic_m4_positive_control_um2": 1.0
+    },
+    {
+      "index": 23,
+      "instance": 1,
+      "global_box_um": [
+        592.1,
+        77.355,
+        594.91,
+        83.475
+      ],
+      "local_box_um": [
+        139.14,
+        39.085,
+        141.95,
+        45.205
+      ],
+      "m4_overlap_um2": 0,
+      "m4_with_0p21_margin_overlap_um2": 0,
+      "via3_overlap_um2": 0,
+      "synthetic_m4_positive_control_um2": 1.0
+    },
+    {
+      "index": 24,
+      "instance": 1,
+      "global_box_um": [
+        614.58,
+        77.355,
+        617.39,
+        83.475
+      ],
+      "local_box_um": [
+        161.62,
+        39.085,
+        164.43,
+        45.205
+      ],
+      "m4_overlap_um2": 0,
+      "m4_with_0p21_margin_overlap_um2": 0,
+      "via3_overlap_um2": 0,
+      "synthetic_m4_positive_control_um2": 1.0
+    },
+    {
+      "index": 25,
+      "instance": 1,
+      "global_box_um": [
+        693.93,
+        77.355,
+        696.74,
+        83.475
+      ],
+      "local_box_um": [
+        240.97,
+        39.085,
+        243.78,
+        45.205
+      ],
+      "m4_overlap_um2": 0,
+      "m4_with_0p21_margin_overlap_um2": 0,
+      "via3_overlap_um2": 0,
+      "synthetic_m4_positive_control_um2": 1.0
+    },
+    {
+      "index": 26,
+      "instance": 1,
+      "global_box_um": [
+        705.17,
+        77.355,
+        707.98,
+        83.475
+      ],
+      "local_box_um": [
+        252.21,
+        39.085,
+        255.02,
+        45.205
+      ],
+      "m4_overlap_um2": 0,
+      "m4_with_0p21_margin_overlap_um2": 0,
+      "via3_overlap_um2": 0,
+      "synthetic_m4_positive_control_um2": 1.0
+    },
+    {
+      "index": 27,
+      "instance": 1,
+      "global_box_um": [
+        727.65,
+        77.355,
+        730.46,
+        83.475
+      ],
+      "local_box_um": [
+        274.69,
+        39.085,
+        277.5,
+        45.205
+      ],
+      "m4_overlap_um2": 0,
+      "m4_with_0p21_margin_overlap_um2": 0,
+      "via3_overlap_um2": 0,
+      "synthetic_m4_positive_control_um2": 1.0
+    },
+    {
+      "index": 28,
+      "instance": 1,
+      "global_box_um": [
+        750.13,
+        77.355,
+        752.94,
+        83.475
+      ],
+      "local_box_um": [
+        297.17,
+        39.085,
+        299.98,
+        45.205
+      ],
+      "m4_overlap_um2": 0,
+      "m4_with_0p21_margin_overlap_um2": 0,
+      "via3_overlap_um2": 0,
+      "synthetic_m4_positive_control_um2": 1.0
+    },
+    {
+      "index": 29,
+      "instance": 1,
+      "global_box_um": [
+        772.61,
+        77.355,
+        775.42,
+        83.475
+      ],
+      "local_box_um": [
+        319.65,
+        39.085,
+        322.46,
+        45.205
+      ],
+      "m4_overlap_um2": 0,
+      "m4_with_0p21_margin_overlap_um2": 0,
+      "via3_overlap_um2": 0,
+      "synthetic_m4_positive_control_um2": 1.0
+    },
+    {
+      "index": 30,
+      "instance": 1,
+      "global_box_um": [
+        795.09,
+        77.355,
+        797.9,
+        83.475
+      ],
+      "local_box_um": [
+        342.13,
+        39.085,
+        344.94,
+        45.205
+      ],
+      "m4_overlap_um2": 0,
+      "m4_with_0p21_margin_overlap_um2": 0,
+      "via3_overlap_um2": 0,
+      "synthetic_m4_positive_control_um2": 1.0
+    },
+    {
+      "index": 31,
+      "instance": 1,
+      "global_box_um": [
+        817.57,
+        77.355,
+        820.38,
+        83.475
+      ],
+      "local_box_um": [
+        364.61,
+        39.085,
+        367.42,
+        45.205
+      ],
+      "m4_overlap_um2": 0,
+      "m4_with_0p21_margin_overlap_um2": 0,
+      "via3_overlap_um2": 0,
+      "synthetic_m4_positive_control_um2": 1.0
+    },
+    {
+      "index": 32,
+      "instance": 1,
+      "global_box_um": [
+        840.05,
+        77.355,
+        842.86,
+        83.475
+      ],
+      "local_box_um": [
+        387.09,
+        39.085,
+        389.9,
+        45.205
+      ],
+      "m4_overlap_um2": 0,
+      "m4_with_0p21_margin_overlap_um2": 0,
+      "via3_overlap_um2": 0,
+      "synthetic_m4_positive_control_um2": 1.0
+    },
+    {
+      "index": 33,
+      "instance": 1,
+      "global_box_um": [
+        862.53,
+        77.355,
+        865.34,
+        83.475
+      ],
+      "local_box_um": [
+        409.57,
+        39.085,
+        412.38,
+        45.205
+      ],
+      "m4_overlap_um2": 0,
+      "m4_with_0p21_margin_overlap_um2": 0,
+      "via3_overlap_um2": 0,
+      "synthetic_m4_positive_control_um2": 1.0
+    }
+  ],
+  "all34_pass": true,
+  "scope": "Explains these34 macro-OBS short reports only. Does not certify wholechipGDS, VGND, DRC/LVS, electrical limits or power integrity. No macro/design geometry or check was modified."
+}

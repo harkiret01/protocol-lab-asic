@@ -1,0 +1,50 @@
+{
+  "run_id": 48043608044,
+  "source_commit": "c7f07f6f096a5f3a458e896f36d551d7c15fee92",
+  "artifact_id": 16159282508,
+  "conclusion": "success",
+  "openroad_version": "26Q4",
+  "image_digests": [
+    "ghcr.io/librelane/librelane@sha256:84a34324e875d3ded7d0009a0e60b81fc50cf1bfa471b37aee256f47fac530aa"
+  ],
+  "pipeline_check": "PIPEFAIL_INJECTION_PASS exit=17",
+  "tests": {
+    "scope": "Synthetic API and audit failure tests only; no project physical acceptance evidence",
+    "passed": true,
+    "cases": [
+      {
+        "case": "valid",
+        "expected_topology_ok": true,
+        "exit_code": 0,
+        "passed": true
+      },
+      {
+        "case": "unrelated_fanout",
+        "expected_topology_ok": false,
+        "exit_code": 1,
+        "passed": true
+      },
+      {
+        "case": "same_stage",
+        "expected_topology_ok": false,
+        "exit_code": 1,
+        "passed": true
+      }
+    ]
+  },
+  "files": {
+    "api.log": "93bb87a0c46bcd7e483799a3062f3158cebf59f23f6b37653f0d8e164daf8a4e",
+    "image-digests.json": "ac64d129d10f8e7678be4a85e8420d544d318b423b7b359fe2626e367fa7b25f",
+    "injected-failure.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "openroad-version.txt": "19b39fbf1039cb6764a2c7172a9cd750175b87582dd144aeef9cd197c429d861",
+    "pipeline-check.txt": "99892a656efffdf731d27ea086ce0dcb9b92651dd62a7bb131636120fe9010fb",
+    "same_stage.json": "2a0c4fca601f492aed4bd8ad71c9d58cbdeb4a4f1907283f6ddb1ccc222e3669",
+    "same_stage.odb": "4bce8adbeff8a70bce1d980ae85c52a6397022648048d83794f36328b0fe6522",
+    "summary.json": "2ec7e91ec9d7bf5f3e41c11603ebe45911005ce7c52f47c50f94684ac3f6aad1",
+    "synthetic.lef": "77f4bacc5e489bb809e597a7e7aab3ef0f49f12730684571a05e63c6d1635174",
+    "unrelated_fanout.json": "2fc2d1ded6cd163b80c3fbb837148c318aa3ca2561fea9b5d874e7ae189f9de5",
+    "unrelated_fanout.odb": "876db2c9c353ef224d119ee218833dbb7655a0c4e5cc1ec58e9d1a16a68c907b",
+    "valid.json": "e78dfefaf69af6ee66110ec5a95bc2a81b02cc0d3ab74e8ad9250ad9fa852e2c",
+    "valid.odb": "42541f22ef051cbf11486d4c27afcdfaad7eb17f6f0f552192ce39c20fea6685"
+  }
+}

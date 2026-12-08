@@ -29,7 +29,7 @@ jobs:
           import json
           from pathlib import Path
           report=json.loads(Path('evidence/physical-tools-smoke/summary.json').read_text())
-          assert report['passed'] is True and len(report['cases']) == 3
+          assert report['passed'] is True and len(report['cases']) == 4
           PY
           set +e
           bash -e -o pipefail -c '(exit 17) | tee evidence/physical-tools-smoke/injected-failure.log; touch evidence/physical-tools-smoke/unreachable'

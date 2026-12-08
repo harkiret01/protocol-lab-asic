@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "scope": "Actual failed-run LibreLane-generated MACROS Tcl serialization parsed by unchanged production wrapper expressions",
+  "source_run": 48033322639,
+  "source_env_sha256": "5c55f42d75a45eb9e90c628bedb41aee714d582a7f8e459540e7aefb11c10b42",
+  "tcl_version": "8.6.15",
+  "gds": "/home/runner/.ciel/ciel/ihp-sg13/versions/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13cmos5l/libs.ref/sg13cmos5l_sram/gds/RM_IHPSG13_1P_256x32_c2_bm_bist.gds",
+  "lef": "/home/runner/.ciel/ciel/ihp-sg13/versions/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13cmos5l/libs.ref/sg13cmos5l_sram/lef/RM_IHPSG13_1P_256x32_c2_bm_bist.lef",
+  "common_io_note": "source/read_current_odb lines unchanged from original production audit that successfully reached PSM"
+}
