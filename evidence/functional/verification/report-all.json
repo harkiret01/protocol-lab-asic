@@ -1,0 +1,271 @@
+{
+  "evidence_level": "RTL simulation",
+  "generated_utc": "2026-12-08T09:56:27.872178+00:00",
+  "sources_sha256": {
+    "src/pl_engine.v": "3bfeeca07c5851a8c62b000ce24fe081af7e30b25337bdbc121a36afa1665ab6",
+    "src/pl_fifo.v": "d436b516ce8e3a370917fc9d0feab23643c2633bca21b0f106866f8843147773",
+    "src/pl_host.v": "69ad70cdc749c36bcf328c10bc70d84c8d9b79e1cdf53e412585eac1d64ccd1b",
+    "src/pl_ihp_sram.v": "11ccd1c738d2f535d72f56c4884087f958ee50681c8942bfc7c52b2fce9d6325",
+    "src/pl_store.v": "5420d1bce86fcb9f300be41ad54b212d2962e9635761eccd8eac72c368b2847a",
+    "src/project.v": "5048e5ab70d0e6cd4fdfc2a4104e7347d64e56052025b6fa628d5ffed0d898af",
+    "verification/tb_core.sv": "3e3f4fa8bc967bd5e618b11377a709d850c8b98085ad549b11bd14956c34f2ae",
+    "verification/tb_fifo.sv": "3515ccd64c779495ab3f72f62042d9abc403ac87693344bfaead134bf88dde6d",
+    "verification/tb_protocols.sv": "d0808d3001185f814d1e12bb1db10b388dd2d61b0408f57a9807f6d18f124f29",
+    "verification/tb_timer.sv": "104b6e6a4b5d38cb175bf0facaa6853bb22d5762251ae48b9347d78beeb634f8",
+    "verification/tb_top.sv": "90a4a93ba59c4ab55978f03e2d5cf0da88f2dc8f276f3c11236dd0f86107ed62",
+    "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\pdk\\sram\\RM_IHPSG13_1P_256x32_c2_bm_bist.v": "074beaf0e84f5ed4f770b2304cf1907a2252ac20d550b8a219c7df1278687bb2",
+    "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\pdk\\sram\\RM_IHPSG13_1P_core_behavioral_bm_bist.v": "d0a6258f8e9c93d1d5b1f78c0a1d66f30d28b1ad8037e5e07f53d1a4e3670b12"
+  },
+  "programs_sha256": {
+    "programs\\i2c_read_100k.hex": "34901e4880baa573cb8c4c20284cb8445cbe61b4d8e3ab8e49119779f1f5b41b",
+    "programs\\i2c_read_400k.hex": "a0055b30705a92dbb4fadbd2d553e93b63dfac4534e1cb8ec943c88e1a5a660a",
+    "programs\\i2c_write_100k.hex": "748395585f9e5050515422e566527b2aece2139c50e4988916e2ef2215116b40",
+    "programs\\i2c_write_400k.hex": "c7038a8890f2d5b2b3f4e02d590050a6f95d60f8cb4d20fbce2740816fbee475",
+    "programs\\spi_mode0.hex": "3bdd830484f91c48cc461d9370485cc38d9af7efca13831d30bdb19382f826a8",
+    "programs\\spi_mode1.hex": "a4d4cc21e0f09500d6f4f2d660d730d77a85aa535d550bfc26a9e4324ea2a852",
+    "programs\\spi_mode2.hex": "6d1e7375624c4c56ba6b2375ce841c63ae477e1164c93d64bfc69048b8e8a420",
+    "programs\\spi_mode3.hex": "ce6dc65c375ef3bab9337fbdeecc03567a669aa15e4491212616621b87df1e05",
+    "programs\\uart_addressed.hex": "b08ea3d7cc5a508882147ac780ed2123ad7f4a937adb75f6062aa21fda218df3",
+    "programs\\uart_echo.hex": "83aaa9b7e53d4b5417d65b8ac0b908ae9088b26e34c6f635be7d5830cfeb8afd",
+    "programs\\uart_rx.hex": "fcd09b15c676908dff3e75dd28dad09de8c084cb2acbd6b8bb3d7f9461bfbd89",
+    "programs\\uart_transform.hex": "90bdeba1ecfa308d98a08ca372441d1649d933b9bb59a0a06a360839880281ee",
+    "programs\\uart_tx.hex": "df81308a698ed8c94c189f3214384e486731ca039560a7efbc7c8f92087e631a"
+  },
+  "runner_sha256": "3a526df79f7dfda76d80640456341ef53bc002021bb9fe88050a7987ec67ba37",
+  "suites": {
+    "core": {
+      "compile": {
+        "command": [
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\iverilog.EXE",
+          "-g2012",
+          "-Wall",
+          "-s",
+          "tb_core",
+          "-o",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\verification\\core.vvp",
+          "src/pl_engine.v",
+          "verification/tb_core.sv"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "warning: Some design elements have no explicit time unit and/or\n       : time precision. This may cause confusing timing results.\n       : Affected design elements are:\n       :   -- module pl_engine declared here: src/pl_engine.v:4\n"
+      },
+      "run": {
+        "command": [
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\vvp.EXE",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\verification\\core.vvp"
+        ],
+        "exit_code": 0,
+        "stdout": "PASS tb_core cases=311 checks=3833\nverification/tb_core.sv:180: $finish called at 133928000 (1ps)\n",
+        "stderr": ""
+      },
+      "status": "PASS"
+    },
+    "core256": {
+      "compile": {
+        "command": [
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\iverilog.EXE",
+          "-g2012",
+          "-Wall",
+          "-Ptb_core.IMEM_AW=8",
+          "-s",
+          "tb_core",
+          "-o",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\verification\\core256.vvp",
+          "src/pl_engine.v",
+          "verification/tb_core.sv"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "warning: Some design elements have no explicit time unit and/or\n       : time precision. This may cause confusing timing results.\n       : Affected design elements are:\n       :   -- module pl_engine declared here: src/pl_engine.v:4\n"
+      },
+      "run": {
+        "command": [
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\vvp.EXE",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\verification\\core256.vvp"
+        ],
+        "exit_code": 0,
+        "stdout": "PASS tb_core cases=311 checks=3833\nverification/tb_core.sv:180: $finish called at 133928000 (1ps)\n",
+        "stderr": ""
+      },
+      "status": "PASS"
+    },
+    "fifo": {
+      "compile": {
+        "command": [
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\iverilog.EXE",
+          "-g2012",
+          "-Wall",
+          "-s",
+          "tb_fifo",
+          "-o",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\verification\\fifo.vvp",
+          "src/pl_fifo.v",
+          "verification/tb_fifo.sv"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "warning: Some design elements have no explicit time unit and/or\n       : time precision. This may cause confusing timing results.\n       : Affected design elements are:\n       :   -- module pl_fifo declared here: src/pl_fifo.v:4\n"
+      },
+      "run": {
+        "command": [
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\vvp.EXE",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\verification\\fifo.vvp"
+        ],
+        "exit_code": 0,
+        "stdout": "PASS tb_fifo checks=17\nverification/tb_fifo.sv:28: $finish called at 266000 (1ps)\n",
+        "stderr": ""
+      },
+      "status": "PASS"
+    },
+    "protocols": {
+      "compile": {
+        "command": [
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\iverilog.EXE",
+          "-g2012",
+          "-Wall",
+          "-s",
+          "tb_protocols",
+          "-o",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\verification\\protocols.vvp",
+          "src/pl_engine.v",
+          "verification/tb_protocols.sv"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "warning: Some design elements have no explicit time unit and/or\n       : time precision. This may cause confusing timing results.\n       : Affected design elements are:\n       :   -- module pl_engine declared here: src/pl_engine.v:4\n"
+      },
+      "run": {
+        "command": [
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\vvp.EXE",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\verification\\protocols.vvp"
+        ],
+        "exit_code": 0,
+        "stdout": "PASS tb_protocols cases=1150 checks=13658\nverification/tb_protocols.sv:257: $finish called at 243125063500 (1ps)\n",
+        "stderr": ""
+      },
+      "status": "PASS"
+    },
+    "top": {
+      "compile": {
+        "command": [
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\iverilog.EXE",
+          "-g2012",
+          "-Wall",
+          "-s",
+          "tb_top",
+          "-o",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\verification\\top.vvp",
+          "src/pl_engine.v",
+          "src/pl_fifo.v",
+          "src/pl_ihp_sram.v",
+          "src/pl_store.v",
+          "src/pl_host.v",
+          "src/project.v",
+          "verification/tb_top.sv"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "warning: Some design elements have no explicit time unit and/or\n       : time precision. This may cause confusing timing results.\n       : Affected design elements are:\n       :   -- module RM_IHPSG13_1P_256x32_c2_bm_bist declared here: src/pl_ihp_sram.v:46\n       :   -- module pl_engine declared here: src/pl_engine.v:4\n       :   -- module pl_fifo declared here: src/pl_fifo.v:4\n       :   -- module pl_host declared here: src/pl_host.v:4\n       :   -- module pl_ihp_sram declared here: src/pl_ihp_sram.v:6\n       :   -- module pl_store declared here: src/pl_store.v:4\n       :   -- module tt_um_harkiret_protocol_lab declared here: src/project.v:4\n"
+      },
+      "run": {
+        "command": [
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\vvp.EXE",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\verification\\top.vvp"
+        ],
+        "exit_code": 0,
+        "stdout": "PASS tb_top checks=614\nverification/tb_top.sv:99: $finish called at 8917963500 (1ps)\n",
+        "stderr": ""
+      },
+      "status": "PASS"
+    },
+    "top_sram": {
+      "compile": {
+        "command": [
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\iverilog.EXE",
+          "-g2012",
+          "-Wall",
+          "-DSIM",
+          "-DFUNCTIONAL",
+          "-DPL_USE_IHP_SRAM",
+          "-s",
+          "tb_top",
+          "-o",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\verification\\top_sram.vvp",
+          "src/pl_engine.v",
+          "src/pl_fifo.v",
+          "src/pl_ihp_sram.v",
+          "src/pl_store.v",
+          "src/pl_host.v",
+          "src/project.v",
+          "verification/tb_top.sv",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\pdk\\sram\\RM_IHPSG13_1P_256x32_c2_bm_bist.v",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\pdk\\sram\\RM_IHPSG13_1P_core_behavioral_bm_bist.v"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "warning: Some design elements have no explicit time unit and/or\n       : time precision. This may cause confusing timing results.\n       : Affected design elements are:\n       :   -- module pl_engine declared here: src/pl_engine.v:4\n       :   -- module pl_fifo declared here: src/pl_fifo.v:4\n       :   -- module pl_host declared here: src/pl_host.v:4\n       :   -- module pl_ihp_sram declared here: src/pl_ihp_sram.v:6\n       :   -- module pl_store declared here: src/pl_store.v:4\n       :   -- module tt_um_harkiret_protocol_lab declared here: src/project.v:4\n"
+      },
+      "run": {
+        "command": [
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\vvp.EXE",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\verification\\top_sram.vvp"
+        ],
+        "exit_code": 0,
+        "stdout": "PASS tb_top checks=614\nverification/tb_top.sv:99: $finish called at 8917963500 (1ps)\n",
+        "stderr": ""
+      },
+      "status": "PASS"
+    },
+    "timer": {
+      "compile": {
+        "command": [
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\iverilog.EXE",
+          "-g2012",
+          "-Wall",
+          "-s",
+          "tb_timer",
+          "-o",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\verification\\timer.vvp",
+          "src/pl_engine.v",
+          "verification/tb_timer.sv"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "warning: Some design elements have no explicit time unit and/or\n       : time precision. This may cause confusing timing results.\n       : Affected design elements are:\n       :   -- module pl_engine declared here: src/pl_engine.v:4\n"
+      },
+      "run": {
+        "command": [
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\vvp.EXE",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\verification\\timer.vvp"
+        ],
+        "exit_code": 0,
+        "stdout": "PASS tb_timer continuous_cycles=16777222 fault=11 wrapped_time=6\nverification/tb_timer.sv:23: $finish called at 167772256000 (1ps)\n",
+        "stderr": ""
+      },
+      "status": "PASS"
+    }
+  },
+  "limitations": "No physical, gate-level, analog/metastability or fabricated-silicon claims.",
+  "tools": {
+    "iverilog": {
+      "command": [
+        "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\iverilog.EXE",
+        "-V"
+      ],
+      "exit_code": 0,
+      "stdout": "Icarus Verilog version 14.0 (devel) (s20260301-1427-g70e06496c-dirty)\n\nCopyright (c) 2000-2026 Stephen Williams (steve@icarus.com)\n\n  This program is free software; you can redistribute it and/or modify\n  it under the terms of the GNU General Public License as published by\n  the Free Software Foundation; either version 2 of the License, or\n  (at your option) any later version.\n\n  This program is distributed in the hope that it will be useful,\n  but WITHOUT ANY WARRANTY; without even the implied warranty of\n  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n  GNU General Public License for more details.\n\n  You should have received a copy of the GNU General Public License along\n  with this program; if not, write to the Free Software Foundation, Inc.,\n  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.\n\nIcarus Verilog Preprocessor version 14.0 (devel) (s20260301-1427-g70e06496c-dirty)\n\nCopyright (c) 1999-2026 Stephen Williams (steve@icarus.com)\n\n  This program is free software; you can redistribute it and/or modify\n  it under the terms of the GNU General Public License as published by\n  the Free Software Foundation; either version 2 of the License, or\n  (at your option) any later version.\n\n  This program is distributed in the hope that it will be useful,\n  but WITHOUT ANY WARRANTY; without even the implied warranty of\n  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n  GNU General Public License for more details.\n\n  You should have received a copy of the GNU General Public License along\n  with this program; if not, write to the Free Software Foundation, Inc.,\n  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.\n\nIcarus Verilog Parser/Elaborator version 14.0 (devel) (s20260301-1427-g70e06496c-dirty)\n\nCopyright (c) 1998-2026 Stephen Williams (steve@icarus.com)\n\n  This program is free software; you can redistribute it and/or modify\n  it under the terms of the GNU General Public License as published by\n  the Free Software Foundation; either version 2 of the License, or\n  (at your option) any later version.\n\n  This program is distributed in the hope that it will be useful,\n  but WITHOUT ANY WARRANTY; without even the implied warranty of\n  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n  GNU General Public License for more details.\n\n  You should have received a copy of the GNU General Public License along\n  with this program; if not, write to the Free Software Foundation, Inc.,\n  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.\n\n FLAGS DLL vvp.tgt\nvvp.tgt: Icarus Verilog VVP Code Generator 14.0 (devel) (s20260301-1427-g70e06496c-dirty)\n\nCopyright (c) 2001-2026 Stephen Williams (steve@icarus.com)\n\n  This program is free software; you can redistribute it and/or modify\n  it under the terms of the GNU General Public License as published by\n  the Free Software Foundation; either version 2 of the License, or\n  (at your option) any later version.\n\n  This program is distributed in the hope that it will be useful,\n  but WITHOUT ANY WARRANTY; without even the implied warranty of\n  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n  GNU General Public License for more details.\n\n  You should have received a copy of the GNU General Public License along\n  with this program; if not, write to the Free Software Foundation, Inc.,\n  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.\n\n",
+      "stderr": ""
+    },
+    "vvp": {
+      "command": [
+        "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\vvp.EXE",
+        "-V"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "Icarus Verilog runtime version 14.0 (devel) (s20260301-1427-g70e06496c-dirty)\n\nCopyright (c) 2001-2026 Stephen Williams (steve@icarus.com)\n\n  This program is free software; you can redistribute it and/or modify\n  it under the terms of the GNU General Public License as published by\n  the Free Software Foundation; either version 2 of the License, or\n  (at your option) any later version.\n\n  This program is distributed in the hope that it will be useful,\n  but WITHOUT ANY WARRANTY; without even the implied warranty of\n  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n  GNU General Public License for more details.\n\n  You should have received a copy of the GNU General Public License along\n  with this program; if not, write to the Free Software Foundation, Inc.,\n  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.\n\n"
+    }
+  },
+  "status": "PASS"
+}

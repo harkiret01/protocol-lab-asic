@@ -1,0 +1,65 @@
+{
+  "evidence_level": "inductive proof of FIFO control properties",
+  "generated_utc": "2026-12-08T09:58:34.329957+00:00",
+  "sources_sha256": {
+    "src/pl_fifo.v": "d436b516ce8e3a370917fc9d0feab23643c2633bca21b0f106866f8843147773",
+    "verification/fifo_control_formal.sv": "ae0c7ff65c21c76cbd1ae59c1272460af90cbc9c7dc37007e75c5ee6ffde09bc",
+    "verification/formal_control.py": "f822bbc11f56eb66f7e0a0ee4ea655de294eca7789febd7a942cb8c883a10b6a"
+  },
+  "assumptions": [
+    "Reset on first edge; all subsequent control inputs unrestricted.",
+    "Data input tied to zero: these properties concern control only, not payload ordering."
+  ],
+  "checks": {
+    "1": {
+      "command": [
+        "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\yosys.EXE",
+        "-p",
+        "read_verilog -formal -sv src/pl_fifo.v verification/fifo_control_formal.sv; chparam -set DEPTH 1 fifo_control_formal; prep -top fifo_control_formal -flatten; memory_map; opt; async2sync; chformal -lower; sat -tempinduct -seq 4 -maxsteps 8 -prove-asserts -verify -set-assumes -set-def-inputs"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "build\\formal-control\\depth1.log"
+    },
+    "3": {
+      "command": [
+        "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\yosys.EXE",
+        "-p",
+        "read_verilog -formal -sv src/pl_fifo.v verification/fifo_control_formal.sv; chparam -set DEPTH 3 fifo_control_formal; prep -top fifo_control_formal -flatten; memory_map; opt; async2sync; chformal -lower; sat -tempinduct -seq 4 -maxsteps 8 -prove-asserts -verify -set-assumes -set-def-inputs"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "build\\formal-control\\depth3.log"
+    },
+    "4": {
+      "command": [
+        "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\yosys.EXE",
+        "-p",
+        "read_verilog -formal -sv src/pl_fifo.v verification/fifo_control_formal.sv; chparam -set DEPTH 4 fifo_control_formal; prep -top fifo_control_formal -flatten; memory_map; opt; async2sync; chformal -lower; sat -tempinduct -seq 4 -maxsteps 8 -prove-asserts -verify -set-assumes -set-def-inputs"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "build\\formal-control\\depth4.log"
+    },
+    "8": {
+      "command": [
+        "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\yosys.EXE",
+        "-p",
+        "read_verilog -formal -sv src/pl_fifo.v verification/fifo_control_formal.sv; chparam -set DEPTH 8 fifo_control_formal; prep -top fifo_control_formal -flatten; memory_map; opt; async2sync; chformal -lower; sat -tempinduct -seq 4 -maxsteps 8 -prove-asserts -verify -set-assumes -set-def-inputs"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "build\\formal-control\\depth8.log"
+    }
+  },
+  "tool": {
+    "command": [
+      "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\yosys.EXE",
+      "-V"
+    ],
+    "exit_code": 0,
+    "stdout": "Yosys 0.71+211 (git sha1 bc7e35f27, Release, GNU /usr/bin/x86_64-w64-mingw32-g++ 15.2.1)\n",
+    "stderr": ""
+  },
+  "status": "PASS"
+}

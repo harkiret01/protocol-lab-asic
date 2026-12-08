@@ -8,7 +8,7 @@ import argparse
 from datetime import datetime, timezone
 import hashlib
 import json
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -18,6 +18,9 @@ DEFAULT = [
     'build/formal/report.json',
     'build/formal-control/report.json',
     'build/mutations/report.json',
+    'build/reviewer-mutations/report.json',
+    'build/service/report.json',
+    'build/heldout-complete/report.json',
 ]
 
 def sha(path):
@@ -38,16 +41,46 @@ def inspect(name):
     result['evidence_level'] = data.get('evidence_level')
     if data.get('status') != 'PASS':
         result['errors'].append('Report status is not PASS')
+    if '/heldout-complete/' in name:
+        if data.get('diagnostic_limit') != 0 or len(data.get('cases', [])) != 777:
+            result['errors'].append('Held-out report is not the full 777-case acceptance')
+        frozen = data.get('matches_frozen_rtl', {})
+        if not data.get('complete_case_count') or len(frozen) != 6 or not all(frozen.values()):
+            result['errors'].append('Incomplete cases or changed frozen RTL')
+        for field, filename in [('program_sha256', 'input.hex'), ('trace_sha256', 'external_pins.csv')]:
+            retained = path.parent/filename
+            if not retained.is_file() or sha(retained) != data.get(field):
+                result['errors'].append(f'Missing or changed retained {filename}')
+        retained = path.parent/'input.hex'
+        published = ROOT/'programs/pulse_uart_heldout.hex'
+        try:
+            original = [int(word, 16) for word in retained.read_text(encoding='utf-8').split()]
+            current = [int(word, 16) for word in published.read_text(encoding='utf-8').split()]
+            if original != current:
+                result['errors'].append('Published challenge instructions differ from loaded image')
+        except (OSError, ValueError):
+            result['errors'].append('Cannot compare published and retained challenge instructions')
     hashes = dict(data.get('sources_sha256', {}))
     hashes.update(data.get('programs_sha256', {}))
     if not hashes:
         result['errors'].append('Report has no source hashes')
     if 'runner_sha256' in data:
-        runner = 'verification/mutate.py' if '/mutations/' in name else 'verification/run.py'
+        runner = ('verification/service.py' if '/service/' in name
+                  else 'verification/reviewer_heldout.py' if '/heldout' in name
+                  else 'verification/reviewer_mutations.py' if '/reviewer-mutations/' in name
+                  else 'verification/mutate.py' if '/mutations/' in name
+                  else 'verification/run.py')
         hashes[runner] = data['runner_sha256']
     for source, expected in sorted(hashes.items()):
         source = source.replace('\\', '/')
         target = (ROOT / source).resolve()
+        # Downloaded reports may name the original runner's absolute model path.
+        # Only relocate exact checksum-pinned PDK views, never arbitrary inputs.
+        if Path(source).is_absolute() or PureWindowsPath(source).is_absolute():
+            lock = json.loads((ROOT/'physical/sram_views.lock.json').read_text())['files']
+            basename = source.rsplit('/', 1)[-1]
+            if basename in lock and expected == lock[basename]['sha256']:
+                target = ROOT/'build/pdk/sram'/basename
         if not target.is_relative_to(ROOT.resolve()):
             result['errors'].append(f'Out-of-tree source: {source}')
         elif not target.is_file():

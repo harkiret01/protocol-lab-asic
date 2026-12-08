@@ -1,0 +1,447 @@
+{
+  "evidence_level": "RTL mutation experiments",
+  "generated_utc": "2026-12-08T10:01:32.177532+00:00",
+  "sources_sha256": {
+    "src/pl_engine.v": "3bfeeca07c5851a8c62b000ce24fe081af7e30b25337bdbc121a36afa1665ab6",
+    "src/pl_fifo.v": "d436b516ce8e3a370917fc9d0feab23643c2633bca21b0f106866f8843147773",
+    "verification/tb_core.sv": "3e3f4fa8bc967bd5e618b11377a709d850c8b98085ad549b11bd14956c34f2ae",
+    "verification/tb_fifo.sv": "3515ccd64c779495ab3f72f62042d9abc403ac87693344bfaead134bf88dde6d",
+    "verification/tb_protocols.sv": "d0808d3001185f814d1e12bb1db10b388dd2d61b0408f57a9807f6d18f124f29",
+    "verification/run.py": "3a526df79f7dfda76d80640456341ef53bc002021bb9fe88050a7987ec67ba37",
+    "programs/uart_tx.hex": "df81308a698ed8c94c189f3214384e486731ca039560a7efbc7c8f92087e631a",
+    "programs/uart_rx.hex": "fcd09b15c676908dff3e75dd28dad09de8c084cb2acbd6b8bb3d7f9461bfbd89",
+    "programs/uart_echo.hex": "83aaa9b7e53d4b5417d65b8ac0b908ae9088b26e34c6f635be7d5830cfeb8afd",
+    "programs/uart_transform.hex": "90bdeba1ecfa308d98a08ca372441d1649d933b9bb59a0a06a360839880281ee",
+    "programs/uart_addressed.hex": "b08ea3d7cc5a508882147ac780ed2123ad7f4a937adb75f6062aa21fda218df3",
+    "programs/spi_mode0.hex": "3bdd830484f91c48cc461d9370485cc38d9af7efca13831d30bdb19382f826a8",
+    "programs/spi_mode1.hex": "a4d4cc21e0f09500d6f4f2d660d730d77a85aa535d550bfc26a9e4324ea2a852",
+    "programs/spi_mode2.hex": "6d1e7375624c4c56ba6b2375ce841c63ae477e1164c93d64bfc69048b8e8a420",
+    "programs/spi_mode3.hex": "ce6dc65c375ef3bab9337fbdeecc03567a669aa15e4491212616621b87df1e05",
+    "programs/i2c_write_100k.hex": "748395585f9e5050515422e566527b2aece2139c50e4988916e2ef2215116b40",
+    "programs/i2c_write_400k.hex": "c7038a8890f2d5b2b3f4e02d590050a6f95d60f8cb4d20fbce2740816fbee475",
+    "programs/i2c_read_100k.hex": "34901e4880baa573cb8c4c20284cb8445cbe61b4d8e3ab8e49119779f1f5b41b",
+    "programs/i2c_read_400k.hex": "a0055b30705a92dbb4fadbd2d553e93b63dfac4534e1cb8ec943c88e1a5a660a"
+  },
+  "runner_sha256": "dad39ea95aef39b05b1a94faf89edafdd69a541715d3c38c0edf019c9e37b743",
+  "baselines": {
+    "core": {
+      "compile": {
+        "command": [
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\iverilog.EXE",
+          "-g2012",
+          "-s",
+          "tb_core",
+          "-o",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\mutations\\baseline-core\\test.vvp",
+          "src/pl_engine.v",
+          "verification/tb_core.sv"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "run": {
+        "command": [
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\vvp.EXE",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\mutations\\baseline-core\\test.vvp"
+        ],
+        "exit_code": 0,
+        "stdout": "PASS tb_core cases=311 checks=3833\nverification/tb_core.sv:180: $finish called at 133928000 (1ps)\n",
+        "stderr": ""
+      },
+      "status": "PASS"
+    },
+    "fifo": {
+      "compile": {
+        "command": [
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\iverilog.EXE",
+          "-g2012",
+          "-s",
+          "tb_fifo",
+          "-o",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\mutations\\baseline-fifo\\test.vvp",
+          "src/pl_fifo.v",
+          "verification/tb_fifo.sv"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "run": {
+        "command": [
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\vvp.EXE",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\mutations\\baseline-fifo\\test.vvp"
+        ],
+        "exit_code": 0,
+        "stdout": "PASS tb_fifo checks=17\nverification/tb_fifo.sv:28: $finish called at 266000 (1ps)\n",
+        "stderr": ""
+      },
+      "status": "PASS"
+    },
+    "protocols": {
+      "compile": {
+        "command": [
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\iverilog.EXE",
+          "-g2012",
+          "-s",
+          "tb_protocols",
+          "-o",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\mutations\\baseline-protocols\\test.vvp",
+          "src/pl_engine.v",
+          "verification/tb_protocols.sv"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "run": {
+        "command": [
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\vvp.EXE",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\mutations\\baseline-protocols\\test.vvp"
+        ],
+        "exit_code": 0,
+        "stdout": "PASS tb_protocols cases=1150 checks=13658\nverification/tb_protocols.sv:257: $finish called at 243125063500 (1ps)\n",
+        "stderr": ""
+      },
+      "status": "PASS"
+    }
+  },
+  "mutations": {
+    "delay_plus_one": {
+      "compile": {
+        "command": [
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\iverilog.EXE",
+          "-g2012",
+          "-s",
+          "tb_core",
+          "-o",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\mutations\\delay_plus_one\\test.vvp",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\mutations\\delay_plus_one\\pl_engine.v",
+          "verification/tb_core.sv"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "run": {
+        "command": [
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\vvp.EXE",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\mutations\\delay_plus_one\\test.vvp"
+        ],
+        "exit_code": 1,
+        "stdout": "FATAL: verification/tb_core.sv:50: CORE: DELAY4 includes exact wait and subsequent fetch (case 11 time 15 fault 0)\n       Time: 908000  Scope: tb_core.check\n",
+        "stderr": ""
+      },
+      "source": "src/pl_engine.v",
+      "mutant_sha256": "b8da9b8ac728156d6077b6873fcea5e6a5e85b84e7c1a44c429b20a883e95240",
+      "replaced": "4'h6: begin\n                                    deadline <= time_i + interval;",
+      "replacement": "4'h6: begin\n                                    deadline <= time_i + interval + 1'b1;",
+      "status": "DETECTED"
+    },
+    "timeout_beats_match": {
+      "compile": {
+        "command": [
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\iverilog.EXE",
+          "-g2012",
+          "-s",
+          "tb_core",
+          "-o",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\mutations\\timeout_beats_match\\test.vvp",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\mutations\\timeout_beats_match\\pl_engine.v",
+          "verification/tb_core.sv"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "run": {
+        "command": [
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\vvp.EXE",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\mutations\\timeout_beats_match\\test.vvp"
+        ],
+        "exit_code": 1,
+        "stdout": "FATAL: verification/tb_core.sv:50: CORE: expected fault code (case 17 time 8 fault 4)\n       Time: 1738000  Scope: tb_core.check\n",
+        "stderr": ""
+      },
+      "source": "src/pl_engine.v",
+      "mutant_sha256": "1f6e2f3f98b06bd72d9e859cff4301e0912441b09a8ea9d71339003012729bdc",
+      "replaced": "if (wait_match) begin",
+      "replacement": "if (wait_match && time_i != deadline) begin",
+      "status": "DETECTED"
+    },
+    "invalid_fetch_ignored": {
+      "compile": {
+        "command": [
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\iverilog.EXE",
+          "-g2012",
+          "-s",
+          "tb_core",
+          "-o",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\mutations\\invalid_fetch_ignored\\test.vvp",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\mutations\\invalid_fetch_ignored\\pl_engine.v",
+          "verification/tb_core.sv"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "run": {
+        "command": [
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\vvp.EXE",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\mutations\\invalid_fetch_ignored\\test.vvp"
+        ],
+        "exit_code": 1,
+        "stdout": "FATAL: verification/tb_core.sv:50: CORE: expected fault code (case 1 time 4 fault 1)\n       Time: 78000  Scope: tb_core.check\n",
+        "stderr": ""
+      },
+      "source": "src/pl_engine.v",
+      "mutant_sha256": "60d053c754ff974312519416763001d8902b25d43231eb6898c0868018e50370",
+      "replaced": "if (!imem_valid_i) begin",
+      "replacement": "if (1'b0) begin",
+      "status": "DETECTED"
+    },
+    "ownership_ignored": {
+      "compile": {
+        "command": [
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\iverilog.EXE",
+          "-g2012",
+          "-s",
+          "tb_core",
+          "-o",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\mutations\\ownership_ignored\\test.vvp",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\mutations\\ownership_ignored\\pl_engine.v",
+          "verification/tb_core.sv"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "run": {
+        "command": [
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\vvp.EXE",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\mutations\\ownership_ignored\\test.vvp"
+        ],
+        "exit_code": 1,
+        "stdout": "FATAL: verification/tb_core.sv:50: CORE: expected fault code (case 5 time 6 fault 2)\n       Time: 398000  Scope: tb_core.check\n",
+        "stderr": ""
+      },
+      "source": "src/pl_engine.v",
+      "mutant_sha256": "d1d4164eae98ef861ca8eee496623e19e97bf58aa2fd6a014c601b8f6a25389a",
+      "replaced": "if (|(mask & ~owner)) fail(8'd3);",
+      "replacement": "if (1'b0) fail(8'd3);",
+      "status": "DETECTED"
+    },
+    "stop_ignored": {
+      "compile": {
+        "command": [
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\iverilog.EXE",
+          "-g2012",
+          "-s",
+          "tb_core",
+          "-o",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\mutations\\stop_ignored\\test.vvp",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\mutations\\stop_ignored\\pl_engine.v",
+          "verification/tb_core.sv"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "run": {
+        "command": [
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\vvp.EXE",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\mutations\\stop_ignored\\test.vvp"
+        ],
+        "exit_code": 1,
+        "stdout": "FATAL: verification/tb_core.sv:50: CORE: STOP cancels a pending deadline without stale event (case 31 time 121 fault 2)\n       Time: 4558000  Scope: tb_core.check\n",
+        "stderr": ""
+      },
+      "source": "src/pl_engine.v",
+      "mutant_sha256": "b97f2052d9db9e00ad5ef9eb104df7dd78fe0ee3bf3d2a66e2f773f896877790",
+      "replaced": "if (stop_i) begin",
+      "replacement": "if (stop_i && 1'b0) begin",
+      "status": "DETECTED"
+    },
+    "wrong_input_pin": {
+      "compile": {
+        "command": [
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\iverilog.EXE",
+          "-g2012",
+          "-s",
+          "tb_protocols",
+          "-o",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\mutations\\wrong_input_pin\\test.vvp",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\mutations\\wrong_input_pin\\pl_engine.v",
+          "verification/tb_protocols.sv"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "run": {
+        "command": [
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\vvp.EXE",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\mutations\\wrong_input_pin\\test.vvp"
+        ],
+        "exit_code": 1,
+        "stdout": "FATAL: verification/tb_protocols.sv:45: PROTOCOL: UART RX returns data and valid status across phases case=257 time=3764 fault=0\n       Time: 22404613500  Scope: tb_protocols.check\n",
+        "stderr": ""
+      },
+      "source": "src/pl_engine.v",
+      "mutant_sha256": "1a3def5131cf366f9cb8e1dabac0ecec39bcd877fcc8a260abbd8158f1175d42",
+      "replaced": "pins_i[bit_pin]",
+      "replacement": "pins_i[bit_pin ^ 3'b001]",
+      "status": "DETECTED"
+    },
+    "open_drain_release_disabled": {
+      "compile": {
+        "command": [
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\iverilog.EXE",
+          "-g2012",
+          "-s",
+          "tb_protocols",
+          "-o",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\mutations\\open_drain_release_disabled\\test.vvp",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\mutations\\open_drain_release_disabled\\pl_engine.v",
+          "verification/tb_protocols.sv"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "run": {
+        "command": [
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\vvp.EXE",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\mutations\\open_drain_release_disabled\\test.vvp"
+        ],
+        "exit_code": 1,
+        "stdout": "FATAL: verification/tb_protocols.sv:45: PROTOCOL: I2C independent byte decoder case=339 time=12376 fault=0\n       Time: 27766438500  Scope: tb_protocols.check\n",
+        "stderr": ""
+      },
+      "source": "src/pl_engine.v",
+      "mutant_sha256": "c22b6bda2a13d6e383c7fae198cbd76bda56165f8421a57f0331909565728f9b",
+      "replaced": "oe_o[bit_pin] <= !(open_drain[bit_pin] && osr_bit);",
+      "replacement": "oe_o[bit_pin] <= 1'b1;",
+      "status": "DETECTED"
+    },
+    "clock_stretch_ignored": {
+      "compile": {
+        "command": [
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\iverilog.EXE",
+          "-g2012",
+          "-s",
+          "tb_protocols",
+          "-o",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\mutations\\clock_stretch_ignored\\test.vvp",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\mutations\\clock_stretch_ignored\\pl_engine.v",
+          "verification/tb_protocols.sv"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "run": {
+        "command": [
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\vvp.EXE",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\mutations\\clock_stretch_ignored\\test.vvp"
+        ],
+        "exit_code": 1,
+        "stdout": "FATAL: verification/tb_protocols.sv:45: PROTOCOL: I2C high minimum measured from actual bus case=339 time=2076 fault=0\n       Time: 27508937500  Scope: tb_protocols.check\n",
+        "stderr": ""
+      },
+      "source": "src/pl_engine.v",
+      "mutant_sha256": "35300e74e15fe454273988d82a14e2718cc0ceb90dc0393b6444e0208c485afb",
+      "replaced": "(imem_data_i[27:26] == 1 && pins_i[imem_data_i[25:23]]))",
+      "replacement": "(imem_data_i[27:26] == 1 && 1'b1))",
+      "status": "DETECTED"
+    },
+    "fifo_full_early": {
+      "compile": {
+        "command": [
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\iverilog.EXE",
+          "-g2012",
+          "-s",
+          "tb_fifo",
+          "-o",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\mutations\\fifo_full_early\\test.vvp",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\mutations\\fifo_full_early\\pl_fifo.v",
+          "verification/tb_fifo.sv"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "run": {
+        "command": [
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\vvp.EXE",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\mutations\\fifo_full_early\\test.vvp"
+        ],
+        "exit_code": 1,
+        "stdout": "FATAL: verification/tb_fifo.sv:11: FIFO: FIFO reaches full in order level=7\n       Time: 136000  Scope: tb_fifo.check\n",
+        "stderr": ""
+      },
+      "source": "src/pl_fifo.v",
+      "mutant_sha256": "f1a830472f720b9ed94d0768fcc8bbd405133966cd7c910f15520607fc333a7a",
+      "replaced": "assign full_o = (level == DEPTH);",
+      "replacement": "assign full_o = (level == DEPTH-1);",
+      "status": "DETECTED"
+    },
+    "fifo_wrong_head": {
+      "compile": {
+        "command": [
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\iverilog.EXE",
+          "-g2012",
+          "-s",
+          "tb_fifo",
+          "-o",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\mutations\\fifo_wrong_head\\test.vvp",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\mutations\\fifo_wrong_head\\pl_fifo.v",
+          "verification/tb_fifo.sv"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "run": {
+        "command": [
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\vvp.EXE",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\mutations\\fifo_wrong_head\\test.vvp"
+        ],
+        "exit_code": 1,
+        "stdout": "FATAL: verification/tb_fifo.sv:11: FIFO: empty collision accepts only push level=1\n       Time: 46000  Scope: tb_fifo.check\n",
+        "stderr": ""
+      },
+      "source": "src/pl_fifo.v",
+      "mutant_sha256": "760ec1ea57ca96519ce33447b39509daa948d47729a7d8ad5e1f34dbbb3df6b6",
+      "replaced": "storage[rd_ptr];",
+      "replacement": "storage[wr_ptr];",
+      "status": "DETECTED"
+    }
+  },
+  "limitations": [
+    "These faults were selected by the verification author, not a held-out reviewer.",
+    "Detection of this finite fault set is not proof of completeness or correctness.",
+    "A compile failure or timeout is not a functional kill."
+  ],
+  "tools": {
+    "iverilog": {
+      "command": [
+        "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\iverilog.EXE",
+        "-V"
+      ],
+      "exit_code": 0,
+      "stdout": "Icarus Verilog version 14.0 (devel) (s20260301-1427-g70e06496c-dirty)\n\nCopyright (c) 2000-2026 Stephen Williams (steve@icarus.com)\n\n  This program is free software; you can redistribute it and/or modify\n  it under the terms of the GNU General Public License as published by\n  the Free Software Foundation; either version 2 of the License, or\n  (at your option) any later version.\n\n  This program is distributed in the hope that it will be useful,\n  but WITHOUT ANY WARRANTY; without even the implied warranty of\n  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n  GNU General Public License for more details.\n\n  You should have received a copy of the GNU General Public License along\n  with this program; if not, write to the Free Software Foundation, Inc.,\n  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.\n\nIcarus Verilog Preprocessor version 14.0 (devel) (s20260301-1427-g70e06496c-dirty)\n\nCopyright (c) 1999-2026 Stephen Williams (steve@icarus.com)\n\n  This program is free software; you can redistribute it and/or modify\n  it under the terms of the GNU General Public License as published by\n  the Free Software Foundation; either version 2 of the License, or\n  (at your option) any later version.\n\n  This program is distributed in the hope that it will be useful,\n  but WITHOUT ANY WARRANTY; without even the implied warranty of\n  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n  GNU General Public License for more details.\n\n  You should have received a copy of the GNU General Public License along\n  with this program; if not, write to the Free Software Foundation, Inc.,\n  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.\n\nIcarus Verilog Parser/Elaborator version 14.0 (devel) (s20260301-1427-g70e06496c-dirty)\n\nCopyright (c) 1998-2026 Stephen Williams (steve@icarus.com)\n\n  This program is free software; you can redistribute it and/or modify\n  it under the terms of the GNU General Public License as published by\n  the Free Software Foundation; either version 2 of the License, or\n  (at your option) any later version.\n\n  This program is distributed in the hope that it will be useful,\n  but WITHOUT ANY WARRANTY; without even the implied warranty of\n  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n  GNU General Public License for more details.\n\n  You should have received a copy of the GNU General Public License along\n  with this program; if not, write to the Free Software Foundation, Inc.,\n  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.\n\n FLAGS DLL vvp.tgt\nvvp.tgt: Icarus Verilog VVP Code Generator 14.0 (devel) (s20260301-1427-g70e06496c-dirty)\n\nCopyright (c) 2001-2026 Stephen Williams (steve@icarus.com)\n\n  This program is free software; you can redistribute it and/or modify\n  it under the terms of the GNU General Public License as published by\n  the Free Software Foundation; either version 2 of the License, or\n  (at your option) any later version.\n\n  This program is distributed in the hope that it will be useful,\n  but WITHOUT ANY WARRANTY; without even the implied warranty of\n  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n  GNU General Public License for more details.\n\n  You should have received a copy of the GNU General Public License along\n  with this program; if not, write to the Free Software Foundation, Inc.,\n  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.\n\n",
+      "stderr": ""
+    },
+    "vvp": {
+      "command": [
+        "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\vvp.EXE",
+        "-V"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "Icarus Verilog runtime version 14.0 (devel) (s20260301-1427-g70e06496c-dirty)\n\nCopyright (c) 2001-2026 Stephen Williams (steve@icarus.com)\n\n  This program is free software; you can redistribute it and/or modify\n  it under the terms of the GNU General Public License as published by\n  the Free Software Foundation; either version 2 of the License, or\n  (at your option) any later version.\n\n  This program is distributed in the hope that it will be useful,\n  but WITHOUT ANY WARRANTY; without even the implied warranty of\n  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n  GNU General Public License for more details.\n\n  You should have received a copy of the GNU General Public License along\n  with this program; if not, write to the Free Software Foundation, Inc.,\n  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.\n\n"
+    }
+  },
+  "status": "PASS"
+}

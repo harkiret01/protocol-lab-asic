@@ -94,7 +94,7 @@ Challenge: Show the worst path, explain why it matters to an actual workload, an
 
 ### R7 — Frozen-hardware generality and useful demonstration
 
-Required: tagged RTL/ISA, a reviewer-selected protocol or substantial variation chosen after freeze, and software-only implementation with measured footprint/limits. Include an unsupported configuration with a truthful limiting-resource explanation. If RTL changes, reset the freeze claim.
+Required: tagged RTL/ISA, an independent reviewer-selected protocol or substantial variation withheld from its implementation specialists until freeze, and software-only implementation with measured footprint/limits. Record the actual selection/disclosure chronology. Selection may occur before freeze if the contract remains withheld; do not describe that as selection after freeze. The project uses this refinement of the initial gate, and its coordinator knew the private contract. Include an unsupported configuration with a truthful limiting-resource explanation. If RTL changes, reset the freeze claim.
 
 Pass only when the new workload uses the advertised interface and no hidden protocol-specific bypass. Capture/fault experiments must separate simulated peers from measured devices. Trace overflow must create an explicit discontinuity rather than an apparently complete waveform.
 

@@ -1,0 +1,234 @@
+{
+  "evidence_level": "reviewer-selected mutation experiments",
+  "selected_by": "independent overall review workstream",
+  "generated_utc": "2026-12-08T09:49:45.808979+00:00",
+  "sources_sha256": {
+    "src/pl_engine.v": "3bfeeca07c5851a8c62b000ce24fe081af7e30b25337bdbc121a36afa1665ab6",
+    "src/pl_fifo.v": "d436b516ce8e3a370917fc9d0feab23643c2633bca21b0f106866f8843147773",
+    "src/pl_host.v": "69ad70cdc749c36bcf328c10bc70d84c8d9b79e1cdf53e412585eac1d64ccd1b",
+    "src/pl_ihp_sram.v": "11ccd1c738d2f535d72f56c4884087f958ee50681c8942bfc7c52b2fce9d6325",
+    "src/pl_store.v": "5420d1bce86fcb9f300be41ad54b212d2962e9635761eccd8eac72c368b2847a",
+    "src/project.v": "5048e5ab70d0e6cd4fdfc2a4104e7347d64e56052025b6fa628d5ffed0d898af",
+    "verification/tb_top.sv": "fe6ed4da25561fee29e1ab55b779e9c7c9f84c648703eb30696e0217f7a27193",
+    "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\pdk\\sram\\RM_IHPSG13_1P_256x32_c2_bm_bist.v": "074beaf0e84f5ed4f770b2304cf1907a2252ac20d550b8a219c7df1278687bb2",
+    "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\pdk\\sram\\RM_IHPSG13_1P_core_behavioral_bm_bist.v": "d0a6258f8e9c93d1d5b1f78c0a1d66f30d28b1ad8037e5e07f53d1a4e3670b12"
+  },
+  "runner_sha256": "00743071d6109542fd5acf693ed13c6949c448c62be5528e5e2bcaf16b2b73e6",
+  "test_policy": "Existing tb_top.sv unchanged before first execution of the selected faults.",
+  "baselines": {
+    "top": {
+      "compile": {
+        "command": [
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\iverilog.EXE",
+          "-g2012",
+          "-s",
+          "tb_top",
+          "-o",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\reviewer-mutations\\baseline-top\\test.vvp",
+          "src/pl_engine.v",
+          "src/pl_fifo.v",
+          "src/pl_ihp_sram.v",
+          "src/pl_store.v",
+          "src/pl_host.v",
+          "src/project.v",
+          "verification/tb_top.sv"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "run": {
+        "command": [
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\vvp.EXE",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\reviewer-mutations\\baseline-top\\test.vvp"
+        ],
+        "exit_code": 0,
+        "stdout": "PASS tb_top checks=614\nverification/tb_top.sv:99: $finish called at 8917963500 (1ps)\n",
+        "stderr": ""
+      },
+      "status": "PASS"
+    },
+    "top_sram": {
+      "compile": {
+        "command": [
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\iverilog.EXE",
+          "-g2012",
+          "-DSIM",
+          "-DFUNCTIONAL",
+          "-DPL_USE_IHP_SRAM",
+          "-s",
+          "tb_top",
+          "-o",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\reviewer-mutations\\baseline-top_sram\\test.vvp",
+          "src/pl_engine.v",
+          "src/pl_fifo.v",
+          "src/pl_ihp_sram.v",
+          "src/pl_store.v",
+          "src/pl_host.v",
+          "src/project.v",
+          "verification/tb_top.sv",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\pdk\\sram\\RM_IHPSG13_1P_256x32_c2_bm_bist.v",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\pdk\\sram\\RM_IHPSG13_1P_core_behavioral_bm_bist.v"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "run": {
+        "command": [
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\vvp.EXE",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\reviewer-mutations\\baseline-top_sram\\test.vvp"
+        ],
+        "exit_code": 0,
+        "stdout": "PASS tb_top checks=614\nverification/tb_top.sv:99: $finish called at 8917963500 (1ps)\n",
+        "stderr": ""
+      },
+      "status": "PASS"
+    }
+  },
+  "mutations": {
+    "live_trace_high": {
+      "compile": {
+        "command": [
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\iverilog.EXE",
+          "-g2012",
+          "-DSIM",
+          "-DFUNCTIONAL",
+          "-DPL_USE_IHP_SRAM",
+          "-s",
+          "tb_top",
+          "-o",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\reviewer-mutations\\live_trace_high\\test.vvp",
+          "src/pl_engine.v",
+          "src/pl_fifo.v",
+          "src/pl_ihp_sram.v",
+          "src/pl_store.v",
+          "src/pl_host.v",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\reviewer-mutations\\live_trace_high\\project.v",
+          "verification/tb_top.sv",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\pdk\\sram\\RM_IHPSG13_1P_256x32_c2_bm_bist.v",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\pdk\\sram\\RM_IHPSG13_1P_core_behavioral_bm_bist.v"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "run": {
+        "command": [
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\vvp.EXE",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\reviewer-mutations\\live_trace_high\\test.vvp"
+        ],
+        "exit_code": 1,
+        "stdout": "FATAL: verification/tb_top.sv:17: TOP: trace output event kind reply=a500000000000000 uo=02 oe=01\n       Time: 1748763500  Scope: tb_top.check\n",
+        "stderr": ""
+      },
+      "source": "src/project.v",
+      "mutant_sha256": "67c45be24e69833ef04a4955a2933ff6f76a7e0d6a9743cff3063aba778740d4",
+      "replaced": "trace_snapshot[selected][63:32]",
+      "replacement": "trace_data[selected][63:32]",
+      "status": "DETECTED"
+    },
+    "fallback_validity_resurrects": {
+      "compile": {
+        "command": [
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\iverilog.EXE",
+          "-g2012",
+          "-s",
+          "tb_top",
+          "-o",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\reviewer-mutations\\fallback_validity_resurrects\\test.vvp",
+          "src/pl_engine.v",
+          "src/pl_fifo.v",
+          "src/pl_ihp_sram.v",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\reviewer-mutations\\fallback_validity_resurrects\\pl_store.v",
+          "src/pl_host.v",
+          "src/project.v",
+          "verification/tb_top.sv"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "run": {
+        "command": [
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\vvp.EXE",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\reviewer-mutations\\fallback_validity_resurrects\\test.vvp"
+        ],
+        "exit_code": 1,
+        "stdout": "FATAL: verification/tb_top.sv:17: TOP: response status reply=a5000000d00186a0 uo=00 oe=00\n       Time: 8639713500  Scope: tb_top.check\n",
+        "stderr": ""
+      },
+      "source": "src/pl_store.v",
+      "mutant_sha256": "268cf14066c042953d59ce1f4bda2d9eadb0a40f5d80002b45d31ccfd431f112",
+      "replaced": "if (invalidate_i) begin valid<=0; read_valid<=0; end",
+      "replacement": "if (invalidate_i) begin read_valid<=0; end",
+      "status": "DETECTED"
+    },
+    "sram_validity_resurrects": {
+      "compile": {
+        "command": [
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\iverilog.EXE",
+          "-g2012",
+          "-DSIM",
+          "-DFUNCTIONAL",
+          "-DPL_USE_IHP_SRAM",
+          "-s",
+          "tb_top",
+          "-o",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\reviewer-mutations\\sram_validity_resurrects\\test.vvp",
+          "src/pl_engine.v",
+          "src/pl_fifo.v",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\reviewer-mutations\\sram_validity_resurrects\\pl_ihp_sram.v",
+          "src/pl_store.v",
+          "src/pl_host.v",
+          "src/project.v",
+          "verification/tb_top.sv",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\pdk\\sram\\RM_IHPSG13_1P_256x32_c2_bm_bist.v",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\pdk\\sram\\RM_IHPSG13_1P_core_behavioral_bm_bist.v"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "run": {
+        "command": [
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\vvp.EXE",
+          "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\reviewer-mutations\\sram_validity_resurrects\\test.vvp"
+        ],
+        "exit_code": 1,
+        "stdout": "FATAL: verification/tb_top.sv:17: TOP: response status reply=a5000000d00186a0 uo=00 oe=00\n       Time: 8639713500  Scope: tb_top.check\n",
+        "stderr": ""
+      },
+      "source": "src/pl_ihp_sram.v",
+      "mutant_sha256": "45d1fce4371006f161f3c115c21ea96ccb6d54f85cfbd10b90022e19fac4a18b",
+      "replaced": "if (!rst_n || invalidate_i) begin\n            valid <= 0;",
+      "replacement": "if (!rst_n || invalidate_i) begin\n            if (!rst_n) valid <= 0;",
+      "status": "DETECTED"
+    }
+  },
+  "limitations": [
+    "Two reviewer-selected fault concepts, with the validity fault applied to both storage implementations.",
+    "This finite set does not establish completeness."
+  ],
+  "tools": {
+    "iverilog": {
+      "command": [
+        "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\iverilog.EXE",
+        "-V"
+      ],
+      "exit_code": 0,
+      "stdout": "Icarus Verilog version 14.0 (devel) (s20260301-1427-g70e06496c-dirty)\n\nCopyright (c) 2000-2026 Stephen Williams (steve@icarus.com)\n\n  This program is free software; you can redistribute it and/or modify\n  it under the terms of the GNU General Public License as published by\n  the Free Software Foundation; either version 2 of the License, or\n  (at your option) any later version.\n\n  This program is distributed in the hope that it will be useful,\n  but WITHOUT ANY WARRANTY; without even the implied warranty of\n  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n  GNU General Public License for more details.\n\n  You should have received a copy of the GNU General Public License along\n  with this program; if not, write to the Free Software Foundation, Inc.,\n  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.\n\nIcarus Verilog Preprocessor version 14.0 (devel) (s20260301-1427-g70e06496c-dirty)\n\nCopyright (c) 1999-2026 Stephen Williams (steve@icarus.com)\n\n  This program is free software; you can redistribute it and/or modify\n  it under the terms of the GNU General Public License as published by\n  the Free Software Foundation; either version 2 of the License, or\n  (at your option) any later version.\n\n  This program is distributed in the hope that it will be useful,\n  but WITHOUT ANY WARRANTY; without even the implied warranty of\n  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n  GNU General Public License for more details.\n\n  You should have received a copy of the GNU General Public License along\n  with this program; if not, write to the Free Software Foundation, Inc.,\n  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.\n\nIcarus Verilog Parser/Elaborator version 14.0 (devel) (s20260301-1427-g70e06496c-dirty)\n\nCopyright (c) 1998-2026 Stephen Williams (steve@icarus.com)\n\n  This program is free software; you can redistribute it and/or modify\n  it under the terms of the GNU General Public License as published by\n  the Free Software Foundation; either version 2 of the License, or\n  (at your option) any later version.\n\n  This program is distributed in the hope that it will be useful,\n  but WITHOUT ANY WARRANTY; without even the implied warranty of\n  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n  GNU General Public License for more details.\n\n  You should have received a copy of the GNU General Public License along\n  with this program; if not, write to the Free Software Foundation, Inc.,\n  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.\n\n FLAGS DLL vvp.tgt\nvvp.tgt: Icarus Verilog VVP Code Generator 14.0 (devel) (s20260301-1427-g70e06496c-dirty)\n\nCopyright (c) 2001-2026 Stephen Williams (steve@icarus.com)\n\n  This program is free software; you can redistribute it and/or modify\n  it under the terms of the GNU General Public License as published by\n  the Free Software Foundation; either version 2 of the License, or\n  (at your option) any later version.\n\n  This program is distributed in the hope that it will be useful,\n  but WITHOUT ANY WARRANTY; without even the implied warranty of\n  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n  GNU General Public License for more details.\n\n  You should have received a copy of the GNU General Public License along\n  with this program; if not, write to the Free Software Foundation, Inc.,\n  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.\n\n",
+      "stderr": ""
+    },
+    "vvp": {
+      "command": [
+        "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\vvp.EXE",
+        "-V"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "Icarus Verilog runtime version 14.0 (devel) (s20260301-1427-g70e06496c-dirty)\n\nCopyright (c) 2001-2026 Stephen Williams (steve@icarus.com)\n\n  This program is free software; you can redistribute it and/or modify\n  it under the terms of the GNU General Public License as published by\n  the Free Software Foundation; either version 2 of the License, or\n  (at your option) any later version.\n\n  This program is distributed in the hope that it will be useful,\n  but WITHOUT ANY WARRANTY; without even the implied warranty of\n  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n  GNU General Public License for more details.\n\n  You should have received a copy of the GNU General Public License along\n  with this program; if not, write to the Free Software Foundation, Inc.,\n  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.\n\n"
+    }
+  },
+  "status": "PASS"
+}

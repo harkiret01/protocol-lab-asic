@@ -1,0 +1,61 @@
+{
+  "candidate_commit": "f257ae5",
+  "scope": "Independent reviewer reruns of exact working-file bytes; not physical sign-off. CRLF checkout normalization can change file hashes.",
+  "sources_sha256": {
+    "src/pl_engine.v": "3bfeeca07c5851a8c62b000ce24fe081af7e30b25337bdbc121a36afa1665ab6",
+    "src/pl_store.v": "5420d1bce86fcb9f300be41ad54b212d2962e9635761eccd8eac72c368b2847a",
+    "src/pl_ihp_sram.v": "11ccd1c738d2f535d72f56c4884087f958ee50681c8942bfc7c52b2fce9d6325",
+    "src/project.v": "5048e5ab70d0e6cd4fdfc2a4104e7347d64e56052025b6fa628d5ffed0d898af",
+    "src/pl_host.v": "69ad70cdc749c36bcf328c10bc70d84c8d9b79e1cdf53e412585eac1d64ccd1b",
+    "src/pl_fifo.v": "d436b516ce8e3a370917fc9d0feab23643c2633bca21b0f106866f8843147773",
+    "src/config.json": "6f6f59304109fb07af5f3bf2b20bd343bb4306f16c1f1436f84dda26ef07a975",
+    "src/pdn_cfg.tcl": "04979d0d56460daf34978661f7b7e8b0e117702a7c24ae39177f98cd4dca5167",
+    "librelane_plugin_sram_pdn.py": "ecf6a712fe5de0ed915f97f257df0577534bb1e169a313a5764aa29898c5f2e3",
+    "physical/variants/ihp_sram/audit_power.tcl": "dda7259fec1b30da0253b6bd2299301eee192ed74038c1d5a2d392bd23fb9e07",
+    "host/protocol_lab.py": "8f57111de131d696eaddb085f7516c5e70ddebe5b3670acccdda381b9667421f",
+    "host/rp2350_micropython.py": "199cbf6a8393bf112f82f129bc4353697bcfb33ed60f8cd9287e8a6c54f49ff0",
+    "tools/plasm.py": "8a803f2bb57c1cc183bc9bff0fd76fc8d3f4bbf667a20709805417199abd34d1",
+    "tools/plmodel.py": "cd814a30a3ab0804c5394afb9af18cc7277bdfd24bedded34e5db5c596f1b639",
+    "tools/timing_check.py": "771c0f61df9c1f1a0eda666c289a2bd0ad2891c39aed9694330a92e5ec3950dd",
+    "tools/differential.py": "12baccc310f91cfb790f3adf2d2ca9b85155e526500aff775e36d2e13076aea0",
+    "verification/tb_core.sv": "1a710922543aeba529409528b44225336a8e70ac84d4c86f0a70ae2950b1653f",
+    "verification/tb_top.sv": "fe6ed4da25561fee29e1ab55b779e9c7c9f84c648703eb30696e0217f7a27193",
+    "verification/run.py": "3a526df79f7dfda76d80640456341ef53bc002021bb9fe88050a7987ec67ba37"
+  },
+  "reports": {
+    "build/reviewer-freeze-core256/report-core256.json": {
+      "sha256": "2cefeecd2c7c0a2dd0c3fe61c82685717e13fbd9382b6c036ebf80c90975a9f7",
+      "status": "PASS"
+    },
+    "build/reviewer-freeze-top-sram/report-top_sram.json": {
+      "sha256": "8f484ac6f81b314ca2a7963e1f20b76a00ec99820250914d2b33deb1c7cfc4be",
+      "status": "PASS"
+    },
+    "build/reviewer-freeze-differential/report.json": {
+      "sha256": "ba2943fd2ceb50dd631db846ebb34db5f8d0c36ed1380f29fa422fc23df6791c",
+      "status": "PASS"
+    }
+  },
+  "observed_counts": {
+    "core256": {
+      "cases": 311,
+      "checks": 3833
+    },
+    "top_sram": {
+      "checks": 614
+    },
+    "toolchain": {
+      "tests": 21
+    },
+    "differential": {
+      "cases": 88,
+      "cycles": 131280
+    }
+  },
+  "remaining_gates": [
+    "Independent external-wire autonomous responders",
+    "Source-bound SRAM physical signoff",
+    "Postfreeze held-out workload",
+    "Final source-normalized archive"
+  ]
+}

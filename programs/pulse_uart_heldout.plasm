@@ -1,0 +1,26 @@
+; Published after rtl-freeze-1. No hardware/ISA changes for this protocol.
+; RX0 idle low: high40 encodes0, high80 encodes1; low40 between bits, MSB first.
+; Sample at observed rise+62: between both valid pulse widths.
+; TX1 emits received byte XOR A5 as 8N1, 80 cycles per bit.
+LDI X, 8
+receive_bit:
+WAIT RISE, 0, 400
+WAIT_AT 60
+IN MSB, 0
+WAIT LOW, 0, 400
+JMP LOOP, receive_bit
+XOR ISR, 0xa5
+MOV OSR, ISR
+LDI X, 8
+PINS 2, 2, 2
+WAIT_AT 32
+MARK
+PINS 2, 0, 2
+transmit_bit:
+WAIT_AT 80
+OUT LSB, 1
+JMP LOOP, transmit_bit
+WAIT_AT 80
+PINS 2, 2, 2
+WAIT_AT 80
+HALT

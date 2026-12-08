@@ -26,6 +26,14 @@ MUTATIONS = [
     ("fifo_wrong_head", "fifo", "src/pl_fifo.v", "storage[rd_ptr];", "storage[wr_ptr];", 1),
 ]
 
+# Exact firmware dependencies of tb_protocols.sv. Unrelated experimental files
+# must not silently become inputs to an experiment that never loads them.
+PROTOCOL_PROGRAMS = [
+    'uart_tx', 'uart_rx', 'uart_echo', 'uart_transform', 'uart_addressed',
+    'spi_mode0', 'spi_mode1', 'spi_mode2', 'spi_mode3',
+    'i2c_write_100k', 'i2c_write_400k', 'i2c_read_100k', 'i2c_read_400k',
+]
+
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument("--tool-dir",type=Path);p.add_argument("--timeout",type=int,default=120);args=p.parse_args()
     env=os.environ.copy();td=args.tool_dir or ROOT.parents[1]/"work/tools/oss-cad-suite"
@@ -33,7 +41,7 @@ def main():
     iv=shutil.which("iverilog",path=env.get("PATH"));vv=shutil.which("vvp",path=env.get("PATH"))
     output=ROOT/"build/mutations";output.mkdir(parents=True,exist_ok=True)
     paths=sorted(set(x for _,suite,*_ in MUTATIONS for x in SUITES[suite][1]))
-    paths += [str(x.relative_to(ROOT)) for x in ROOT.glob("programs/*.hex")]
+    paths += ['verification/run.py'] + [f'programs/{name}.hex' for name in PROTOCOL_PROGRAMS]
     hashes={x:digest(ROOT/x) for x in paths}
     report={"evidence_level":"RTL mutation experiments","generated_utc":datetime.now(timezone.utc).isoformat(),
       "sources_sha256":hashes,"runner_sha256":digest(Path(__file__)),"baselines":{},"mutations":{},
@@ -67,7 +75,7 @@ def main():
         else:result["status"]="RUN_ERROR"
         report["mutations"][name]=result;print(f"{name}: {result['status']}",flush=True)
       report["status"]="PASS" if all(x["status"]=="DETECTED" for x in report["mutations"].values()) else "FAIL"
-      if any(digest(ROOT/x)!=h for x,h in hashes.items()):report.update(status="STALE",reason="source changed during experiment")
+      if any(not (ROOT/x).is_file() or digest(ROOT/x)!=h for x,h in hashes.items()):report.update(status="STALE",reason="source changed or disappeared during experiment")
     (output/"report.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
     return 0 if report["status"]=="PASS" else 1
 

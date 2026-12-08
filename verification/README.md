@@ -5,7 +5,9 @@ Run these commands from the repository root with Python 3, Icarus Verilog and Yo
 ```sh
 python verification/run.py --suite all --timeout 300
 python tools/differential.py
-python verification/mutate.py
+python verification/mutate.py --timeout 300
+python verification/reviewer_mutations.py
+python verification/service.py
 python verification/formal.py
 python verification/formal_control.py
 ```
@@ -26,8 +28,13 @@ The scripts write commands, exit codes, tool versions and SHA-256 source/program
 | `tb_top.sv` | Public-pin management framing and phase offsets, load/readback/invalidation, pin conflicts, concurrent lanes, host FIFO limits, trace contents/loss/snapshot, safe stop and reset |
 | `tb_timer.sv` | Sticky anchor invalidation remains effective after a complete counter revolution |
 | `tb_model_trace.sv` | An interpreter-free adapter emits pre-edge FIFO acceptance and post-edge public state/event traces for `tools/differential.py` |
+| `tb_uart_service.sv` | Continuous autonomous UART echo with independent input peer/output decoder, no host traffic, empty TX FIFO and full RX FIFO |
 
 Protocol tests include every UART transmit byte and exact transition boundaries; receive patterns at multiple phases and peer bit periods, false start and invalid stop; eight representative SPI bytes in each mode with an independent full-duplex peer; I2C Standard/Fast-mode timing limits, target stretching, NACK at each written byte, combined-format read with repeated START, final controller NACK and explicit STOP, and a stuck-clock timeout. UART peer periods of 340, 347 and 354 core clocks are tested against the example's 347-clock nominal bit period. These finite tested points are not a claim of an exhaustive analog operating envelope.
+
+The autonomous UART examples are checked with all 256 payloads for echo, XOR transformation and addressed response. An independent decoder observes the output pin while a separate peer drives the input pin; the management host supplies no transaction data and the TX FIFO remains empty. Additional cases exercise peer-rate and input-phase variation, rejected addresses, false starts, invalid stop bits, missing requests and a missing second byte. Wire responses and RX status records are both checked. These tests cover the declared one-request programs; they do not imply an indefinite service loop or arbitrary protocol support.
+
+The separate `service.py` experiment tests `uart_echo_service.hex` for 256 consecutive requests covering every byte, followed by STOP, reset and two more exchanges after restart. It also observes 400,100 idle clocks before the first request. The checker supplies no TX data and keeps RX full throughout, so any FIFO dependency would prevent successful service. It checks response bit boundaries, continued execution, no FIFO operations and output release on STOP/reset. Requests begin at least 32 clocks after START and at least 100 clocks after the preceding response's complete stop interval. Only valid half-duplex frames are in scope. The bench contains the engine, input synchronizer and synchronous behavioral store; actual-SRAM whole-top testing remains the separate `top_sram` suite. The finite sequence does not prove behavior for all indefinitely long histories.
 
 ## Formal scope
 
@@ -38,6 +45,8 @@ Protocol tests include every UART transmit byte and exact transition boundaries;
 ## Mutation evidence
 
 `mutate.py` writes mutated copies under `build/mutations` and leaves production RTL untouched. It checks a passing baseline before injecting defects in delays, timeout precedence, fetch validity, ownership, STOP handling, input selection, open-drain output, clock stretching and FIFO behavior. Each result retains the actual failing checker message. Compilation failures, runtime infrastructure failures and timeouts are separate from functional detection. The current fault set was chosen by the verification author, not withheld by an independent reviewer; its detection rate does not establish completeness.
+
+`reviewer_mutations.py` separately implements two fault concepts selected by the independent review workstream after the top-level tests existed: reading live trace data instead of the latched high-word snapshot, and retaining instruction-valid bits across invalidation. The validity fault is applied to both the fallback store and actual-SRAM wrapper. The first execution used the unchanged `tb_top.sv`; all three injected instances produced a functional checker failure, with passing unmodified baselines. `build/reviewer-mutations/first-run.json` preserves that original experiment and `report.json` records the latest rerun. This finite set is stronger evidence of test independence than the author-selected set alone, but it still does not establish completeness.
 
 ## A defect the independent monitor found
 

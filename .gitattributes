@@ -1,3 +1,9 @@
 * text=auto eol=lf
+# Preserve raw tool formatting; its whitespace is evidence, not source style.
+evidence/**/*.log -whitespace
+evidence/**/*stat*.json -whitespace
+# Archived evidence retains exact bytes so recorded hashes survive checkout.
+evidence/functional/** -text -whitespace
+evidence/functional/README.md text eol=lf
 *.png binary
 *.pdf binary

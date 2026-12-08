@@ -1,0 +1,30 @@
+; Continuous half-duplex UART echo. RX0/TX1, 347 cycles/bit.
+; Host performs no FIFO operations between requests. Idle polling is unbounded.
+; First request starts >=32 clocks after START commitment; subsequent requests
+; start >=100 clocks after completion of the previous response stop bit.
+arm:
+JMP PINHIGH, 0, arm
+MARK
+WAIT_AT 171
+JMP PINHIGH, 0, arm
+LDI X, 8
+receive_bit:
+WAIT_AT 347
+IN LSB, 0
+JMP LOOP, receive_bit
+WAIT_AT 347
+JMP PINLOW, 0, arm
+MOV OSR, ISR
+LDI X, 8
+PINS 2, 2, 2
+WAIT_AT 190
+MARK
+PINS 2, 0, 2
+transmit_bit:
+WAIT_AT 347
+OUT LSB, 1
+JMP LOOP, transmit_bit
+WAIT_AT 347
+PINS 2, 2, 2
+WAIT_AT 347
+JMP arm

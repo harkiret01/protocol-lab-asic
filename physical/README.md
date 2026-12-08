@@ -10,7 +10,7 @@ Install the small Python dependency with `python -m pip install -r physical/requ
 python physical/run_synthesis.py --engines 2 --imem-aw 6
 ```
 
-This explicit command screens the historical64-word flop configuration. Use `--yosys PATH` for a portable executable. The script stores a log, netlist, generic cell statistics and a source-hashed manifest under `evidence/synthesis`. Generic cell counts are not IHP area. `--liberty PATH` enables a characterized-library mapping experiment, which still is not placement/routing or sign-off. The integrated SRAM candidate requires `--imem-aw 8 --define PL_USE_IHP_SRAM --define SIM` and its actual `--macro-liberty` in addition to the standard-cell library. See `ppa_results.md` for matched comparisons.
+This explicit command screens the historical 64-word flop configuration. Use `--yosys PATH` for a portable executable. The script stores a log, netlist, generic cell statistics and a source-hashed manifest under `evidence/synthesis`. Generic cell counts are not IHP area. `--liberty PATH` enables a characterized-library mapping experiment, which still is not placement/routing or sign-off. The integrated SRAM candidate requires `--imem-aw 8 --define PL_USE_IHP_SRAM --define SIM` and its actual `--macro-liberty` in addition to the standard-cell library. See `ppa_results.md` for matched comparisons.
 
 ## Official implementation and precheck
 

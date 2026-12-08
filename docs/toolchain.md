@@ -78,6 +78,20 @@ Both host libraries read capacity from PING rather than assuming 64 words. The c
 
 The bus has one host owner. Concurrent clients can disrupt the response pipeline or trace snapshot. The first revision has no transport CRC or sequence number: command framing errors are detected, while arbitrary bit corruption is not. Readback protects loaded instructions against many transfer errors but is not an end-to-end packet-integrity guarantee.
 
+## Frozen-hardware firmware challenge
+
+`programs/pulse_uart_heldout.plasm` was authored after the implementation specialist received the reviewer’s pulse-request/UART-response contract and after `rtl-freeze-1` was published. It uses 20 existing instructions. The independent runner checks the frozen six RTL files, real SRAM models, host loading/readback, external pins and exact UART transition times. Neither its benchmark nor its acceptance checker is changed by the firmware generator.
+
+The first complete-run attempt used the runner’s default 180-second wall timeout and failed with `simulation timeout`; its report and partial trace are preserved in `build/heldout`. A second attempt uses identical firmware bytes, hardware and monitor with a 600-second wall allowance in a separate directory:
+
+```text
+python verification/reviewer_heldout.py programs/pulse_uart_heldout.hex --timeout 600 --build-dir build/heldout-complete
+```
+
+This is a resource-limit change, not an acceptance relaxation. A result is valid only if the report says PASS, `complete_case_count` is true, all 777 cases are present, and all frozen-RTL checks match. The source program and generator retain their 20-word implementation; HEX padding is solely for consistent simulator loading.
+
+The second complete run passed all 777 cases and all six frozen-source comparisons. Both attempts used the same input image (raw runner-image SHA256 `52152b7def9effc69c4fed9aa1b34988dccb9d197d3d32384304b6321a4bcdea`); there was no instruction revision between them. The first provisional artifact name was renamed to the contract’s `pulse_uart_heldout` name. The runner writes its copied HEX with native line endings; the repository keeps LF, so normalized image hashes are the relevant comparison to the source HEX. Measured response-start delays ranged from 38.24 to 62.88 core clocks after the final asynchronous request edge, within the required 20..128-clock interval. This result is whole-chip digital RTL simulation with actual SRAM functional models, not physical or silicon qualification.
+
 ## Review-driven fixes
 
 The independent reviewer found and caused correction of a raw-image capacity hole in the timing analyzer, an unhandled bare JMP input, and ambiguity in last-word side effects. The independent I2C monitor found a maximum-frequency violation despite individually acceptable high/low minima; the generator now allocates a full nominal period in its delay pair before instruction overhead. These failures are covered by regressions or the wire-level monitor, rather than hidden as successful initial results.

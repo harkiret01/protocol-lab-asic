@@ -1,0 +1,68 @@
+{
+  "evidence_level": "independent RTL wire test of continuous UART service",
+  "generated_utc": "2026-12-08T10:02:08.068576+00:00",
+  "sources_sha256": {
+    "src/pl_engine.v": "3bfeeca07c5851a8c62b000ce24fe081af7e30b25337bdbc121a36afa1665ab6",
+    "verification/tb_uart_service.sv": "31777c186aaa8ac08fe5b9e872512121dc1b0608126b349db4e788e20a6d605e",
+    "verification/service.py": "f7bd8d5d08afee0ee1514a189e07f82c734c0ef035d389f3e0dda7ffaab5f872",
+    "verification/run.py": "3a526df79f7dfda76d80640456341ef53bc002021bb9fe88050a7987ec67ba37",
+    "programs/uart_echo_service.hex": "7840eb063ef8159d4fba9f5e43db75631959c4b2de2773346db7e440f0fa530d"
+  },
+  "runner_sha256": "f7bd8d5d08afee0ee1514a189e07f82c734c0ef035d389f3e0dda7ffaab5f872",
+  "scope": "Engine plus two-stage input synchronizer and resolved digital pins; synchronous behavioral instruction store.",
+  "assumptions": [
+    "40 MHz clock, 347-clock UART bits, at least 100 clocks idle after the response stop interval.",
+    "First request at least 32 clocks after START; valid half-duplex frames only.",
+    "TX FIFO permanently empty and RX FIFO permanently full; the service must use neither."
+  ],
+  "limitations": [
+    "This is not a whole-top/SRAM, gate-level, physical timing, analog or metastability test.",
+    "The independent peer checks a finite sequence of requests, not all indefinitely long histories."
+  ],
+  "tools": {
+    "iverilog": {
+      "command": [
+        "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\iverilog.EXE",
+        "-V"
+      ],
+      "exit_code": 0,
+      "stdout": "Icarus Verilog version 14.0 (devel) (s20260301-1427-g70e06496c-dirty)\n\nCopyright (c) 2000-2026 Stephen Williams (steve@icarus.com)\n\n  This program is free software; you can redistribute it and/or modify\n  it under the terms of the GNU General Public License as published by\n  the Free Software Foundation; either version 2 of the License, or\n  (at your option) any later version.\n\n  This program is distributed in the hope that it will be useful,\n  but WITHOUT ANY WARRANTY; without even the implied warranty of\n  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n  GNU General Public License for more details.\n\n  You should have received a copy of the GNU General Public License along\n  with this program; if not, write to the Free Software Foundation, Inc.,\n  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.\n\nIcarus Verilog Preprocessor version 14.0 (devel) (s20260301-1427-g70e06496c-dirty)\n\nCopyright (c) 1999-2026 Stephen Williams (steve@icarus.com)\n\n  This program is free software; you can redistribute it and/or modify\n  it under the terms of the GNU General Public License as published by\n  the Free Software Foundation; either version 2 of the License, or\n  (at your option) any later version.\n\n  This program is distributed in the hope that it will be useful,\n  but WITHOUT ANY WARRANTY; without even the implied warranty of\n  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n  GNU General Public License for more details.\n\n  You should have received a copy of the GNU General Public License along\n  with this program; if not, write to the Free Software Foundation, Inc.,\n  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.\n\nIcarus Verilog Parser/Elaborator version 14.0 (devel) (s20260301-1427-g70e06496c-dirty)\n\nCopyright (c) 1998-2026 Stephen Williams (steve@icarus.com)\n\n  This program is free software; you can redistribute it and/or modify\n  it under the terms of the GNU General Public License as published by\n  the Free Software Foundation; either version 2 of the License, or\n  (at your option) any later version.\n\n  This program is distributed in the hope that it will be useful,\n  but WITHOUT ANY WARRANTY; without even the implied warranty of\n  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n  GNU General Public License for more details.\n\n  You should have received a copy of the GNU General Public License along\n  with this program; if not, write to the Free Software Foundation, Inc.,\n  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.\n\n FLAGS DLL vvp.tgt\nvvp.tgt: Icarus Verilog VVP Code Generator 14.0 (devel) (s20260301-1427-g70e06496c-dirty)\n\nCopyright (c) 2001-2026 Stephen Williams (steve@icarus.com)\n\n  This program is free software; you can redistribute it and/or modify\n  it under the terms of the GNU General Public License as published by\n  the Free Software Foundation; either version 2 of the License, or\n  (at your option) any later version.\n\n  This program is distributed in the hope that it will be useful,\n  but WITHOUT ANY WARRANTY; without even the implied warranty of\n  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n  GNU General Public License for more details.\n\n  You should have received a copy of the GNU General Public License along\n  with this program; if not, write to the Free Software Foundation, Inc.,\n  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.\n\n",
+      "stderr": ""
+    },
+    "vvp": {
+      "command": [
+        "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\vvp.EXE",
+        "-V"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "Icarus Verilog runtime version 14.0 (devel) (s20260301-1427-g70e06496c-dirty)\n\nCopyright (c) 2001-2026 Stephen Williams (steve@icarus.com)\n\n  This program is free software; you can redistribute it and/or modify\n  it under the terms of the GNU General Public License as published by\n  the Free Software Foundation; either version 2 of the License, or\n  (at your option) any later version.\n\n  This program is distributed in the hope that it will be useful,\n  but WITHOUT ANY WARRANTY; without even the implied warranty of\n  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n  GNU General Public License for more details.\n\n  You should have received a copy of the GNU General Public License along\n  with this program; if not, write to the Free Software Foundation, Inc.,\n  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.\n\n"
+    }
+  },
+  "compile": {
+    "command": [
+      "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\iverilog.EXE",
+      "-g2012",
+      "-Wall",
+      "-s",
+      "tb_uart_service",
+      "-o",
+      "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\service\\service.vvp",
+      "src/pl_engine.v",
+      "verification/tb_uart_service.sv"
+    ],
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "warning: Some design elements have no explicit time unit and/or\n       : time precision. This may cause confusing timing results.\n       : Affected design elements are:\n       :   -- module pl_engine declared here: src/pl_engine.v:4\n"
+  },
+  "run": {
+    "command": [
+      "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\tools\\oss-cad-suite\\bin\\vvp.EXE",
+      "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\build\\service\\service.vvp"
+    ],
+    "exit_code": 0,
+    "stdout": "PASS tb_uart_service exchanges=258 checks=2718\nverification/tb_uart_service.sv:92: $finish called at 55708513500 (1ps)\n",
+    "stderr": ""
+  },
+  "status": "PASS"
+}

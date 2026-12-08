@@ -13,15 +13,15 @@ def emit(name, source, **metadata):
     source = source.strip()+"\n"
     words, listing = assemble(source, aw=PROGRAM_AW)
     PROGRAMS.mkdir(exist_ok=True)
-    (PROGRAMS/f"{name}.plasm").write_text(source,encoding="utf-8")
+    (PROGRAMS/f"{name}.plasm").write_text(source,encoding="utf-8",newline="\n")
     # Padding only makes simulator readmemh deterministic. Loader uses words field.
     depth = 1 << PROGRAM_AW
-    (PROGRAMS/f"{name}.hex").write_text("".join(f"{w:08x}\n" for w in words+[0]*(depth-len(words))),encoding="ascii")
+    (PROGRAMS/f"{name}.hex").write_text("".join(f"{w:08x}\n" for w in words+[0]*(depth-len(words))),encoding="ascii",newline="\n")
     listing.update(metadata)
     listing["padded_words"] = depth
     listing["clock_hz"] = 40_000_000
     listing["status"] = "generated; consult verification evidence for tested capabilities"
-    (PROGRAMS/f"{name}.json").write_text(json.dumps(listing,indent=2)+"\n")
+    (PROGRAMS/f"{name}.json").write_text(json.dumps(listing,indent=2)+"\n",encoding="utf-8",newline="\n")
     print(f"{name}: {len(words)} words")
 
 def uart():
@@ -127,6 +127,83 @@ HALT
          address=address, response_xor=transform,
          result="success [response,0]; framing error [0xe2]; wrong address [0xe1]; no response on error",
          response_contract="one received payload produces payload XOR response_xor on TX1; no host or TX FIFO intervention")
+
+def heldout_pulse_uart():
+    emit("pulse_uart_heldout", """
+; Published after rtl-freeze-1. No hardware/ISA changes for this protocol.
+; RX0 idle low: high40 encodes0, high80 encodes1; low40 between bits, MSB first.
+; Sample at observed rise+62: between both valid pulse widths.
+; TX1 emits received byte XOR A5 as 8N1, 80 cycles per bit.
+LDI X, 8
+receive_bit:
+WAIT RISE, 0, 400
+WAIT_AT 60
+IN MSB, 0
+WAIT LOW, 0, 400
+JMP LOOP, receive_bit
+XOR ISR, 0xa5
+MOV OSR, ISR
+LDI X, 8
+PINS 2, 2, 2
+WAIT_AT 32
+MARK
+PINS 2, 0, 2
+transmit_bit:
+WAIT_AT 80
+OUT LSB, 1
+JMP LOOP, transmit_bit
+WAIT_AT 80
+PINS 2, 2, 2
+WAIT_AT 80
+HALT
+""", owner=2,open_drain=0,tx_bytes=0,rx_bytes=0,
+         protocol="held-out pulse-width request / UART response", hardware_freeze="rtl-freeze-1",
+         request_order="MSB",request_high_ticks={"zero":40,"one":80},request_low_ticks=40,
+         response_xor=165,bit_ticks=80,wait_timeout_ticks=400,
+         result="one wire response; missing rise or stuck high faults4 and releases outputs",
+         timing_reasoning={"sample_after_observed_rise":62,
+                           "response_start_after_final_observed_low":36,
+                           "timeout_after_first_observed_rise_if_stuck_high":464},
+         excludes=["pulse widths outside the published contract", "analog/pad timing qualification"])
+
+def uart_echo_service():
+    emit("uart_echo_service", """
+; Continuous half-duplex UART echo. RX0/TX1, 347 cycles/bit.
+; Host performs no FIFO operations between requests. Idle polling is unbounded.
+; First request starts >=32 clocks after START commitment; subsequent requests
+; start >=100 clocks after completion of the previous response stop bit.
+arm:
+JMP PINHIGH, 0, arm
+MARK
+WAIT_AT 171
+JMP PINHIGH, 0, arm
+LDI X, 8
+receive_bit:
+WAIT_AT 347
+IN LSB, 0
+JMP LOOP, receive_bit
+WAIT_AT 347
+JMP PINLOW, 0, arm
+MOV OSR, ISR
+LDI X, 8
+PINS 2, 2, 2
+WAIT_AT 190
+MARK
+PINS 2, 0, 2
+transmit_bit:
+WAIT_AT 347
+OUT LSB, 1
+JMP LOOP, transmit_bit
+WAIT_AT 347
+PINS 2, 2, 2
+WAIT_AT 347
+JMP arm
+""", owner=2,open_drain=0,tx_bytes=0,rx_bytes=0,
+         protocol="continuous half-duplex UART echo service",bit_ticks=347,
+         first_request_after_start_min_ticks=32,request_gap_after_response_stop_min_ticks=100,
+         result="echo each valid request until host STOP; no FIFO data or result logging",
+         intentional_unbounded_control_flow=True,
+         excludes=["simultaneous request during response", "arbitrary noise/framing-error resynchronization", "analog timing qualification"])
 
 def spi(mode):
     cpol, cpha = (mode>>1)&1, mode&1
@@ -326,6 +403,8 @@ def main():
     uart_responder("uart_echo")
     uart_responder("uart_transform", transform=0xa5)
     uart_responder("uart_addressed", transform=0xa5, address=0x42)
+    heldout_pulse_uart()
+    uart_echo_service()
     for mode in range(4): spi(mode)
     for rate in (100_000,400_000): i2c(rate)
     source=(PROGRAMS/"i2c_write_100k.plasm").read_text().replace("LDI Y, 3\n", "")
@@ -336,14 +415,14 @@ def main():
                     .replace("bit:",f"bit_{i}:").replace("JMP LOOP, bit",f"JMP LOOP, bit_{i}")
                     for i in range(3))+source[end:]
     baseline=PROGRAMS/"baselines";baseline.mkdir(exist_ok=True)
-    (baseline/"i2c_write_x_only.plasm").write_text(expanded)
+    (baseline/"i2c_write_x_only.plasm").write_text(expanded,encoding="utf-8",newline="\n")
     count=len(assemble(expanded,aw=7)[0])
     (baseline/"code_size.json").write_text(json.dumps({
         "workload":"three-byte I2C write with stretching, ACK/NACK and explicit STOP",
         "x_only_unrolled_words":count,"xy_nested_words":37,"words_saved":count-37,
         "physical_capacity_words":64,"x_only_fits":count<=64,
         "note":"Historical 64-word/AW6 comparison. X-only assembled with AW7 to measure size; final AW8 store fits both. Not a PPA measurement."
-    },indent=2)+"\n")
+    },indent=2)+"\n",encoding="utf-8",newline="\n")
     print(f"X-only I2C write comparison: {count} words versus 37 with X/Y")
 
 if __name__ == "__main__": main()

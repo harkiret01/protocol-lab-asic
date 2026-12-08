@@ -17,6 +17,7 @@ module tb_protocols;
   integer checks=0,cases=0,i,j,m,p,guard,failures=0;
   reg spi_enabled=0,i2c_enabled=0;
   reg uart_edges_enabled=0;realtime uart_edge_origin=0;
+  integer uart_edge_pin=0;reg uart_last_level=1,expect_uart_silence=0;
   real uart_peer_period=UART_TICKS*TICK_NS;
   reg [7:0] spi_patterns[0:7];
   wire txvalid=(txindex<txcount);
@@ -45,7 +46,7 @@ module tb_protocols;
   end endtask
   task fresh(input string filename,input [7:0] mask,input [7:0] openmask);begin
     @(negedge clk);rst_n=0;start=0;stop=0;peer_drive=0;peer_value=0;owner=mask;od=openmask;
-    spi_enabled=0;i2c_enabled=0;uart_edges_enabled=0;txcount=0;txindex=0;rxcount=0;
+    spi_enabled=0;i2c_enabled=0;uart_edges_enabled=0;expect_uart_silence=0;txcount=0;txindex=0;rxcount=0;
     for(i=0;i<256;i=i+1)imem[i]=0;
     $readmemh(filename,imem);
     repeat(4)step();@(negedge clk);rst_n=1;cases=cases+1;
@@ -55,17 +56,19 @@ module tb_protocols;
     guard=0;while(running && guard<500000)begin step();guard=guard+1;end
     check(!running,"program completes within test bound");check(fault==expected,"expected program fault");
   end endtask
-  task uart_decode(input [7:0] expected);reg [7:0] decoded;integer k;begin
-    @(negedge bus[0]);uart_edge_origin=$realtime;uart_edges_enabled=1;#(UART_TICKS*TICK_NS/2.0);
-    check(bus[0]===0,"UART start midpoint low");
-    for(k=0;k<8;k=k+1)begin #(UART_TICKS*TICK_NS);decoded[k]=bus[0];end
-    #(UART_TICKS*TICK_NS);check(bus[0]===1,"UART stop midpoint high");
+  task uart_decode(input [7:0] expected,input integer pin_index);reg [7:0] decoded;integer k;begin
+    @(negedge bus[pin_index]);uart_edge_pin=pin_index;uart_last_level=0;uart_edge_origin=$realtime;uart_edges_enabled=1;#(UART_TICKS*TICK_NS/2.0);
+    check(bus[pin_index]===0,"UART start midpoint low");
+    for(k=0;k<8;k=k+1)begin #(UART_TICKS*TICK_NS);decoded[k]=bus[pin_index];end
+    #(UART_TICKS*TICK_NS);check(bus[pin_index]===1,"UART stop midpoint high");
     check(decoded===expected,"UART wire decoder recovers payload LSB-first");
     uart_edges_enabled=0;
   end endtask
-  always @(bus[0])if(uart_edges_enabled)begin
+  always @(bus)if(uart_edges_enabled && bus[uart_edge_pin]!==uart_last_level)begin
     check(($rtoi($realtime-uart_edge_origin)%(UART_TICKS*25))==0,"UART transitions lie on exact configured bit boundaries");
+    uart_last_level=bus[uart_edge_pin];
   end
+  always @(negedge bus[1])if(expect_uart_silence)$fatal(1,"unexpected UART response during rejected/timed-out request");
   task uart_drive(input [7:0] value,input integer phase_ns,input bad_stop,input false_start);integer k;begin
     peer_drive[0]=1;peer_value[0]=1;repeat(24)step();#(phase_ns);
     peer_value[0]=0;
@@ -154,7 +157,7 @@ module tb_protocols;
     spi_patterns[4]=8'ha6;spi_patterns[5]=8'h5a;spi_patterns[6]=8'h55;spi_patterns[7]=8'haa;
     for(j=0;j<256;j=j+1)begin
       fresh("programs/uart_tx.hex",1,0);txbytes[0]=j;txcount=1;
-      fork uart_decode(j);begin launch();finish_run(0);end join
+      fork uart_decode(j,0);begin launch();finish_run(0);end join
       check(txindex==1,"UART TX consumes exactly one byte");
     end
     for(m=0;m<3;m=m+1)for(j=0;j<16;j=j+1)begin
@@ -202,8 +205,57 @@ module tb_protocols;
     end
     fresh("programs/i2c_write_100k.hex",3,3);peer_drive=1;peer_value=0;
     launch();finish_run(4);check(oe==0 && rxcount==0 && txindex==0,"stuck SCL times out safely before consuming payload");
+
+    // Autonomous programs receive and respond without a management host/TX FIFO.
+    for(m=0;m<3;m=m+1)for(j=0;j<256;j=j+1)begin
+      fresh(m==0?"programs/uart_echo.hex":m==1?"programs/uart_transform.hex":"programs/uart_addressed.hex",2,0);
+      uart_peer_period=UART_TICKS*TICK_NS;
+      fork
+        uart_decode(m==0?j:(j^8'ha5),1);
+        begin launch();finish_run(0);end
+        begin
+          if(m==2)uart_drive(8'h42,j%25,0,0);
+          uart_drive(j,(j+7)%25,0,0);
+        end
+      join
+      check(txcount==0 && txindex==0,"autonomous response requires no host-to-engine payload");
+      check(rxcount==2 && rxbytes[0]==(m==0?j:(j^8'ha5)) && rxbytes[1]==0,"autonomous response payload/status match independent wire result");
+    end
+    for(m=0;m<3;m=m+1)for(p=0;p<2;p=p+1)for(j=0;j<3;j=j+1)begin
+      fresh(m==0?"programs/uart_echo.hex":m==1?"programs/uart_transform.hex":"programs/uart_addressed.hex",2,0);
+      uart_peer_period=(p==0?340:354)*TICK_NS;
+      fork
+        uart_decode(m==0?8'h5a:8'hff,1);
+        begin launch();finish_run(0);end
+        begin if(m==2)uart_drive(8'h42,j*12,0,0);uart_drive(8'h5a,j*12,0,0);end
+      join
+      check(rxcount==2 && rxbytes[0]==(m==0?8'h5a:8'hff) && rxbytes[1]==0 && txindex==0,"autonomous phase and peer-rate cases");
+    end
+    uart_peer_period=UART_TICKS*TICK_NS;
+    for(j=0;j<4;j=j+1)begin
+      fresh("programs/uart_addressed.hex",2,0);expect_uart_silence=1;
+      fork uart_drive(j==0?0:j==1?8'h41:j==2?8'h43:8'hff,j*7,0,0);begin launch();finish_run(0);end join
+      check(rxcount==1 && rxbytes[0]==8'he1 && txindex==0,"wrong address returns rejection status without wire reply");
+      expect_uart_silence=0;
+    end
+    for(m=0;m<3;m=m+1)for(p=0;p<2;p=p+1)begin
+      fresh(m==0?"programs/uart_echo.hex":m==1?"programs/uart_transform.hex":"programs/uart_addressed.hex",2,0);expect_uart_silence=1;
+      fork uart_drive(8'h42,13,!p,p);begin launch();finish_run(0);end join
+      check(rxcount==1 && rxbytes[0]==8'he2 && txindex==0,"framing/false-start errors never produce autonomous wire replies");
+      expect_uart_silence=0;
+    end
+    fresh("programs/uart_addressed.hex",2,0);expect_uart_silence=1;
+    fork begin uart_drive(8'h42,5,0,0);uart_drive(8'h99,17,1,0);end begin launch();finish_run(0);end join
+    check(rxcount==1 && rxbytes[0]==8'he2,"addressed payload framing error is rejected");expect_uart_silence=0;
+    for(m=0;m<3;m=m+1)begin
+      fresh(m==0?"programs/uart_echo.hex":m==1?"programs/uart_transform.hex":"programs/uart_addressed.hex",2,0);expect_uart_silence=1;
+      launch();finish_run(4);check(oe==0 && rxcount==0 && txindex==0,"autonomous idle timeout is finite and safe");expect_uart_silence=0;
+    end
+    fresh("programs/uart_addressed.hex",2,0);expect_uart_silence=1;
+    fork uart_drive(8'h42,9,0,0);begin launch();finish_run(4);end join
+    check(oe==0 && rxcount==0 && txindex==0,"missing addressed payload times out without a response");expect_uart_silence=0;
     $display("PASS tb_protocols cases=%0d checks=%0d",cases,checks);$finish;
   end
-  initial begin #100000000;$fatal(1,"protocol watchdog");end
+  initial begin #500000000;$fatal(1,"protocol watchdog");end
 endmodule
 `default_nettype wire

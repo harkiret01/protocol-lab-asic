@@ -15,6 +15,16 @@ the intermediate metric to zero. No sign-off pass is inferred from a configurati
 setting. A failed final audit must be repaired or explicitly investigated with
 independent physical evidence; silently disabling it is not a remedy.
 
+Failure semantics were checked against the exact OpenROAD release selected by
+LibreLane 3.1.0.dev8: its `nix/openroad.nix` selects 26Q4, resolving to
+`c4d317e4fa2398b9880920a1411c20258a2175a9`. `pdnsim.tcl` calls the SWIG
+`check_connectivity_cmd`; `PDNSim::checkConnectivity` calls
+`logger_->error(PSM,69)` on a disconnected grid. `Logger::error` is declared
+`noreturn` and throws `std::runtime_error`, so the Tcl call fails and the
+unhandled failure stops this audit. The boolean return cannot silently turn
+a disconnected grid into success under this pin. The actual CI tool version
+must still be compared with the declared release.
+
 The audit checks connectivity, not voltage drop, current density or silicon
 reliability. Such claims require characterized loading and a valid power-source
 model. Macro output timing still requires all relevant corners and constraints;

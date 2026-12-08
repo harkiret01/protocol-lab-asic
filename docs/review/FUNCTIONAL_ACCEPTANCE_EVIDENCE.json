@@ -1,0 +1,142 @@
+{
+  "status": "PASS_FUNCTIONAL_SCOPE_PHYSICAL_PENDING",
+  "hardware_commit": "f257ae5a9b53314cdb70f5133f1088a2e6a92021",
+  "review_method": "Existing full simulator run inspected; unchanged checker replayed over all777 raw cases; independent UART-center decode and transition-grid audit. No second full simulator execution claimed.",
+  "reports": {
+    "build/verification/report-all.json": {
+      "sha256": "b91b6ab7aeabce705864afa37001ba9a776a9098ff3f68f0d6519ab68d03003d",
+      "status": "PASS"
+    },
+    "build/differential/report.json": {
+      "sha256": "9ab123b14948c74e51e827963234b30faa8066150f4a1f5b9843228322e88b6e",
+      "status": "PASS"
+    },
+    "build/formal/report.json": {
+      "sha256": "82de66544776d7bd31a3b7fbd7ee34eb67f4e75f9972d11fe0a4f8ea81311dab",
+      "status": "PASS"
+    },
+    "build/formal-control/report.json": {
+      "sha256": "b9ce177402ec184cec57907a6efde3a2f9952a17ac79c4bdbe2119492f3d792d",
+      "status": "PASS"
+    },
+    "build/mutations/report.json": {
+      "sha256": "c1f20d12e9353a83ede6e46663cd2d93798d100c207544b9160ca1cc91a286db",
+      "status": "PASS"
+    },
+    "build/reviewer-mutations/report.json": {
+      "sha256": "46198b96951fbc3356391ca5ce806f58e839e1cccfe88379f28bdc7c5eba145d",
+      "status": "PASS"
+    },
+    "build/service/report.json": {
+      "sha256": "6ad2cd13033fba929fc43e0edcdcae7d47e813b955b1a6247b8c45d6266364e3",
+      "status": "PASS"
+    },
+    "build/heldout-complete/report.json": {
+      "sha256": "c9b0af245caeb3c89025966779c407a5d8cacb246e9c9a1ff4b087e1a55f0a11",
+      "status": "PASS"
+    }
+  },
+  "heldout": {
+    "cases": 777,
+    "normal_cases": 768,
+    "timeout_cases": 9,
+    "locked_monitor_hashes_match": {
+      "verification/reviewer_heldout.py": true,
+      "verification/tb_heldout.sv": true
+    },
+    "trace_sha256": "fa1e6d7d75bc8ec3b56e718f7539af012d6e18029ad78bce99fb547d13742f35",
+    "replayed_case_errors": 0,
+    "independent_center_decode_errors": 0,
+    "exact_80_clock_transition_grid_errors": 0,
+    "response_start_cycles": [
+      38.24003999948501,
+      62.88004000008106
+    ],
+    "fresh_timeout_audit": [
+      {
+        "case": 256,
+        "mode": 1,
+        "phase_ns": 3,
+        "fresh_running_fault_clear_seen": true,
+        "fresh_fault_cycles_from_reference": 408.50004000008107
+      },
+      {
+        "case": 257,
+        "mode": 2,
+        "phase_ns": 3,
+        "fresh_running_fault_clear_seen": true,
+        "fresh_fault_cycles_from_reference": 430.88004000008107
+      },
+      {
+        "case": 258,
+        "mode": 3,
+        "phase_ns": 3,
+        "fresh_running_fault_clear_seen": true,
+        "fresh_fault_cycles_from_reference": 466.88004000008107
+      },
+      {
+        "case": 515,
+        "mode": 1,
+        "phase_ns": 11,
+        "fresh_running_fault_clear_seen": true,
+        "fresh_fault_cycles_from_reference": 408.500039999485
+      },
+      {
+        "case": 516,
+        "mode": 2,
+        "phase_ns": 11,
+        "fresh_running_fault_clear_seen": true,
+        "fresh_fault_cycles_from_reference": 430.560039999485
+      },
+      {
+        "case": 517,
+        "mode": 3,
+        "phase_ns": 11,
+        "fresh_running_fault_clear_seen": true,
+        "fresh_fault_cycles_from_reference": 466.560039999485
+      },
+      {
+        "case": 774,
+        "mode": 1,
+        "phase_ns": 19,
+        "fresh_running_fault_clear_seen": true,
+        "fresh_fault_cycles_from_reference": 408.500039999485
+      },
+      {
+        "case": 775,
+        "mode": 2,
+        "phase_ns": 19,
+        "fresh_running_fault_clear_seen": true,
+        "fresh_fault_cycles_from_reference": 430.240039999485
+      },
+      {
+        "case": 776,
+        "mode": 3,
+        "phase_ns": 19,
+        "fresh_running_fault_clear_seen": true,
+        "fresh_fault_cycles_from_reference": 466.240039999485
+      }
+    ],
+    "useful_program_words": 20,
+    "loaded_words": 256,
+    "published_numeric_words_equal_retained": true,
+    "numeric_image_sha256_big_endian_words": "44984943c0a8c2d419ec6f70f61804b3300d0e29b383ada060ba8855c1c9291b"
+  },
+  "preserved_failure": {
+    "report": "build/heldout/report.json",
+    "sha256": "6293cb1841056d09189a62f8c5b93f0e5645e44fc4bdebd487fd084816ce2846",
+    "status": "FAIL",
+    "reason": "simulation timeout; identical program, source and runner hashes to positive run"
+  },
+  "packaging": {
+    "status": "CLOSED",
+    "index_report_sha256": "012efe156956cd2adcb6cd0a04c9c2c42bf4d0b9230fec2a73650522b414cf1f",
+    "index_source_sha256": "de1be13225cb4b47597778baca4562671720467dd12d5f3c1e35ced1129c89d1",
+    "readme_sha256": "23a68917bcec6b6c92e23b56a72de16cb26e178b0e536658177255c8b3d0d99e",
+    "ci_sha256": "bf168be71b8acb53c17d2836b9f35b1bfc12c0513fe3b95d6f82d4473a9443bd"
+  },
+  "open_gates": [
+    "R6 physical",
+    "R8 final submission/release"
+  ]
+}

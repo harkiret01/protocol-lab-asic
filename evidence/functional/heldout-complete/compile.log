@@ -1,0 +1,9 @@
+warning: Some design elements have no explicit time unit and/or
+       : time precision. This may cause confusing timing results.
+       : Affected design elements are:
+       :   -- module pl_engine declared here: C:\Users\harki\Documents\Codex\2026-12-08\https-blog-janestreet-com-protocol-emulator-2\outputs\protocol-lab-asic\src\pl_engine.v:4
+       :   -- module pl_fifo declared here: C:\Users\harki\Documents\Codex\2026-12-08\https-blog-janestreet-com-protocol-emulator-2\outputs\protocol-lab-asic\src\pl_fifo.v:4
+       :   -- module pl_host declared here: C:\Users\harki\Documents\Codex\2026-12-08\https-blog-janestreet-com-protocol-emulator-2\outputs\protocol-lab-asic\src\pl_host.v:4
+       :   -- module pl_ihp_sram declared here: C:\Users\harki\Documents\Codex\2026-12-08\https-blog-janestreet-com-protocol-emulator-2\outputs\protocol-lab-asic\src\pl_ihp_sram.v:6
+       :   -- module pl_store declared here: C:\Users\harki\Documents\Codex\2026-12-08\https-blog-janestreet-com-protocol-emulator-2\outputs\protocol-lab-asic\src\pl_store.v:4
+       :   -- module tt_um_harkiret_protocol_lab declared here: C:\Users\harki\Documents\Codex\2026-12-08\https-blog-janestreet-com-protocol-emulator-2\outputs\protocol-lab-asic\src\project.v:4

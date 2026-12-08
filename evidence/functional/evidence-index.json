@@ -1,0 +1,71 @@
+{
+  "generated_utc": "2026-12-08T10:06:28.589463+00:00",
+  "scope": "Local verification report status and input-hash freshness only; no physical sign-off.",
+  "status": "PASS",
+  "reports": [
+    {
+      "report": "build/verification/report-all.json",
+      "status": "PASS",
+      "errors": [],
+      "report_sha256": "b91b6ab7aeabce705864afa37001ba9a776a9098ff3f68f0d6519ab68d03003d",
+      "evidence_level": "RTL simulation",
+      "hashed_inputs_checked": 27
+    },
+    {
+      "report": "build/differential/report.json",
+      "status": "PASS",
+      "errors": [],
+      "report_sha256": "9ab123b14948c74e51e827963234b30faa8066150f4a1f5b9843228322e88b6e",
+      "evidence_level": "cycle-by-cycle RTL/reference-model differential simulation",
+      "hashed_inputs_checked": 5
+    },
+    {
+      "report": "build/formal/report.json",
+      "status": "PASS",
+      "errors": [],
+      "report_sha256": "82de66544776d7bd31a3b7fbd7ee34eb67f4e75f9972d11fe0a4f8ea81311dab",
+      "evidence_level": "bounded formal check",
+      "hashed_inputs_checked": 3
+    },
+    {
+      "report": "build/formal-control/report.json",
+      "status": "PASS",
+      "errors": [],
+      "report_sha256": "b9ce177402ec184cec57907a6efde3a2f9952a17ac79c4bdbe2119492f3d792d",
+      "evidence_level": "inductive proof of FIFO control properties",
+      "hashed_inputs_checked": 3
+    },
+    {
+      "report": "build/mutations/report.json",
+      "status": "PASS",
+      "errors": [],
+      "report_sha256": "c1f20d12e9353a83ede6e46663cd2d93798d100c207544b9160ca1cc91a286db",
+      "evidence_level": "RTL mutation experiments",
+      "hashed_inputs_checked": 20
+    },
+    {
+      "report": "build/reviewer-mutations/report.json",
+      "status": "PASS",
+      "errors": [],
+      "report_sha256": "46198b96951fbc3356391ca5ce806f58e839e1cccfe88379f28bdc7c5eba145d",
+      "evidence_level": "reviewer-selected mutation experiments",
+      "hashed_inputs_checked": 10
+    },
+    {
+      "report": "build/service/report.json",
+      "status": "PASS",
+      "errors": [],
+      "report_sha256": "6ad2cd13033fba929fc43e0edcdcae7d47e813b955b1a6247b8c45d6266364e3",
+      "evidence_level": "independent RTL wire test of continuous UART service",
+      "hashed_inputs_checked": 5
+    },
+    {
+      "report": "build/heldout-complete/report.json",
+      "status": "PASS",
+      "errors": [],
+      "report_sha256": "c9b0af245caeb3c89025966779c407a5d8cacb246e9c9a1ff4b087e1a55f0a11",
+      "evidence_level": "whole-chip RTL simulation with unmodified actual SRAM functional models",
+      "hashed_inputs_checked": 10
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "hardware_tag": "rtl-freeze-1",
+  "hardware_commit": "f257ae5a9b53314cdb70f5133f1088a2e6a92021",
+  "status": "MONITOR_READY_FIRMWARE_PENDING",
+  "chronology": "Selected privately before freeze; disclosed to coordinator; withheld from implementation specialists until tag and monitor readiness.",
+  "files_sha256": {
+    "verification/reviewer_heldout.py": "aa832a7bcf659deb10289cd945ddb65145e00caba8bc271ded40177de2d77f1b",
+    "verification/tb_heldout.sv": "92779c98b38aa6383d46047a1bb976960ccc25850c5ec23d0f1d3ad468fe7b03",
+    "docs/review/HELDOUT_CONTRACT.md": "637b6fce7027f2893b7bb557b7628c490b657c02965798cf9e571f73e41a7752"
+  },
+  "negative_controls": {
+    "build/heldout-negative-halt/report.json": {
+      "report_sha256": "db0c977570512390109835bb4bbe31d2ca7bd961431d50b72b243a60cae862f8",
+      "status": "FAIL",
+      "compile_exit": 0,
+      "run_exit": 0
+    },
+    "build/heldout-negative-missing/report.json": {
+      "report_sha256": "50b211a8dd85996d445ef8536cf9151a40600cb2422900da82f11263128e08f6",
+      "status": "FAIL",
+      "compile_exit": 0,
+      "run_exit": 0
+    }
+  },
+  "synthetic_monitor_checks": [
+    "256 correct response waveforms accepted",
+    "valid timeout accepted",
+    "wrong byte rejected",
+    "missing response rejected",
+    "one-clock edge error rejected",
+    "late timeout rejected",
+    "stale timeout output rejected"
+  ],
+  "complete_acceptance_cases_required": 777
+}

@@ -1,0 +1,88 @@
+name: physical-audit
+
+on:
+  workflow_dispatch:
+    inputs:
+      gds_run:
+        description: "gds workflow run ID with a completed GDS job and final ODB"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  synchronizers:
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Checkout audit implementation
+        uses: actions/checkout@v7
+
+      - name: Record selected physical source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN: ${{ inputs.gds_run }}
+        run: |
+          [[ "$SOURCE_RUN" =~ ^[0-9]+$ ]]
+          mkdir -p evidence/synchronizers
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" > evidence/synchronizers/source-run.json
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN/jobs" > evidence/synchronizers/source-jobs.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          run=json.loads(Path('evidence/synchronizers/source-run.json').read_text())
+          assert run['path']=='.github/workflows/gds.yaml', 'Selected run is not the physical workflow'
+          jobs=json.loads(Path('evidence/synchronizers/source-jobs.json').read_text())['jobs']
+          gds=[job for job in jobs if job['name']=='gds']
+          assert len(gds)==1 and gds[0]['status']=='completed', 'Selected GDS job is not complete'
+          print('Inspecting physical source commit',run['head_sha'])
+          PY
+
+      - name: Download original physical database and reports
+        uses: actions/download-artifact@v8
+        with:
+          name: GDS_logs
+          path: artifacts/physical-source
+          run-id: ${{ inputs.gds_run }}
+          github-token: ${{ github.token }}
+
+      - name: Inspect final synchronizer topology and placement
+        run: |
+          image=ghcr.io/librelane/librelane:3.1.0.dev8
+          docker pull "$image"
+          docker image inspect "$image" --format '{{json .RepoDigests}}' > evidence/synchronizers/image-digests.json
+          docker run --rm --entrypoint openroad "$image" -version > evidence/synchronizers/openroad-version.txt
+          python - <<'PY'
+          import hashlib,json,os
+          from pathlib import Path
+          paths=list(Path('artifacts/physical-source').glob('**/final/odb/*.odb'))
+          assert len(paths)==1, f'Expected exactly one final ODB, found {paths}'
+          database=paths[0]
+          report={'source_run_id':os.environ.get('SOURCE_RUN'),
+                  'audit_commit':os.environ['GITHUB_SHA'],
+                  'source_odb':str(database),'odb_sha256':hashlib.sha256(database.read_bytes()).hexdigest(),
+                  'audit_script_sha256':hashlib.sha256(Path('physical/inspect_synchronizers.py').read_bytes()).hexdigest(),
+                  'scope':'Read-only inspection of existing final ODB. Distances are review evidence, not an MTBF guarantee.'}
+          Path('evidence/synchronizers/provenance.json').write_text(json.dumps(report,indent=2)+'\n')
+          with open(os.environ['GITHUB_ENV'],'a') as env:
+              env.write('PL_SYNC_ODB=/workspace/'+database.as_posix()+'\n')
+          PY
+        env:
+          SOURCE_RUN: ${{ inputs.gds_run }}
+
+      - name: Run read-only topology audit
+        run: |
+          docker run --rm --entrypoint openroad \
+            -v "$PWD:/workspace" -w /workspace \
+            -e PL_SYNC_ODB="$PL_SYNC_ODB" \
+            -e PL_SYNC_OUTPUT=/workspace/evidence/synchronizers/report.json \
+            ghcr.io/librelane/librelane:3.1.0.dev8 \
+            -python -exit physical/inspect_synchronizers.py 2>&1 | tee evidence/synchronizers/audit.log
+
+      - name: Upload source-bound audit evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: synchronizer-audit
+          path: evidence/synchronizers

@@ -2,17 +2,17 @@
 
 A firmware-programmable digital protocol instrument for the Jane Street / Tiny Tapeout CMOS5L competition. Two small engines share a timebase and operate independently on configured pins. Instructions express pin changes, sampling, shifting, loops, bounded waits and scheduled updates. UART, SPI and I2C are programs.
 
-**Status: active implementation and independent review.** Independent RTL simulation, model comparisons, scoped FIFO proofs, mutation tests and technology-mapped area estimates are available. Physical implementation, gate-level verification and release review are still in progress. No fabricated-silicon measurements or guaranteed protocol maximums are claimed.
+**Status: independent digital functional acceptance passed; physical sign-off is in progress.** RTL simulation, model comparisons, scoped FIFO proofs, mutation tests and technology-mapped area estimates are available. Routing, physical checks, gate-level verification and final release review remain open. No fabricated-silicon measurements or guaranteed protocol maximums are claimed.
 
 ## Architecture
 
-- Two engines, each with a synchronous 64×32-bit program store, separate 8-bit input/output shifters, two loop counters and bounded timing operations.
+- Two engines, each with a synchronous 256×32-bit SRAM program store, separate 8-bit input/output shifters, two loop counters and bounded timing operations.
 - Ordinary instructions take two core clocks. Waiting instructions observe their conditions on every clock. Scheduled changes use a shared 24-bit cycle timebase with explicit wrap/expiry rules.
 - Static output ownership, open-drain enforcement, cancellation on reset/stop/fault, and rejection of uninitialized instructions.
 - Per-engine TX/RX buffering and a small nonblocking event recorder. Overflow is visible; recording does not stall execution.
 - Sampled SPI management interface for loading, readback, configuration, start/stop and data/capture retrieval.
 
-See [instruction semantics](docs/architecture.md), [host interface](docs/host.md), and [physical implementation](physical/README.md). The physical configuration selects the IHP 256�32 SRAM macro. Portable RTL tests also exercise a register-memory backend with the same single-port validity contract; dedicated SRAM tests use the unmodified, checksum-pinned PDK model.
+See [instruction semantics](docs/architecture.md), [host interface](docs/host.md), [operating limits](docs/OPERATING_ENVELOPE.md), and [physical implementation](physical/README.md). The physical configuration selects the IHP 256×32 SRAM macro. Portable RTL tests also exercise a register-memory backend with the same single-port validity contract; dedicated SRAM tests use the unmodified, checksum-pinned PDK model.
 
 ## Reproduce
 
@@ -38,7 +38,7 @@ The manually dispatched `gds` workflow runs the pinned official Tiny Tapeout imp
 
 Each specialist records the papers/projects studied and which ideas were adopted or rejected in [research notes](docs/research/). This is source-grounded preparation for the agents, not model-weight training. The independent reviewer owns [release gates](docs/review/REVIEW_GATES.md) and records unresolved findings. Evidence is scoped to exact revisions; reports from a previous source revision are not final sign-off.
 
-The principal demonstration under development is programmable timing-sensitive target behavior, independent concurrent execution and software-only extension after an ISA freeze. Generality and physical claims require their respective tests before being advertised as completed.
+The withheld workload passed 777 whole-chip cases using a 20-instruction pulse-to-UART response program without changing the frozen RTL. Separate tests cover concurrent-engine isolation and repeated UART service without host or FIFO traffic. See [the independent acceptance review](docs/review/FUNCTIONAL_ACCEPTANCE.md) and [archived reports and raw challenge trace](evidence/functional/README.md) for exact scopes and limitations. The first challenge simulation timed out; its failure is preserved alongside the later complete run of identical instructions.
 
 ## Attribution and license
 

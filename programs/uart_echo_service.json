@@ -1,0 +1,167 @@
+{
+  "symbols": {
+    "arm": 0,
+    "receive_bit": 5,
+    "transmit_bit": 16
+  },
+  "listing": [
+    {
+      "address": 0,
+      "word": "53000000",
+      "line": 6,
+      "source": "JMP PINHIGH, 0, arm"
+    },
+    {
+      "address": 1,
+      "word": "a0000000",
+      "line": 7,
+      "source": "MARK"
+    },
+    {
+      "address": 2,
+      "word": "b00000ab",
+      "line": 8,
+      "source": "WAIT_AT 171"
+    },
+    {
+      "address": 3,
+      "word": "53000000",
+      "line": 9,
+      "source": "JMP PINHIGH, 0, arm"
+    },
+    {
+      "address": 4,
+      "word": "21000008",
+      "line": 10,
+      "source": "LDI X, 8"
+    },
+    {
+      "address": 5,
+      "word": "b000015b",
+      "line": 12,
+      "source": "WAIT_AT 347"
+    },
+    {
+      "address": 6,
+      "word": "40000000",
+      "line": 13,
+      "source": "IN LSB, 0"
+    },
+    {
+      "address": 7,
+      "word": "51000005",
+      "line": 14,
+      "source": "JMP LOOP, receive_bit"
+    },
+    {
+      "address": 8,
+      "word": "b000015b",
+      "line": 15,
+      "source": "WAIT_AT 347"
+    },
+    {
+      "address": 9,
+      "word": "52000000",
+      "line": 16,
+      "source": "JMP PINLOW, 0, arm"
+    },
+    {
+      "address": 10,
+      "word": "f1000000",
+      "line": 17,
+      "source": "MOV OSR, ISR"
+    },
+    {
+      "address": 11,
+      "word": "21000008",
+      "line": 18,
+      "source": "LDI X, 8"
+    },
+    {
+      "address": 12,
+      "word": "10020202",
+      "line": 19,
+      "source": "PINS 2, 2, 2"
+    },
+    {
+      "address": 13,
+      "word": "b00000be",
+      "line": 20,
+      "source": "WAIT_AT 190"
+    },
+    {
+      "address": 14,
+      "word": "a0000000",
+      "line": 21,
+      "source": "MARK"
+    },
+    {
+      "address": 15,
+      "word": "10020002",
+      "line": 22,
+      "source": "PINS 2, 0, 2"
+    },
+    {
+      "address": 16,
+      "word": "b000015b",
+      "line": 24,
+      "source": "WAIT_AT 347"
+    },
+    {
+      "address": 17,
+      "word": "30000001",
+      "line": 25,
+      "source": "OUT LSB, 1"
+    },
+    {
+      "address": 18,
+      "word": "51000010",
+      "line": 26,
+      "source": "JMP LOOP, transmit_bit"
+    },
+    {
+      "address": 19,
+      "word": "b000015b",
+      "line": 27,
+      "source": "WAIT_AT 347"
+    },
+    {
+      "address": 20,
+      "word": "10020202",
+      "line": 28,
+      "source": "PINS 2, 2, 2"
+    },
+    {
+      "address": 21,
+      "word": "b000015b",
+      "line": 29,
+      "source": "WAIT_AT 347"
+    },
+    {
+      "address": 22,
+      "word": "50000000",
+      "line": 30,
+      "source": "JMP arm"
+    }
+  ],
+  "words": 23,
+  "address_width": 8,
+  "owner": 2,
+  "open_drain": 0,
+  "tx_bytes": 0,
+  "rx_bytes": 0,
+  "protocol": "continuous half-duplex UART echo service",
+  "bit_ticks": 347,
+  "first_request_after_start_min_ticks": 32,
+  "request_gap_after_response_stop_min_ticks": 100,
+  "result": "echo each valid request until host STOP; no FIFO data or result logging",
+  "intentional_unbounded_control_flow": true,
+  "excludes": [
+    "simultaneous request during response",
+    "arbitrary noise/framing-error resynchronization",
+    "analog timing qualification"
+  ],
+  "padded_words": 256,
+  "clock_hz": 40000000,
+  "status": "generated; consult verification evidence for tested capabilities"
+}

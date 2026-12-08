@@ -8,6 +8,8 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v7
         with:
           python-version: '3.11'
@@ -15,12 +17,22 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y iverilog yosys
       - name: Compare every cycle against the independent model
         run: python tools/differential.py
+      - name: Check repeated UART service with no host or FIFO dependency
+        run: python verification/service.py
       - name: Prove FIFO control invariants by induction
         run: python verification/formal_control.py
       - name: Check bounded FIFO data ordering and reachability
         run: python verification/formal.py
       - name: Verify the tests detect deliberately seeded functional faults
         run: python verification/mutate.py
+      - name: Detect additional faults selected by independent review
+        run: |
+          python physical/fetch_sram_views.py --models-only
+          python verification/reviewer_mutations.py
+      - name: Check the independent protocol monitor catches known defects
+        run: python verification/reviewer_heldout.py --self-test
+      - name: Run the withheld workload against frozen RTL through external pins
+        run: python verification/reviewer_heldout.py programs/pulse_uart_heldout.hex --timeout 600 --build-dir build/heldout-complete
       - name: Preserve scoped evidence including source hashes
         if: always()
         uses: actions/upload-artifact@v7
@@ -28,6 +40,10 @@ jobs:
           name: assurance-evidence
           path: |
             build/differential/
+            build/service/
             build/formal/
             build/formal-control/
             build/mutations/
+            build/reviewer-mutations/
+            build/heldout/
+            build/heldout-complete/
