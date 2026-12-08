@@ -1,0 +1,252 @@
+{
+  "schema_version": 1,
+  "captured_at_utc": "2026-12-08T09:31:48.338820+00:00",
+  "git_commit": "f5a5b6249781306bea6c51548c7d5979336f6b96",
+  "git_dirty": true,
+  "source_sha256": "921b454cb40a94ef81070d665cb8035a68d878ebe5d7c7d8c21f30183db3fe22",
+  "source_files": {
+    ".github/workflows/docs.yaml": "df36a09d732ccbade3637c4515f4340d6d82741ac75c8d6116b0f1bb3a53628f",
+    ".github/workflows/fpga.yaml": "1c7d7fbb5b8d1706fe80b69149b7614f3a927bbd64310169e3415de96e7da439",
+    ".github/workflows/gds.yaml": "b9ea539043f01fdc28c77696d76d887b0bad23a4b33d05263c040d57e9c20b82",
+    ".github/workflows/test.yaml": "e9d94f3d7b1ea3e01db59b4d1151a537210b4a674374917549c10e5bc0fc677a",
+    "info.yaml": "211ce1f66ece8802aafc704df3a3c834072f7de1e6e0111c84ff043a85b82f3c",
+    "physical/experiments/pl_store_sram64.v": "5fde2ef95da33d78697e4952fb74f02c886835dd27b44af00fd3a02510a064a3",
+    "physical/experiments/tb_sram64.sv": "3af650ff78d986a5a34e5f9ba61ba59f763a36eda7f7a6e8941ec06aabc73c09",
+    "physical/manifest.py": "ab0204e82fd846daa0b079e3b7487b97a32770fa10065b105bee10a7f9af6a8c",
+    "physical/memory_experiment.py": "dca77dda8db77c1b2babca0ef1bb2b1957451215c9470a78b7120040fa62857a",
+    "physical/README.md": "6e1351bf34a30ffa990a4f5409b6858983f82770750b0ba496ee8ab5416b441c",
+    "physical/requirements.txt": "01e08410080741c1f164e3b7459ea15db5966cef6629bfeb2691175f269efd00",
+    "physical/run_synthesis.py": "d8d3cacd0bff7ae059c7b9423a7b241aa18f0c4ac6888bbc9dff8b0384c857d9",
+    "physical/toolchain.lock.json": "79dea9ffe4c66839e9df5e11ce475bbab51dde881d8c1ada194fdd905df9f945",
+    "programs/baselines/code_size.json": "439d96aa5b7dbc39b69a04bfe014a8c07811e9efd3e5ca54ba071e990672ed46",
+    "programs/baselines/i2c_write_x_only.plasm": "5e5903e8beb38095b8b357848b16016181ef10f9b111df84b594cc61d0b9f5a7",
+    "programs/i2c_read_100k.hex": "e594344210c1f06ef33b9deb17d254c89977ead844002ca1ff429601789c5b42",
+    "programs/i2c_read_100k.json": "4630d140cb335a26dc265198009ae6d9d37086386e164b77a9882f978a8e06a9",
+    "programs/i2c_read_100k.plasm": "6e1adf9ccd3be79baf1af8212dac62af399f6cb0f42aea1f28c94396bc7db28f",
+    "programs/i2c_read_400k.hex": "22d940cb01479a6e0e7643d31b491cd8e7cdccee7cb45c6db60cc391a4f6c129",
+    "programs/i2c_read_400k.json": "ff575a6de9f4a7f8c3458ea46590e0a922e628f0d2c661d66bfe01570227d647",
+    "programs/i2c_read_400k.plasm": "383136f008ae6bbfdfdd5efd0cc93a9f6fe162d97cba971cf49e33e846193b1c",
+    "programs/i2c_write_100k.hex": "c7041e2048d44e538c72c9b51cad9e880560381789c65c557d91da1462db2066",
+    "programs/i2c_write_100k.json": "da4f17bd548d74f5f22c663a4f169323fe9e77b2656df9729d15d3939fbebf7d",
+    "programs/i2c_write_100k.plasm": "09c90e60c2948b18f0a0cf3b20d7dbefc3d0f675b610fcdd2e047c4612088098",
+    "programs/i2c_write_400k.hex": "a0e4ba3330bfda635cae94988c36c8ef26e0277a9b9589d9f43595282e6d7420",
+    "programs/i2c_write_400k.json": "b2d5b04c898c49379468cc31f67c0beb2abcd9345871d29ed1a9f9542e3ca163",
+    "programs/i2c_write_400k.plasm": "e555a6bc66a759f0c26f375d04e3334366ea0e54d44f41cfa0861e00b519eb80",
+    "programs/spi_mode0.hex": "ec5b0378e5a5caa856ab042ca508a33d9e7f97af3feebac0aa1ca3613f7ef3f7",
+    "programs/spi_mode0.json": "cc22c4e56d291495060ce57d37ad468c7d59425840a7d74ec352124340a9b53d",
+    "programs/spi_mode0.plasm": "ffb9b30b69cc6063bb9f85b007febb854c26ec7cf3d7a1878c04394b312c7494",
+    "programs/spi_mode1.hex": "b367df101d99e16dda509ce2b0c4151f6a8577ee2a0952686001ec43d0c74c94",
+    "programs/spi_mode1.json": "c4631cd947f4ff1044bdfc3292df6c5960fe355b11451c68305dc3a120d7eaf9",
+    "programs/spi_mode1.plasm": "e3107cfaa3aef5c6b06a934c2defe7ba3051fc2f2c93cdedbd133433a38a0ac3",
+    "programs/spi_mode2.hex": "e38bd4b884dc145abfedc32fc7758eb26e5a900983c4951f48fbe386b7c79b75",
+    "programs/spi_mode2.json": "7db4afbe313292919d77eb838784d9a0caff6543c9977221afe743de15a1121e",
+    "programs/spi_mode2.plasm": "6aac11c53a2f49202782e4baaf09c4d4984bf455ba86f08e11d260a6e81d0ce9",
+    "programs/spi_mode3.hex": "4ca5040fc203f39133e8216a651b5725813843a28f1f457b7dc00f02fc4157d8",
+    "programs/spi_mode3.json": "5c397bf312190cecfbb5050ff1e77b348a75c8d00ba39df49b72d6cf6f20707b",
+    "programs/spi_mode3.plasm": "b62af84df9427999d0c0b8b96de60a61c4332ff1a5741c1aee9e2fd555a899ed",
+    "programs/uart_rx.hex": "51110bfb18803abef2a8592ce5917b1019edd45c5cdcd1ac63731412fa34d078",
+    "programs/uart_rx.json": "84b451c5889ff7f8f23322ef25a59bf1f70b5eb6d3b55ba24ea007ce705a6dca",
+    "programs/uart_rx.plasm": "15486d724cc5d948bb58173568781dc4feb8b73ffd96663e0d2a51497b81da0e",
+    "programs/uart_tx.hex": "c9150f8c49b821734800dad9591e4c7b3e1d9c004a9aa50c2cd51c2889913a1e",
+    "programs/uart_tx.json": "8cc3e9fb51dd1dc2295932fc58698cc5490c989a03bd5aa718417fe8123cc6bd",
+    "programs/uart_tx.plasm": "1d3003a2c88721dd5d5ca4ad4c663a6208251b71a73a86fb68158db5971eb50d",
+    "src/config.json": "8b0f853de393ee3c695cad145750b4cce5390c263786de88e098f74258a4e165",
+    "src/pl_engine.v": "d3fab13a1c1c03e0ad24cb3216ffd1743e5d4ccdb4c477ae895dbb7239b005d1",
+    "src/pl_fifo.v": "d436b516ce8e3a370917fc9d0feab23643c2633bca21b0f106866f8843147773",
+    "src/pl_host.v": "69ad70cdc749c36bcf328c10bc70d84c8d9b79e1cdf53e412585eac1d64ccd1b",
+    "src/pl_store.v": "968cb15bc3a7dfa087c94b1ff8c52fb0d500de1262578f2fdf6c13253815ef0e",
+    "src/project.v": "cb8d9f656657895a6821cbf3fc91689590aa0ec13df1ad1e744ccd31cd2de938",
+    "test/Makefile": "56d6f0eef23dc0708ecbda05efade53d0fad09f2832f0c3cf5409b12c675dc9e",
+    "test/README.md": "c3d13c91bb601c2e8e96473a4f01f8d6ddc8eaa4a3b4addc66bd9003a579e4a7",
+    "test/requirements.txt": "3e435428d7dc9d0dc069947e0e724cbf262f4ca04eb262d92ba06d08ba090bb6",
+    "test/tb.gtkw": "b1edf502c5a33cf020c04e810ae73e9927e24c88ab1cb0beedce8fd7685efb54",
+    "test/tb.v": "6ef4fc84f8a234e2eecb8190dc128533ad1410086a37d36b212b3c78655371bd",
+    "test/test.py": "9128a7c1282e4dc5a80f382be90d5b1649ad8c0caaaee34f93f93802249da6f4",
+    "tools/build_programs.py": "827dc31ce6f25a388c759e657f1b069a930095e998148cae04c75a36084b5244",
+    "tools/differential.py": "4c079d719fa8ca5ad306d723c81671fed2226649318123ad04e0099b7df83509",
+    "tools/plasm.py": "632a07836c971248f4b7ca4140aaa40d2b44049b3a88f5f7c8d511aa74edbe7e",
+    "tools/plmodel.py": "c804423dde568d14b32114405becf283e38b6cb11d328697faab5ed2959189b0",
+    "tools/test_toolchain.py": "0f998e7630daee24988f5b3c993406b43c3a9d1a56402e9c537845094752d686",
+    "tools/timing_check.py": "235aa4542710f8aaf5d5c8ccd1551acc16ea641c3eae7071a79640e08e5aa637"
+  },
+  "expected_toolchain": {
+    "schema_version": 1,
+    "observed_on": "2026-12-08",
+    "template": {
+      "repository": "https://github.com/TinyTapeout/ttihp-verilog-template",
+      "commit": "3b87b05b738e62103995470f655c4d218d6407fb"
+    },
+    "gds_action": {
+      "repository": "https://github.com/TinyTapeout/tt-gds-action",
+      "release": "ttihp27a",
+      "commit": "47edc746f66142efc408d7f4a3a4a293fe3c8846"
+    },
+    "support_tools": {
+      "repository": "https://github.com/TinyTapeout/tt-support-tools",
+      "commit": "79afbe46fc267e44c38d2e36814ee03293078acb"
+    },
+    "librelane": "3.1.0.dev8",
+    "pdk": "ihp-sg13cmos5l",
+    "precheck_pdk_revision": "e73adb4045731ddec21634146d536380057f6a26",
+    "pdk_revision_note": "The official precheck action selects this revision. Record the actual build revision from tt_submission/pdk.json; an expected pin is not evidence of a completed build.",
+    "sram_reference": {
+      "repository": "https://github.com/TinyTapeout/ttihp-cmos5l-sram-example",
+      "commit": "15ac9bc8560384d1ca7b24e5df0b7b82357d98db",
+      "implemented_in_baseline": false
+    }
+  },
+  "actual_build_pdk": null,
+  "build_files": {},
+  "host": {
+    "python": "3.13.7",
+    "platform": "Windows-11-10.0.26300-SP0"
+  },
+  "ci": {
+    "GITHUB_SHA": null,
+    "GITHUB_RUN_ID": null,
+    "GITHUB_RUN_ATTEMPT": null
+  },
+  "interpretation": "Provenance only. File presence or hashing does not establish functional, timing, or precheck success. Runtime protocol assumptions are separate from SDC constraints.",
+  "pdk_revision": "e73adb4045731ddec21634146d536380057f6a26",
+  "experiment_files": {
+    "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\pdk\\sg13cmos5l_stdcell_typ_1p20V_25C.lib": "34163f3e7de9f854afac57332ba06f1739b78e7ac35660a8a5ddd39c570124ad",
+    "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\pdk\\sram\\RM_IHPSG13_1P_256x32_c2_bm_bist_typ_1p20V_25C.lib": "5592828b5fbce6d368f870ce725ebe9e14d980061a535604e8ad9ada68b219c6",
+    "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\pdk\\sram\\RM_IHPSG13_1P_256x32_c2_bm_bist.lef": "2f1e886f5c363d743da550c5d255b9f31dd62569dda1405a64e2c90b2278127f",
+    "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\pdk\\sram\\RM_IHPSG13_1P_256x32_c2_bm_bist.v": "074beaf0e84f5ed4f770b2304cf1907a2252ac20d550b8a219c7df1278687bb2",
+    "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\pdk\\sram\\RM_IHPSG13_1P_core_behavioral_bm_bist.v": "d0a6258f8e9c93d1d5b1f78c0a1d66f30d28b1ad8037e5e07f53d1a4e3670b12",
+    "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\physical\\experiments\\pl_store_sram64.v": "5fde2ef95da33d78697e4952fb74f02c886835dd27b44af00fd3a02510a064a3",
+    "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\physical\\experiments\\tb_sram64.sv": "3af650ff78d986a5a34e5f9ba61ba59f763a36eda7f7a6e8941ec06aabc73c09",
+    "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\src\\pl_store.v": "968cb15bc3a7dfa087c94b1ff8c52fb0d500de1262578f2fdf6c13253815ef0e"
+  },
+  "commands": [
+    {
+      "command": [
+        "C:/Users/harki/Documents/Codex/2026-12-08/https-blog-janestreet-com-protocol-emulator-2/work/tools/oss-cad-suite/bin\\iverilog.EXE",
+        "-g2012",
+        "-DFUNCTIONAL",
+        "-s",
+        "tb_sram64",
+        "-o",
+        "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\evidence\\memory\\tb_sram64.vvp",
+        "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\pdk\\sram\\RM_IHPSG13_1P_256x32_c2_bm_bist.v",
+        "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\pdk\\sram\\RM_IHPSG13_1P_core_behavioral_bm_bist.v",
+        "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\physical\\experiments\\pl_store_sram64.v",
+        "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\physical\\experiments\\tb_sram64.sv"
+      ],
+      "exit_code": 0,
+      "log": "compile.log"
+    },
+    {
+      "command": [
+        "C:/Users/harki/Documents/Codex/2026-12-08/https-blog-janestreet-com-protocol-emulator-2/work/tools/oss-cad-suite/bin\\vvp.EXE",
+        "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\evidence\\memory\\tb_sram64.vvp"
+      ],
+      "exit_code": 0,
+      "log": "simulation.log"
+    },
+    {
+      "command": [
+        "C:/Users/harki/Documents/Codex/2026-12-08/https-blog-janestreet-com-protocol-emulator-2/work/tools/oss-cad-suite/bin\\yosys.EXE",
+        "-s",
+        "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\evidence\\memory\\flop64.ys"
+      ],
+      "exit_code": 0,
+      "log": "flop64.log"
+    },
+    {
+      "command": [
+        "C:/Users/harki/Documents/Codex/2026-12-08/https-blog-janestreet-com-protocol-emulator-2/work/tools/oss-cad-suite/bin\\yosys.EXE",
+        "-s",
+        "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\outputs\\protocol-lab-asic\\evidence\\memory\\sram64.ys"
+      ],
+      "exit_code": 0,
+      "log": "sram64.log"
+    }
+  ],
+  "tool_versions": {
+    "yosys": "Yosys 0.71+211 (git sha1 bc7e35f27, Release, GNU /usr/bin/x86_64-w64-mingw32-g++ 15.2.1)",
+    "iverilog": "Icarus Verilog version 14.0 (devel) (s20260301-1427-g70e06496c-dirty)",
+    "vvp": "Icarus Verilog runtime version 14.0 (devel) (s20260301-1427-g70e06496c-dirty)"
+  },
+  "scope": "PASS functional interface tests and mapped standalone store area only; no integrated GDS, routed timing, DRC/LVS or power-connectivity result",
+  "summary": {
+    "flop64": {
+      "num_wires": 4192,
+      "num_wire_bits": 6311,
+      "num_pub_wires": 74,
+      "num_pub_wire_bits": 2193,
+      "num_ports": 9,
+      "num_port_bits": 81,
+      "num_memories": 0,
+      "num_memory_bits": 0,
+      "num_processes": 0,
+      "num_cells": 6263,
+      "num_submodules": 0,
+      "area": 173771.8542,
+      "sequential_area": 105080.976,
+      "num_cells_by_type": {
+        "sg13cmos5l_a21o_1": 18,
+        "sg13cmos5l_a21oi_1": 345,
+        "sg13cmos5l_a221oi_1": 59,
+        "sg13cmos5l_a22oi_1": 13,
+        "sg13cmos5l_and2_1": 60,
+        "sg13cmos5l_and3_1": 10,
+        "sg13cmos5l_dfrbpq_1": 2145,
+        "sg13cmos5l_inv_1": 65,
+        "sg13cmos5l_mux2_1": 2120,
+        "sg13cmos5l_mux4_1": 436,
+        "sg13cmos5l_nand2_1": 176,
+        "sg13cmos5l_nand2b_1": 47,
+        "sg13cmos5l_nand3_1": 42,
+        "sg13cmos5l_nand4_1": 2,
+        "sg13cmos5l_nor2_1": 260,
+        "sg13cmos5l_nor2b_1": 23,
+        "sg13cmos5l_nor3_1": 50,
+        "sg13cmos5l_nor4_1": 1,
+        "sg13cmos5l_o21ai_1": 345,
+        "sg13cmos5l_or2_1": 42,
+        "sg13cmos5l_or3_1": 2,
+        "sg13cmos5l_xnor2_1": 1,
+        "sg13cmos5l_xor2_1": 1
+      }
+    },
+    "sram64": {
+      "num_wires": 245,
+      "num_wire_bits": 416,
+      "num_pub_wires": 13,
+      "num_pub_wire_bits": 184,
+      "num_ports": 9,
+      "num_port_bits": 81,
+      "num_memories": 0,
+      "num_memory_bits": 0,
+      "num_processes": 0,
+      "num_cells": 337,
+      "num_submodules": 0,
+      "area": 55552.224,
+      "sequential_area": 3184.272,
+      "num_cells_by_type": {
+        "RM_IHPSG13_1P_256x32_c2_bm_bist": 1,
+        "sg13cmos5l_a21o_1": 1,
+        "sg13cmos5l_a21oi_1": 69,
+        "sg13cmos5l_and2_1": 38,
+        "sg13cmos5l_dfrbpq_1": 65,
+        "sg13cmos5l_inv_1": 13,
+        "sg13cmos5l_mux2_1": 4,
+        "sg13cmos5l_mux4_1": 18,
+        "sg13cmos5l_nand2_1": 6,
+        "sg13cmos5l_nand2b_1": 3,
+        "sg13cmos5l_nand3_1": 6,
+        "sg13cmos5l_nand4_1": 2,
+        "sg13cmos5l_nor2_1": 75,
+        "sg13cmos5l_nor2b_1": 4,
+        "sg13cmos5l_nor3_1": 8,
+        "sg13cmos5l_nor4_1": 12,
+        "sg13cmos5l_o21ai_1": 6,
+        "sg13cmos5l_or2_1": 1,
+        "sg13cmos5l_or4_1": 1,
+        "sg13cmos5l_xnor2_1": 3,
+        "sg13cmos5l_xor2_1": 1
+      }
+    }
+  }
+}

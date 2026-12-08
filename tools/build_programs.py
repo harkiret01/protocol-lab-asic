@@ -1,21 +1,24 @@
 #!/usr/bin/env python3
 """Generate small, reviewable firmware programs and their exact encodings."""
 from pathlib import Path
+import argparse
 import json
-from plasm import assemble
+from plasm import assemble, DEFAULT_AW
 
 ROOT = Path(__file__).resolve().parents[1]
 PROGRAMS = ROOT / "programs"
+PROGRAM_AW = DEFAULT_AW
 
 def emit(name, source, **metadata):
     source = source.strip()+"\n"
-    words, listing = assemble(source)
+    words, listing = assemble(source, aw=PROGRAM_AW)
     PROGRAMS.mkdir(exist_ok=True)
     (PROGRAMS/f"{name}.plasm").write_text(source,encoding="utf-8")
     # Padding only makes simulator readmemh deterministic. Loader uses words field.
-    (PROGRAMS/f"{name}.hex").write_text("".join(f"{w:08x}\n" for w in words+[0]*(64-len(words))),encoding="ascii")
+    depth = 1 << PROGRAM_AW
+    (PROGRAMS/f"{name}.hex").write_text("".join(f"{w:08x}\n" for w in words+[0]*(depth-len(words))),encoding="ascii")
     listing.update(metadata)
-    listing["padded_words"] = 64
+    listing["padded_words"] = depth
     listing["clock_hz"] = 40_000_000
     listing["status"] = "generated; consult verification evidence for tested capabilities"
     (PROGRAMS/f"{name}.json").write_text(json.dumps(listing,indent=2)+"\n")
@@ -70,6 +73,60 @@ PUSH
 HALT
 """, owner=0, open_drain=0, tx_bytes=0, rx_bytes=2, bit_ticks=347,
          protocol="UART RX 8N1", result="[data, status]; timeout is hardware fault4")
+
+def uart_responder(name, transform=0, address=None):
+    """Finite one-transaction peers: response derives solely from received pins."""
+    def receive(prefix):
+        return f"""
+WAIT FALL, 0, 400000
+WAIT_AT 173
+JMP PINHIGH, 0, framing_error
+LDI X, 8
+{prefix}_bits:
+WAIT_AT 347
+IN LSB, 0
+JMP LOOP, {prefix}_bits
+WAIT_AT 347
+JMP PINLOW, 0, framing_error
+"""
+    source = "; Autonomous one-shot UART responder. RX0, TX1; external TX idle pull-up.\n"
+    if address is not None:
+        source += receive("address") + f"XOR ISR, {address}\nJMP NONZERO, wrong_address\n"
+    source += receive("payload")
+    if transform:
+        source += f"XOR ISR, {transform}\n"
+    source += """
+MOV OSR, ISR
+PUSH
+LDI X, 8
+PINS 2, 2, 2
+; Stop was sampled at its center. Finish that stop plus a short guard.
+WAIT_AT 190
+MARK
+PINS 2, 0, 2
+tx_bits:
+WAIT_AT 347
+OUT LSB, 1
+JMP LOOP, tx_bits
+WAIT_AT 347
+PINS 2, 2, 2
+WAIT_AT 347
+LDI ISR, 0
+PUSH
+HALT
+framing_error:
+LDI ISR, 0xe2
+PUSH
+HALT
+"""
+    if address is not None:
+        source += "wrong_address:\nLDI ISR, 0xe1\nPUSH\nHALT\n"
+    emit(name, source, owner=2, open_drain=0, tx_bytes=0, rx_bytes=2,
+         protocol="UART autonomous addressed byte transform" if address is not None else "UART autonomous byte response",
+         bit_ticks=347, input_bytes=2 if address is not None else 1,
+         address=address, response_xor=transform,
+         result="success [response,0]; framing error [0xe2]; wrong address [0xe1]; no response on error",
+         response_contract="one received payload produces payload XOR response_xor on TX1; no host or TX FIFO intervention")
 
 def spi(mode):
     cpol, cpha = (mode>>1)&1, mode&1
@@ -261,8 +318,32 @@ HALT
          excludes=["multi-controller arbitration", "10-bit addresses", "multi-byte read", "electrical compliance claim"])
 
 def main():
+    global PROGRAM_AW
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--aw",type=int,default=DEFAULT_AW)
+    PROGRAM_AW=parser.parse_args().aw
     uart()
+    uart_responder("uart_echo")
+    uart_responder("uart_transform", transform=0xa5)
+    uart_responder("uart_addressed", transform=0xa5, address=0x42)
     for mode in range(4): spi(mode)
     for rate in (100_000,400_000): i2c(rate)
+    source=(PROGRAMS/"i2c_write_100k.plasm").read_text().replace("LDI Y, 3\n", "")
+    begin=source.index("byte:\n")
+    end=source.index("JMP YLOOP, byte\n")+len("JMP YLOOP, byte\n")
+    body=source[begin:end].replace("JMP YLOOP, byte\n", "")
+    expanded=source[:begin]+"".join(body.replace("byte:",f"byte_{i}:")
+                    .replace("bit:",f"bit_{i}:").replace("JMP LOOP, bit",f"JMP LOOP, bit_{i}")
+                    for i in range(3))+source[end:]
+    baseline=PROGRAMS/"baselines";baseline.mkdir(exist_ok=True)
+    (baseline/"i2c_write_x_only.plasm").write_text(expanded)
+    count=len(assemble(expanded,aw=7)[0])
+    (baseline/"code_size.json").write_text(json.dumps({
+        "workload":"three-byte I2C write with stretching, ACK/NACK and explicit STOP",
+        "x_only_unrolled_words":count,"xy_nested_words":37,"words_saved":count-37,
+        "physical_capacity_words":64,"x_only_fits":count<=64,
+        "note":"Historical 64-word/AW6 comparison. X-only assembled with AW7 to measure size; final AW8 store fits both. Not a PPA measurement."
+    },indent=2)+"\n")
+    print(f"X-only I2C write comparison: {count} words versus 37 with X/Y")
 
 if __name__ == "__main__": main()

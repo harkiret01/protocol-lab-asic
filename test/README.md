@@ -1,12 +1,10 @@
-# Sample testbench for a Tiny Tapeout project
+# Tiny Tapeout pin-level integration test
 
-This is a sample testbench for a Tiny Tapeout project. It uses [cocotb](https://docs.cocotb.org/en/stable/) to drive the DUT and check the outputs.
-See below to get started or for more information, check the [website](https://tinytapeout.com/hdl/testing/).
+The cocotb test exercises the four-wire management interface through public pins: reset, PING, malformed-load rejection, load/readback, execution, rejection of writes while running, STOP and invalidation. It makes no hierarchical RTL observations, so the same checks can run on a gate netlist. The larger independent protocol/core suites are documented in [verification/README.md](../verification/README.md).
 
 ## Setting up
 
-1. Edit [Makefile](Makefile) and modify `PROJECT_SOURCES` to point to your Verilog files.
-2. Edit [tb.v](tb.v) and replace `tt_um_example` with your module name.
+Install the pinned Python requirements from `requirements.txt`, Icarus Verilog, and GNU Make. The source list and top module are configured for Protocol Lab.
 
 ## How to run
 
@@ -16,13 +14,15 @@ To run the RTL simulation:
 make -B
 ```
 
-To run gatelevel simulation, first harden your project and copy `../runs/wokwi/results/final/verilog/gl/{your_module_name}.v` to `gate_level_netlist.v`.
+For gate-level simulation, first produce a project-specific hardened netlist, copy that netlist to `gate_level_netlist.v`, and set `PDK_ROOT` for the matching cell models. A configured gate-level target is not evidence that this check has already passed.
 
 Then run:
 
 ```sh
 make -B GATES=yes
 ```
+
+After either run, inspect `results.xml` or run `python -m cocotb_tools.check_results results.xml`; a successful Make invocation alone is not a test pass.
 
 If you wish to save the waveform in VCD format instead of FST format, edit tb.v to use `$dumpfile("tb.vcd");` and then run:
 

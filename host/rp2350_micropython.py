@@ -43,10 +43,13 @@ def require_ok(transfer,opcode,engine=0,address=0,data=0):
 
 def load(transfer,engine,words,owner=0,open_drain=0):
     """Stop, invalidate, load and verify a numeric word list, then configure pins."""
+    if any(type(word) is not int or not 0<=word<1<<32 for word in words):
+        raise ValueError("every instruction must be an unsigned 32-bit integer")
     info,version=require_ok(transfer,0)
     if version!=0x504c0001:raise RuntimeError("unsupported host version")
     if engine not in range(info>>8):raise ValueError("invalid engine")
-    if not 0<len(words)<=info&255:raise ValueError("program does not fit store")
+    capacity=(info&255) or 256
+    if not 0<len(words)<=capacity:raise ValueError("program does not fit store")
     if not 0<=owner<256 or not 0<=open_drain<256 or open_drain&~owner:
         raise ValueError("invalid pin masks")
     for op in (5,10,13):require_ok(transfer,op,engine)

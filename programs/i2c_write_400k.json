@@ -234,7 +234,7 @@
     }
   ],
   "words": 37,
-  "address_width": 6,
+  "address_width": 8,
   "owner": 3,
   "open_drain": 3,
   "tx_bytes": 3,
@@ -257,7 +257,7 @@
     "10-bit addresses",
     "electrical compliance claim"
   ],
-  "padded_words": 64,
+  "padded_words": 256,
   "clock_hz": 40000000,
   "status": "generated; consult verification evidence for tested capabilities"
 }

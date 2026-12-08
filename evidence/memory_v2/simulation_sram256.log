@@ -1,0 +1,2 @@
+SRAM_INTERFACE_PASS depth=256 checks=1285; functional model only, no timing/PDN claim
+C:\Users\harki\Documents\Codex\2026-12-08\https-blog-janestreet-com-protocol-emulator-2\outputs\protocol-lab-asic\physical\experiments\tb_sram64.sv:48: $finish called at 25813500 (1ps)

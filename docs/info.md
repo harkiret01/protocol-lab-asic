@@ -1,12 +1,12 @@
 ## How it works
 
-Protocol Lab has two independently programmable timing engines. Firmware controls the eight bidirectional digital pins; static ownership prevents conflicting outputs. Each engine has a synchronous64-word instruction store, separate transmit/receive shifters, bounded waits, loop counters and scheduled output updates. A shared cycle counter supplies timestamps. Programs implement protocols rather than selecting fixed UART/SPI/I2C blocks.
+Protocol Lab has two independently programmable timing engines. Firmware controls the eight bidirectional digital pins; static ownership prevents conflicting outputs. Each engine has a synchronous 256-word SRAM instruction store, separate transmit/receive shifters, bounded waits, loop counters and scheduled output updates. A shared cycle counter supplies timestamps. Programs implement protocols rather than selecting fixed UART/SPI/I2C blocks.
 
 The default implementation target is40MHz in8×4 CMOS5L tiles. This is a build target, not a measured silicon specification. See the repository evidence for current simulation and physical status.
 
 ## How to test
 
-Reset the chip, then use the mode0 SPI management interface: ui0=CS_n,ui1=SCLK,ui2=MOSI,uo0=MISO. Transfer64bits per CS interval. Responses are pipelined by one transaction. Maintain at least8core clocks per SPI half-cycle and the documented setup/hold/CS gaps.
+Reset the chip, then use the mode 0 SPI management interface: ui0=CS_n,ui1=SCLK,ui2=MOSI,uo0=MISO. Transfer 64 bits per CS interval. Responses are pipelined by one transaction. Maintain at least 8 core clocks per SPI half-cycle and the documented setup/hold/CS gaps.
 
 Stop an engine, flush its queues, invalidate instruction memory, load an assembled program, read it back, assign pin ownership, preload data and start. Read status and receive/capture queues. Consult docs/host.md for exact commands and docs/architecture.md for ISA semantics.
 

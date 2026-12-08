@@ -20,7 +20,8 @@ def git(*args: str) -> str | None:
     return result.stdout.strip() if result.returncode == 0 else None
 
 def collect() -> dict:
-    inputs = [ROOT / "info.yaml", ROOT / "physical/toolchain.lock.json"]
+    inputs = [ROOT / "info.yaml", ROOT / "physical/toolchain.lock.json", ROOT / "odb_stripes.py"]
+    inputs.extend(ROOT.glob("librelane_plugin_*.py"))
     for folder in ("src", "physical", ".github/workflows", "test", "tools", "programs"):
         for path in (ROOT / folder).rglob("*"):
             if path.is_file() and not any(part in {"__pycache__", "sim_build", "output"} for part in path.parts):

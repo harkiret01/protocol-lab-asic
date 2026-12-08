@@ -2,7 +2,7 @@
 
 A firmware-programmable digital protocol instrument for the Jane Street / Tiny Tapeout CMOS5L competition. Two small engines share a timebase and operate independently on configured pins. Instructions express pin changes, sampling, shifting, loops, bounded waits and scheduled updates. UART, SPI and I2C are programs.
 
-**Status: active implementation and independent review.** RTL simulation and technology-independent synthesis are available; physical implementation, gate-level verification and release review are still in progress. No fabricated-silicon measurements or guaranteed protocol maximums are claimed.
+**Status: active implementation and independent review.** Independent RTL simulation, model comparisons, scoped FIFO proofs, mutation tests and technology-mapped area estimates are available. Physical implementation, gate-level verification and release review are still in progress. No fabricated-silicon measurements or guaranteed protocol maximums are claimed.
 
 ## Architecture
 
@@ -12,7 +12,7 @@ A firmware-programmable digital protocol instrument for the Jane Street / Tiny T
 - Per-engine TX/RX buffering and a small nonblocking event recorder. Overflow is visible; recording does not stall execution.
 - Sampled SPI management interface for loading, readback, configuration, start/stop and data/capture retrieval.
 
-See [instruction semantics](docs/architecture.md), [host interface](docs/host.md), and [physical implementation](physical/README.md). The baseline uses register-based instruction memory; SRAM integration remains an explicit physical tradeoff, not an assumed density result.
+See [instruction semantics](docs/architecture.md), [host interface](docs/host.md), and [physical implementation](physical/README.md). The physical configuration selects the IHP 256×32 SRAM macro. Portable RTL tests also exercise a register-memory backend with the same single-port validity contract; dedicated SRAM tests use the unmodified, checksum-pinned PDK model.
 
 ## Reproduce
 
@@ -20,6 +20,7 @@ With Python3 and Icarus Verilog on PATH:
 
 ```sh
 python verification/run.py --suite all
+python tools/differential.py
 python tools/plasm.py asm programs/uart_tx.plasm -o build/uart_tx.hex
 ```
 
@@ -35,7 +36,7 @@ The manually dispatched `gds` workflow runs the pinned official Tiny Tapeout imp
 
 ## Evidence and review
 
-Each specialist records the papers/projects studied and which ideas were adopted or rejected in [research notes](docs/research/). The independent reviewer owns [release gates](docs/review/REVIEW_GATES.md) and records unresolved findings. Evidence is scoped to exact revisions; reports from a previous source revision are not final sign-off.
+Each specialist records the papers/projects studied and which ideas were adopted or rejected in [research notes](docs/research/). This is source-grounded preparation for the agents, not model-weight training. The independent reviewer owns [release gates](docs/review/REVIEW_GATES.md) and records unresolved findings. Evidence is scoped to exact revisions; reports from a previous source revision are not final sign-off.
 
 The principal demonstration under development is programmable timing-sensitive target behavior, independent concurrent execution and software-only extension after an ISA freeze. Generality and physical claims require their respective tests before being advertised as completed.
 

@@ -26,3 +26,19 @@ Using Yosys0.71+211, commit bc7e35f27, with `read_verilog; synth -top pl_engine;
 The reverse patch [y_counter_baseline.patch](y_counter_baseline.patch) reconstructs the measured X-only source from the initial X/Y source. Apply it only in a scratch checkout for the comparison. Later unrelated engine changes require regenerating the baseline and rerunning both variants rather than reusing these numbers.
 
 Raw generic synthesis statistics and the X-only source are preserved under [evidence/architecture](../../evidence/architecture/). The baseline is an experimental artifact and is not included in the chip source manifest. Measured SHA-256 values were `295856a028d0221573f443db9849d0c842cbaf6a5456edfb51ef99ac3e691865` (X-only) and `ad76e650b7af7664b07810a79df921052ea173bc4e2dda42c6937f2acb902488` (X/Y). A directed simulation also checked that an outer Y=3 loop and inner X=2 loop produced exactly six pin updates.
+
+## Closing the autonomous-response gap
+
+Review identified a material limitation: separate ISR and OSR preserved full-duplex traffic, but there was no path from received data to transmitted data without involving the host. The initial instruction set therefore could not express a simple UART echo. We added only two generic byte operations: `F1000000` copies ISR to OSR, and `F20000ii` XORs ISR with an immediate byte. The existing zero branch then supports comparison against a fixed request value; MOV supports returning the received or transformed byte. Neither operation adds registers, flags or a general ALU. These are deliberate architecture-development examples, not held-out demonstrations.
+
+The same generic synthesis flow was run on three preserved sources after the last-address atomicity fix:
+
+| Variant | Generic cells | Flip-flops | Increment |
+|---|---:|---:|---|
+| Before byte operations | 3482 | 200 | Baseline |
+| MOV only | 3518 | 200 | +36 cells (1.03%) |
+| MOV and XOR immediate | 3613 | 200 | +95 over MOV (2.70%); +131 over baseline (3.76%) |
+
+All three passed synthesis `check`. [comparison.json](../../evidence/architecture/byte_ops/comparison.json) records the tool, exact source hashes and command, alongside raw statistics and source snapshots. Generic synthesis can restructure unrelated logic, so these deltas are observed mapping results rather than a transistor-level additive cost model. IHP timing and area still require the actual target flow.
+
+The independent core suite passed311 cases and3833 checks with this extension. It checked all256 input bytes with XOR0x5A, MOV, eight serial OUT operations and a PUSH that confirms ISR is preserved by MOV/OUT. Reserved-field and unknown-suboperation encodings fault, as do MOV/XOR at the final physical slot. Model/RTL differential coverage and actual autonomous protocol programs are separate follow-up evidence requirements; this instruction test alone does not establish them.

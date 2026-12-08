@@ -10,7 +10,7 @@ import argparse
 from dataclasses import dataclass, replace
 import json
 from pathlib import Path
-from plasm import assemble, read_hex, decode, AssemblyError, validate_aw
+from plasm import assemble, read_hex, decode, AssemblyError, validate_aw, DEFAULT_AW
 
 @dataclass(frozen=True)
 class State:
@@ -25,7 +25,7 @@ class State:
     staged:bool=False
     steps:int=0
 
-def analyze(words, *, aw=6, owner=255, tx_ready_max=None, wait_ready_max=None,
+def analyze(words, *, aw=DEFAULT_AW, owner=255, tx_ready_max=None, wait_ready_max=None,
             rx_space=False, max_states=50_000, max_steps=10_000):
     validate_aw(aw)
     if len(words)>1<<aw:
@@ -89,6 +89,8 @@ def analyze(words, *, aw=6, owner=255, tx_ready_max=None, wait_ready_max=None,
             pending.append(replace(forward(s),age_lo=2,age_hi=2))
         elif op in ("IN","SAMPLE"):
             pending.append(forward(s,isr=None))
+        elif op=="XOR":
+            pending.append(forward(s,isr=None if s.isr is None else s.isr^d["value"]))
         elif op=="STAGE":
             if s.staged: issue("error",s,"second STAGE without consuming previous update")
             else: pending.append(forward(s,staged=True))
@@ -126,7 +128,7 @@ def analyze(words, *, aw=6, owner=255, tx_ready_max=None, wait_ready_max=None,
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("program",type=Path);p.add_argument("--aw",type=int,default=6)
+    p.add_argument("program",type=Path);p.add_argument("--aw",type=int,default=DEFAULT_AW)
     p.add_argument("--owner",type=lambda s:int(s,0),default=255)
     p.add_argument("--tx-ready-max",type=int);p.add_argument("--wait-ready-max",type=int)
     p.add_argument("--rx-space",action="store_true");p.add_argument("--output",type=Path)

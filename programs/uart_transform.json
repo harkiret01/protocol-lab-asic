@@ -1,0 +1,199 @@
+{
+  "symbols": {
+    "payload_bits": 4,
+    "tx_bits": 17,
+    "framing_error": 26
+  },
+  "listing": [
+    {
+      "address": 0,
+      "word": "7c061a80",
+      "line": 3,
+      "source": "WAIT FALL, 0, 400000"
+    },
+    {
+      "address": 1,
+      "word": "b00000ad",
+      "line": 4,
+      "source": "WAIT_AT 173"
+    },
+    {
+      "address": 2,
+      "word": "5300001a",
+      "line": 5,
+      "source": "JMP PINHIGH, 0, framing_error"
+    },
+    {
+      "address": 3,
+      "word": "21000008",
+      "line": 6,
+      "source": "LDI X, 8"
+    },
+    {
+      "address": 4,
+      "word": "b000015b",
+      "line": 8,
+      "source": "WAIT_AT 347"
+    },
+    {
+      "address": 5,
+      "word": "40000000",
+      "line": 9,
+      "source": "IN LSB, 0"
+    },
+    {
+      "address": 6,
+      "word": "51000004",
+      "line": 10,
+      "source": "JMP LOOP, payload_bits"
+    },
+    {
+      "address": 7,
+      "word": "b000015b",
+      "line": 11,
+      "source": "WAIT_AT 347"
+    },
+    {
+      "address": 8,
+      "word": "5200001a",
+      "line": 12,
+      "source": "JMP PINLOW, 0, framing_error"
+    },
+    {
+      "address": 9,
+      "word": "f20000a5",
+      "line": 13,
+      "source": "XOR ISR, 165"
+    },
+    {
+      "address": 10,
+      "word": "f1000000",
+      "line": 15,
+      "source": "MOV OSR, ISR"
+    },
+    {
+      "address": 11,
+      "word": "80000000",
+      "line": 16,
+      "source": "PUSH"
+    },
+    {
+      "address": 12,
+      "word": "21000008",
+      "line": 17,
+      "source": "LDI X, 8"
+    },
+    {
+      "address": 13,
+      "word": "10020202",
+      "line": 18,
+      "source": "PINS 2, 2, 2"
+    },
+    {
+      "address": 14,
+      "word": "b00000be",
+      "line": 20,
+      "source": "WAIT_AT 190"
+    },
+    {
+      "address": 15,
+      "word": "a0000000",
+      "line": 21,
+      "source": "MARK"
+    },
+    {
+      "address": 16,
+      "word": "10020002",
+      "line": 22,
+      "source": "PINS 2, 0, 2"
+    },
+    {
+      "address": 17,
+      "word": "b000015b",
+      "line": 24,
+      "source": "WAIT_AT 347"
+    },
+    {
+      "address": 18,
+      "word": "30000001",
+      "line": 25,
+      "source": "OUT LSB, 1"
+    },
+    {
+      "address": 19,
+      "word": "51000011",
+      "line": 26,
+      "source": "JMP LOOP, tx_bits"
+    },
+    {
+      "address": 20,
+      "word": "b000015b",
+      "line": 27,
+      "source": "WAIT_AT 347"
+    },
+    {
+      "address": 21,
+      "word": "10020202",
+      "line": 28,
+      "source": "PINS 2, 2, 2"
+    },
+    {
+      "address": 22,
+      "word": "b000015b",
+      "line": 29,
+      "source": "WAIT_AT 347"
+    },
+    {
+      "address": 23,
+      "word": "22000000",
+      "line": 30,
+      "source": "LDI ISR, 0"
+    },
+    {
+      "address": 24,
+      "word": "80000000",
+      "line": 31,
+      "source": "PUSH"
+    },
+    {
+      "address": 25,
+      "word": "00000000",
+      "line": 32,
+      "source": "HALT"
+    },
+    {
+      "address": 26,
+      "word": "220000e2",
+      "line": 34,
+      "source": "LDI ISR, 0xe2"
+    },
+    {
+      "address": 27,
+      "word": "80000000",
+      "line": 35,
+      "source": "PUSH"
+    },
+    {
+      "address": 28,
+      "word": "00000000",
+      "line": 36,
+      "source": "HALT"
+    }
+  ],
+  "words": 29,
+  "address_width": 8,
+  "owner": 2,
+  "open_drain": 0,
+  "tx_bytes": 0,
+  "rx_bytes": 2,
+  "protocol": "UART autonomous byte response",
+  "bit_ticks": 347,
+  "input_bytes": 1,
+  "address": null,
+  "response_xor": 165,
+  "result": "success [response,0]; framing error [0xe2]; wrong address [0xe1]; no response on error",
+  "response_contract": "one received payload produces payload XOR response_xor on TX1; no host or TX FIFO intervention",
+  "padded_words": 256,
+  "clock_hz": 40000000,
+  "status": "generated; consult verification evidence for tested capabilities"
+}

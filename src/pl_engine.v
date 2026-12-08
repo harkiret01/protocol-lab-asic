@@ -84,7 +84,7 @@ module pl_engine #(
     always @* begin
         instruction_legal = 1'b0;
         case (opcode)
-            4'h0,4'h8,4'ha,4'he,4'hf:
+            4'h0,4'h8,4'ha,4'he:
                 instruction_legal = (imem_data_i[27:0] == 0);
             4'h1,4'hc:
                 instruction_legal = (imem_data_i[27:24] == 0);
@@ -103,6 +103,13 @@ module pl_engine #(
                                     (imem_data_i[22:0] != 0);
             4'h7:
                 instruction_legal = (imem_data_i[22:0] != 0);
+            4'hf: begin
+                case (imem_data_i[27:24])
+                    0,1: instruction_legal = (imem_data_i[23:0] == 0);
+                    2: instruction_legal = (imem_data_i[23:8] == 0);
+                    default: instruction_legal = 1'b0;
+                endcase
+            end
             default: instruction_legal = 1'b0;
         endcase
         case (wait_mode)
@@ -364,7 +371,14 @@ module pl_engine #(
                                     end
                                 end
                                 4'he: begin isr <= pins_i; advance; end
-                                4'hf: advance;
+                                4'hf: begin
+                                    case (imem_data_i[27:24])
+                                        1: osr <= isr;
+                                        2: isr <= isr ^ imem_data_i[7:0];
+                                        default: begin end
+                                    endcase
+                                    advance;
+                                end
                                 default: fail(8'd1);
                             endcase
                         end

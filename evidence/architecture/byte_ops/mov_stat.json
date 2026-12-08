@@ -1,0 +1,65 @@
+{
+   "creator": "Yosys 0.71+211 (git sha1 bc7e35f27, Release, GNU /usr/bin/x86_64-w64-mingw32-g++ 15.2.1)",
+   "invocation": "stat -json ",
+   "modules": {
+      "\\pl_engine": {
+         "num_wires":         3235,
+         "num_wire_bits":     3779,
+         "num_pub_wires":     63,
+         "num_pub_wire_bits": 466,
+         "num_ports":         27,
+         "num_port_bits":     180,
+         "num_memories":      0,
+         "num_memory_bits":   0,
+         "num_processes":     0,
+         "num_cells":         3518,
+         "num_submodules":       0,
+         "num_cells_by_type": {
+            "$_ANDNOT_": 183,
+            "$_AND_": 828,
+            "$_MUX_": 210,
+            "$_NAND_": 1149,
+            "$_NOR_": 201,
+            "$_NOT_": 120,
+            "$_ORNOT_": 159,
+            "$_OR_": 328,
+            "$_SDFFE_PN0P_": 184,
+            "$_SDFFE_PP0P_": 13,
+            "$_SDFF_PN0_": 1,
+            "$_SDFF_PP0_": 2,
+            "$_XNOR_": 35,
+            "$_XOR_": 105
+         }
+      }
+   },
+      "design": {
+         "num_wires":         3235,
+         "num_wire_bits":     3779,
+         "num_pub_wires":     63,
+         "num_pub_wire_bits": 466,
+         "num_ports":         27,
+         "num_port_bits":     180,
+         "num_memories":      0,
+         "num_memory_bits":   0,
+         "num_processes":     0,
+         "num_cells":         3518,
+         "num_submodules":       0,
+         "num_cells_by_type": {
+            "$_ANDNOT_": 183,
+            "$_AND_": 828,
+            "$_MUX_": 210,
+            "$_NAND_": 1149,
+            "$_NOR_": 201,
+            "$_NOT_": 120,
+            "$_ORNOT_": 159,
+            "$_OR_": 328,
+            "$_SDFFE_PN0P_": 184,
+            "$_SDFFE_PP0P_": 13,
+            "$_SDFF_PN0_": 1,
+            "$_SDFF_PP0_": 2,
+            "$_XNOR_": 35,
+            "$_XOR_": 105
+         }
+      }
+}
+

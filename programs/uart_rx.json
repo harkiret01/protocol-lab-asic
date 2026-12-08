@@ -140,7 +140,7 @@
     }
   ],
   "words": 22,
-  "address_width": 6,
+  "address_width": 8,
   "owner": 0,
   "open_drain": 0,
   "tx_bytes": 0,
@@ -148,7 +148,7 @@
   "bit_ticks": 347,
   "protocol": "UART RX 8N1",
   "result": "[data, status]; timeout is hardware fault4",
-  "padded_words": 64,
+  "padded_words": 256,
   "clock_hz": 40000000,
   "status": "generated; consult verification evidence for tested capabilities"
 }

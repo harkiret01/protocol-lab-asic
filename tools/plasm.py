@@ -13,6 +13,7 @@ CONDS = {"ALWAYS": 0, "LOOP": 1, "PINLOW": 2, "PINHIGH": 3,
 MODES = {"LOW": 0, "HIGH": 1, "RISE": 2, "FALL": 3}
 OPNAMES = ["HALT", "PINS", "LDI", "OUT", "IN", "JMP", "DELAY", "WAIT",
            "PUSH", "PULL", "MARK", "WAIT_AT", "STAGE", "COMMIT_AT", "SAMPLE", "NOP"]
+DEFAULT_AW = 8
 
 class AssemblyError(ValueError):
     pass
@@ -52,7 +53,7 @@ def bounded(val, bits, what):
         raise AssemblyError(f"{what} must be 0..{(1<<bits)-1}, got {val}")
     return val
 
-def encode(mnemonic: str, args: list[str], symbols=None, aw=6) -> int:
+def encode(mnemonic: str, args: list[str], symbols=None, aw=DEFAULT_AW) -> int:
     validate_aw(aw)
     symbols = symbols or {}
     op = mnemonic.upper()
@@ -63,6 +64,16 @@ def encode(mnemonic: str, args: list[str], symbols=None, aw=6) -> int:
     if op == ".WORD":
         argc(1)
         return bounded(n(args[0]), 32, "word")
+    if op == "MOV":
+        argc(2)
+        if [arg.upper() for arg in args] != ["OSR", "ISR"]:
+            raise AssemblyError("MOV supports only OSR, ISR")
+        return 0xf1000000
+    if op == "XOR":
+        argc(2)
+        if args[0].upper() != "ISR":
+            raise AssemblyError("XOR destination must be ISR")
+        return 0xf2000000 | bounded(n(args[1]), 8, "immediate")
     if op not in OPNAMES:
         raise AssemblyError(f"unknown instruction {op}")
     code = OPNAMES.index(op) << 28
@@ -112,7 +123,7 @@ def encode(mnemonic: str, args: list[str], symbols=None, aw=6) -> int:
         code |= ticks
     return code
 
-def decode(word: int, aw=6) -> dict:
+def decode(word: int, aw=DEFAULT_AW) -> dict:
     validate_aw(aw)
     bounded(word, 32, "word")
     op = word >> 28
@@ -139,15 +150,29 @@ def decode(word: int, aw=6) -> dict:
     elif op in (6, 9, 11, 13):
         allowed |= 0x007fffff
         d["ticks"] = word&0x7fffff
+    elif op == 15:
+        subop=(word>>24)&15
+        if subop==1:
+            allowed|=0x01000000
+            d["op"]="MOV"
+        elif subop==2:
+            allowed|=0x020000ff
+            d.update(op="XOR",value=word&255)
+        elif subop!=0:
+            raise AssemblyError("illegal opcode F suboperation")
     if word & ~allowed:
         raise AssemblyError(f"reserved bits set in 0x{word:08x}")
     if "ticks" in d and not d["ticks"]:
         raise AssemblyError("zero interval")
     return d
 
-def disassemble(word, aw=6):
+def disassemble(word, aw=DEFAULT_AW):
     d = decode(word, aw)
     op = d["op"]
+    if op == "MOV":
+        return "MOV OSR, ISR"
+    if op == "XOR":
+        return f"XOR ISR, 0x{d['value']:02x}"
     if op in ("PINS", "STAGE"):
         return f"{op} 0x{d['mask']:02x}, 0x{d['value']:02x}, 0x{d['enable']:02x}"
     if op == "LDI":
@@ -162,7 +187,7 @@ def disassemble(word, aw=6):
         return f"WAIT {list(MODES)[d['mode']]}, {d['pin']}, {d['ticks']}"
     return f"{op} {d['ticks']}" if "ticks" in d else op
 
-def assemble(text: str, aw=6):
+def assemble(text: str, aw=DEFAULT_AW):
     validate_aw(aw)
     symbols, lines = {}, []
     for lineno, raw in enumerate(text.splitlines(), 1):
@@ -208,8 +233,8 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     sub = p.add_subparsers(dest="command", required=True)
     a = sub.add_parser("asm"); a.add_argument("source", type=Path); a.add_argument("-o", "--output", type=Path, required=True)
-    a.add_argument("--aw",type=int,default=6); a.add_argument("--pad",type=int,default=0); a.add_argument("--listing",type=Path)
-    d = sub.add_parser("dis"); d.add_argument("hex",type=Path); d.add_argument("--aw",type=int,default=6)
+    a.add_argument("--aw",type=int,default=DEFAULT_AW); a.add_argument("--pad",type=int,default=0); a.add_argument("--listing",type=Path)
+    d = sub.add_parser("dis"); d.add_argument("hex",type=Path); d.add_argument("--aw",type=int,default=DEFAULT_AW)
     args = p.parse_args()
     try:
         if args.command == "asm":

@@ -1,0 +1,116 @@
+{
+  "scope": "Native Yosys mapped screening at typical1.2V25C; no delaytarget, placement, routing, buffering or signoff. Same HDL source hashes and mapping recipe; variant parameters/defines differ. Generic counts include a macro as one opaque cell.",
+  "cases": [
+    {
+      "experiment": "one128_flop_current",
+      "parameters": {
+        "NUM_ENGINES": 1,
+        "IMEM_AW": 7
+      },
+      "defines": [],
+      "hdl_sha256": "796690cebc8db5f41ad782dd7bd5737d642935280fe2ea8399e54e0bf4e0de71",
+      "hdl_files": {
+        "src/pl_engine.v": "3bfeeca07c5851a8c62b000ce24fe081af7e30b25337bdbc121a36afa1665ab6",
+        "src/pl_fifo.v": "d436b516ce8e3a370917fc9d0feab23643c2633bca21b0f106866f8843147773",
+        "src/pl_host.v": "69ad70cdc749c36bcf328c10bc70d84c8d9b79e1cdf53e412585eac1d64ccd1b",
+        "src/pl_ihp_sram.v": "11ccd1c738d2f535d72f56c4884087f958ee50681c8942bfc7c52b2fce9d6325",
+        "src/pl_store.v": "5420d1bce86fcb9f300be41ad54b212d2962e9635761eccd8eac72c368b2847a",
+        "src/project.v": "5048e5ab70d0e6cd4fdfc2a4104e7347d64e56052025b6fa628d5ffed0d898af"
+      },
+      "generic_cells_excluding_scopeinfo": 17386,
+      "mapped_cells_excluding_scopeinfo": 23033,
+      "standard_cell_area_plus_macro_um2": 449055.0414,
+      "macro_count": 0,
+      "manifest": "evidence\\ppa\\one128_flop_current\\manifest.json",
+      "library_sha256": "34163f3e7de9f854afac57332ba06f1739b78e7ac35660a8a5ddd39c570124ad",
+      "macro_libraries": {}
+    },
+    {
+      "experiment": "two64_flop_current",
+      "parameters": {
+        "NUM_ENGINES": 2,
+        "IMEM_AW": 6
+      },
+      "defines": [],
+      "hdl_sha256": "796690cebc8db5f41ad782dd7bd5737d642935280fe2ea8399e54e0bf4e0de71",
+      "hdl_files": {
+        "src/pl_engine.v": "3bfeeca07c5851a8c62b000ce24fe081af7e30b25337bdbc121a36afa1665ab6",
+        "src/pl_fifo.v": "d436b516ce8e3a370917fc9d0feab23643c2633bca21b0f106866f8843147773",
+        "src/pl_host.v": "69ad70cdc749c36bcf328c10bc70d84c8d9b79e1cdf53e412585eac1d64ccd1b",
+        "src/pl_ihp_sram.v": "11ccd1c738d2f535d72f56c4884087f958ee50681c8942bfc7c52b2fce9d6325",
+        "src/pl_store.v": "5420d1bce86fcb9f300be41ad54b212d2962e9635761eccd8eac72c368b2847a",
+        "src/project.v": "5048e5ab70d0e6cd4fdfc2a4104e7347d64e56052025b6fa628d5ffed0d898af"
+      },
+      "generic_cells_excluding_scopeinfo": 22901,
+      "mapped_cells_excluding_scopeinfo": 27751,
+      "standard_cell_area_plus_macro_um2": 530471.0628,
+      "macro_count": 0,
+      "manifest": "evidence\\ppa\\two64_flop_current\\manifest.json",
+      "library_sha256": "34163f3e7de9f854afac57332ba06f1739b78e7ac35660a8a5ddd39c570124ad",
+      "macro_libraries": {}
+    },
+    {
+      "experiment": "two64_sram_current",
+      "parameters": {
+        "NUM_ENGINES": 2,
+        "IMEM_AW": 6
+      },
+      "defines": [
+        "PL_USE_IHP_SRAM",
+        "SIM"
+      ],
+      "hdl_sha256": "796690cebc8db5f41ad782dd7bd5737d642935280fe2ea8399e54e0bf4e0de71",
+      "hdl_files": {
+        "src/pl_engine.v": "3bfeeca07c5851a8c62b000ce24fe081af7e30b25337bdbc121a36afa1665ab6",
+        "src/pl_fifo.v": "d436b516ce8e3a370917fc9d0feab23643c2633bca21b0f106866f8843147773",
+        "src/pl_host.v": "69ad70cdc749c36bcf328c10bc70d84c8d9b79e1cdf53e412585eac1d64ccd1b",
+        "src/pl_ihp_sram.v": "11ccd1c738d2f535d72f56c4884087f958ee50681c8942bfc7c52b2fce9d6325",
+        "src/pl_store.v": "5420d1bce86fcb9f300be41ad54b212d2962e9635761eccd8eac72c368b2847a",
+        "src/project.v": "5048e5ab70d0e6cd4fdfc2a4104e7347d64e56052025b6fa628d5ffed0d898af"
+      },
+      "generic_cells_excluding_scopeinfo": 12445,
+      "mapped_cells_excluding_scopeinfo": 12234,
+      "standard_cell_area_plus_macro_um2": 304006.542,
+      "macro_count": 2,
+      "manifest": "evidence\\ppa\\two64_sram_current\\manifest.json",
+      "library_sha256": "34163f3e7de9f854afac57332ba06f1739b78e7ac35660a8a5ddd39c570124ad",
+      "macro_libraries": {
+        "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\pdk\\sram\\RM_IHPSG13_1P_256x32_c2_bm_bist_typ_1p20V_25C.lib": "5592828b5fbce6d368f870ce725ebe9e14d980061a535604e8ad9ada68b219c6"
+      }
+    },
+    {
+      "experiment": "two256_sram_mapped",
+      "parameters": {
+        "NUM_ENGINES": 2,
+        "IMEM_AW": 8
+      },
+      "defines": [
+        "PL_USE_IHP_SRAM",
+        "SIM"
+      ],
+      "hdl_sha256": "796690cebc8db5f41ad782dd7bd5737d642935280fe2ea8399e54e0bf4e0de71",
+      "hdl_files": {
+        "src/pl_engine.v": "3bfeeca07c5851a8c62b000ce24fe081af7e30b25337bdbc121a36afa1665ab6",
+        "src/pl_fifo.v": "d436b516ce8e3a370917fc9d0feab23643c2633bca21b0f106866f8843147773",
+        "src/pl_host.v": "69ad70cdc749c36bcf328c10bc70d84c8d9b79e1cdf53e412585eac1d64ccd1b",
+        "src/pl_ihp_sram.v": "11ccd1c738d2f535d72f56c4884087f958ee50681c8942bfc7c52b2fce9d6325",
+        "src/pl_store.v": "5420d1bce86fcb9f300be41ad54b212d2962e9635761eccd8eac72c368b2847a",
+        "src/project.v": "5048e5ab70d0e6cd4fdfc2a4104e7347d64e56052025b6fa628d5ffed0d898af"
+      },
+      "generic_cells_excluding_scopeinfo": 14677,
+      "mapped_cells_excluding_scopeinfo": 13833,
+      "standard_cell_area_plus_macro_um2": 338072.7336,
+      "macro_count": 2,
+      "manifest": "evidence\\ppa\\two256_sram_mapped\\manifest.json",
+      "library_sha256": "34163f3e7de9f854afac57332ba06f1739b78e7ac35660a8a5ddd39c570124ad",
+      "macro_libraries": {
+        "C:\\Users\\harki\\Documents\\Codex\\2026-12-08\\https-blog-janestreet-com-protocol-emulator-2\\work\\pdk\\sram\\RM_IHPSG13_1P_256x32_c2_bm_bist_typ_1p20V_25C.lib": "5592828b5fbce6d368f870ce725ebe9e14d980061a535604e8ad9ada68b219c6"
+      }
+    }
+  ],
+  "comparisons_percent": {
+    "two_engines_premium_same_total_128_flop_words": 18.130521627409557,
+    "sram64_saving_vs_flop64": 42.69121101623264,
+    "sram256_saving_vs_flop64": 36.26933544394648
+  }
+}

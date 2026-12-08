@@ -1,6 +1,6 @@
 # Protocol Lab architecture contract, ISA v0
 
-Status: implementation contract for the first measured slice, not a claim of ASIC sign-off. Two replicated engines are the leading candidate; one-engine builds use the identical engine. The current store is 64 x 32 bits per engine with a synchronous read, not an inferred asynchronous ROM. Physical comparisons must use the same program capacity and constraints.
+Status: implementation contract, not a claim of ASIC sign-off. The top contains two replicated engines with 256 x 32-bit synchronous SRAM stores. One-engine builds use the identical engine. The engine library retains a configurable address width; its default is six bits, while the top selects eight. Earlier area comparisons used 64-word register stores; compare equal capacities when interpreting lane overhead. The SRAM candidate changes both useful capacity and memory backend.
 
 ## Engine boundary
 
@@ -24,7 +24,7 @@ Status: implementation contract for the first measured slice, not a claim of ASI
 | out | `running_o`, `done_o`, `fault_o[7:0]` | Running state, one-cycle normal HALT pulse, sticky fault until next accepted start/reset |
 | out | `event_valid_o`, `event_kind_o[3:0]`, `event_data_o[7:0]`, `event_time_o[23:0]` | Nonblocking trace event; no backpressure input |
 
-Storage contents need not reset. The store's validity bits reset to zero, are set only by complete host writes, and travel through the same read latency as data. Program writes are forbidden while that engine runs. An invalid fetch faults before decoding unknown data. Address arithmetic does not wrap. At the final physical address, only HALT or a taken JMP may execute. Every other valid instruction faults2 before any effect: no pin update, FIFO transfer, register change, wait arming or stage/commit action occurs. A conditional JMP that would fall through faults before decrementing X/Y. A taken branch may retire and then fault on a later invalid loaded-word fetch. Validity and encoding checks precede this final-address check; reset and STOP retain highest priority.
+Both memory backends have one synchronous read port. A write suppresses read validity for that cycle; active execution and host writes are exclusive. Invalid outputs are masked to zero. Storage contents need not reset. The store's validity bits reset to zero, are set only by complete host writes, and travel through the same read latency as data. Program writes are forbidden while that engine runs. An invalid fetch faults before decoding unknown data. Address arithmetic does not wrap. At the final physical address, only HALT or a taken JMP may execute. Every other valid instruction faults2 before any effect: no pin update, FIFO transfer, register change, wait arming or stage/commit action occurs. A conditional JMP that would fall through faults before decrementing X/Y. A taken branch may retire and then fault on a later invalid loaded-word fetch. Validity and encoding checks precede this final-address check; reset and STOP retain highest priority.
 
 ## Clock-edge semantics
 
@@ -55,9 +55,13 @@ There are separate 8-bit output and input shift registers (OSR/ISR), two 8-bit l
 | C | STAGE | mask23:16, value15:8, enable7:0 | Store one pending pin update; double STAGE faults |
 | D | COMMIT_AT | delta22:0 | Commit staged update exactly at anchor+delta, clear staged state and advance anchor |
 | E | SAMPLE | all zero | Copy all eight sampled pins to ISR |
-| F | NOP | all zero | No state change other than advancing PC |
+| F/0 | NOP | subop27:24=0, remaining24 bits zero (`F0000000`) | No state change other than advancing PC |
+| F/1 | MOV OSR, ISR | subop27:24=1, remaining24 bits zero (`F1000000`) | Copy ISR into OSR; preserve ISR |
+| F/2 | XOR ISR, immediate | subop27:24=2, bits23:8 zero, immediate7:0 (`F20000ii`) | ISR=ISR XOR immediate; preserve OSR |
 
 LOOP branches and decrements the selected counter when it is greater than one; otherwise it clears that counter and falls through. Loading X=8 before a loop body therefore executes the body exactly eight times. Y has identical semantics for outer loops. The pin field in JMP must be zero except for conditions2/3. JMP conditions7..15 are illegal.
+
+Opcode F suboperations 3..15 and any nonzero reserved fields are illegal. MOV and XOR have the same two-clock FETCH/EXEC cadence as NOP, emit no trace event of their own, and obey the same final-physical-address pre-execution fault rule. They enable a program to receive data, transform or compare it using XOR plus the existing ISR-zero branch, and return data without host intervention. They add no flags, general ALU, implicit FIFO access, or pin side effects.
 
 PINS/STAGE must not include bits outside the snapshotted ownership mask, even when their enable is zero. OUT likewise requires ownership. On an open-drain pin a requested high is converted to output value zero with OE zero; a requested low is output value zero with the requested OE. Unmasked pins retain their state. Top-level merging must not introduce priority between conflicting owners: overlap is rejected before start.
 

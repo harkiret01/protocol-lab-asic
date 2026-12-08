@@ -1,0 +1,43 @@
+{
+  "reviewed_base_commit": "f5a5b6249781306bea6c51548c7d5979336f6b96",
+  "working_tree_reviewed": true,
+  "source_sha256": {
+    "src/pl_engine.v": "d3fab13a1c1c03e0ad24cb3216ffd1743e5d4ccdb4c477ae895dbb7239b005d1",
+    "src/pl_fifo.v": "d436b516ce8e3a370917fc9d0feab23643c2633bca21b0f106866f8843147773",
+    "src/pl_host.v": "69ad70cdc749c36bcf328c10bc70d84c8d9b79e1cdf53e412585eac1d64ccd1b",
+    "src/pl_store.v": "968cb15bc3a7dfa087c94b1ff8c52fb0d500de1262578f2fdf6c13253815ef0e",
+    "src/project.v": "cb8d9f656657895a6821cbf3fc91689590aa0ec13df1ad1e744ccd31cd2de938",
+    "tools/plasm.py": "632a07836c971248f4b7ca4140aaa40d2b44049b3a88f5f7c8d511aa74edbe7e",
+    "tools/plmodel.py": "c804423dde568d14b32114405becf283e38b6cb11d328697faab5ed2959189b0",
+    "tools/timing_check.py": "235aa4542710f8aaf5d5c8ccd1551acc16ea641c3eae7071a79640e08e5aa637",
+    "tools/differential.py": "4c079d719fa8ca5ad306d723c81671fed2226649318123ad04e0099b7df83509",
+    "host/protocol_lab.py": "c2b5b3ad79b64402b5f0682e63ef52dae8b5a645aa1139bad4b6a2054da41757",
+    "verification/fifo_formal.sv": "33b7b3f5426ed8242c3d2dc3f868b2c763bb5ab4ef0514ebbd12e8eca0b0f6e6",
+    "verification/formal.py": "8d0517ccbabfcd6e822b21e930136c945b5928e78a9ee43753dbfa88e78f48f1"
+  },
+  "reruns": {
+    "core": {
+      "status": "PASS",
+      "cases": 50,
+      "checks": 229
+    },
+    "top": {
+      "status": "PASS",
+      "checks": 244
+    },
+    "differential": {
+      "status": "PASS",
+      "cases": 60,
+      "cycles_compared": 29240
+    },
+    "toolchain": {
+      "status": "PASS",
+      "tests": 17
+    }
+  },
+  "limitations": [
+    "These are digital RTL/model checks, not physical qualification.",
+    "Compared cycles include idle cycles; no coverage completeness claim.",
+    "Formal runner inspected but current revised formal result not yet accepted by reviewer."
+  ]
+}

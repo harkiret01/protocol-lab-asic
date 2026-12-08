@@ -1,0 +1,9 @@
+{
+  "workload": "three-byte I2C write with stretching, ACK/NACK and explicit STOP",
+  "x_only_unrolled_words": 67,
+  "xy_nested_words": 37,
+  "words_saved": 30,
+  "physical_capacity_words": 64,
+  "x_only_fits": false,
+  "note": "Historical 64-word/AW6 comparison. X-only assembled with AW7 to measure size; final AW8 store fits both. Not a PPA measurement."
+}

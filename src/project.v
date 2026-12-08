@@ -1,11 +1,12 @@
 // Copyright (c) 2026 harkiret01
 // SPDX-License-Identifier: Apache-2.0
 `default_nettype none
-module tt_um_harkiret_protocol_lab #(parameter NUM_ENGINES=2, IMEM_AW=6) (
+module tt_um_harkiret_protocol_lab #(parameter NUM_ENGINES=2, IMEM_AW=8) (
  input wire [7:0] ui_in, output wire [7:0] uo_out,
  input wire [7:0] uio_in, output wire [7:0] uio_out,
  output wire [7:0] uio_oe, input wire ena, input wire clk, input wire rst_n
 );
+ // In the v1 host capacity field, zero encodes the full 256-word store.
  localparam [7:0] ENGINE_COUNT=NUM_ENGINES, PROGRAM_WORDS=(1<<IMEM_AW);
  (* async_reg = "true" *) reg [1:0] reset_sync;
  always @(posedge clk or negedge rst_n)

@@ -1,15 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 `timescale 1ns/1ps
 `default_nettype none
-module tb_core;
+module tb_core #(parameter integer IMEM_AW=6);
+  localparam integer DEPTH=1<<IMEM_AW, LAST=DEPTH-1;
   reg clk=0; always #5 clk=~clk;
   reg rst_n=0, start=0, stop=0;
-  reg [5:0] start_pc=0;
+  reg [IMEM_AW-1:0] start_pc=0;
   reg [7:0] owner=8'hff, od=0, pins_i=0;
   reg [23:0] time_i=0, time_seed=0;
-  wire [5:0] addr;
-  reg [31:0] data=0, mem[0:63];
-  reg valid=0, loaded[0:63];
+  wire [IMEM_AW-1:0] addr;
+  reg [31:0] data=0, mem[0:DEPTH-1];
+  reg valid=0, loaded[0:DEPTH-1];
   reg tx_valid=0, rx_full=0;
   reg [7:0] tx_data=0;
   wire tx_pop, rx_push, running, done, event_valid;
@@ -20,8 +21,8 @@ module tb_core;
   reg [3:0] kinds[0:255];
   reg [7:0] values[0:255], enables[0:255], received[0:255];
   reg [23:0] stamps[0:255], start_time;
-  integer i, guard;
-  pl_engine #(.IMEM_AW(6)) dut(
+  integer i, guard, sample_value, sample_bit;
+  pl_engine #(.IMEM_AW(IMEM_AW)) dut(
     .clk(clk),.rst_n(rst_n),.start_i(start),.stop_i(stop),.start_pc_i(start_pc),
     .owner_i(owner),.open_drain_i(od),.time_i(time_i),.pins_i(pins_i),
     .imem_addr_o(addr),.imem_data_i(data),.imem_valid_i(valid),
@@ -51,7 +52,7 @@ module tb_core;
   task fresh(input [23:0] seed); begin
     @(negedge clk); rst_n=0; start=0; stop=0; start_pc=0; owner=8'hff; od=0; pins_i=0;
     tx_valid=0; rx_full=0; tx_data=0; time_seed=seed;
-    for(i=0;i<64;i=i+1) begin mem[i]=32'hxxxxxxxx; loaded[i]=0; end
+    for(i=0;i<DEPTH;i=i+1) begin mem[i]=32'hxxxxxxxx; loaded[i]=0; end
     repeat(3) step(); @(negedge clk); rst_n=1; count=0; pops=0; pushes=0; cases=cases+1;
     check(oe===0 && !running,"reset releases all pins and stops engine");
   end endtask
@@ -67,8 +68,8 @@ module tb_core;
   initial begin
     fresh(0); launch(); finish_run(2);
     fresh(0); put(0,32'hf0000001); launch(); finish_run(1);
-    fresh(0); start_pc=63; put(63,32'hf0000000); launch(); finish_run(2);
-    fresh(0); put(0,32'h5000003f); launch(); finish_run(2);
+    fresh(0); start_pc=LAST; put(LAST,32'hf0000000); launch(); finish_run(2);
+    fresh(0); put(0,32'h50000000|LAST); launch(); finish_run(2);
     fresh(0); owner=1; put(0,32'h10020202); launch(); finish_run(3);
     fresh(0); put(0,32'h60000000); launch(); finish_run(1);
     fresh(0); put(0,32'h70000000); launch(); finish_run(1);
@@ -147,21 +148,35 @@ module tb_core;
     @(negedge clk);rst_n=0;step();check(!running && oe==0 && count==0,"reset wins on exact scheduled commit edge");
 
     // A non-retiring last word faults before any instruction side effect.
-    fresh(0);start_pc=63;put(63,32'h10010101);launch();finish_run(2);
+    fresh(0);start_pc=LAST;put(LAST,32'h10010101);launch();finish_run(2);
     check(count==1 && kinds[0]==15 && pins==0,"last-slot PINS has no output effect");
-    fresh(0);start_pc=63;put(63,32'h30000000);launch();finish_run(2);
+    fresh(0);start_pc=LAST;put(LAST,32'h30000000);launch();finish_run(2);
     check(count==1 && kinds[0]==15,"last-slot OUT has no output event");
-    fresh(0);start_pc=63;put(63,32'h80000000);launch();finish_run(2);check(pushes==0,"last-slot PUSH cannot consume RX capacity");
-    fresh(0);start_pc=63;tx_valid=1;tx_data=8'hff;put(63,32'h90000008);launch();finish_run(2);check(pops==0,"last-slot PULL cannot consume TX data");
-    fresh(0);start_pc=63;put(63,32'h70000008);launch();finish_run(2);check(count==1 && kinds[0]==15,"last-slot matched WAIT cannot emit success");
-    fresh(0);start_pc=63;put(63,32'h74000008);launch();finish_run(2);check(stamps[0]==start_time+2,"last-slot unmatched WAIT does not arm");
-    fresh(0);start_pc=63;put(63,32'hc0010101);launch();finish_run(2);
-    fresh(0);start_pc=61;put(61,32'hc0010101);put(62,32'hf0000000);put(63,32'hd0000020);launch();finish_run(2);
+    fresh(0);start_pc=LAST;put(LAST,32'h80000000);launch();finish_run(2);check(pushes==0,"last-slot PUSH cannot consume RX capacity");
+    fresh(0);start_pc=LAST;tx_valid=1;tx_data=8'hff;put(LAST,32'h90000008);launch();finish_run(2);check(pops==0,"last-slot PULL cannot consume TX data");
+    fresh(0);start_pc=LAST;put(LAST,32'h70000008);launch();finish_run(2);check(count==1 && kinds[0]==15,"last-slot matched WAIT cannot emit success");
+    fresh(0);start_pc=LAST;put(LAST,32'h74000008);launch();finish_run(2);check(stamps[0]==start_time+2,"last-slot unmatched WAIT does not arm");
+    fresh(0);start_pc=LAST;put(LAST,32'hc0010101);launch();finish_run(2);
+    fresh(0);start_pc=LAST-2;put(LAST-2,32'hc0010101);put(LAST-1,32'hf0000000);put(LAST,32'hd0000020);launch();finish_run(2);
     check(count==1 && kinds[0]==15 && oe==0,"last-slot COMMIT cannot arm staged action");
-    fresh(0);start_pc=63;put(63,32'h60000008);launch();finish_run(2);check(stamps[0]==start_time+2,"last-slot DELAY does not arm");
-    fresh(0);start_pc=63;put(63,32'h51000000);launch();finish_run(2);
-    fresh(0);start_pc=63;put(63,32'h50000000);put(0,0);launch();finish_run(0);check(stamps[0]==start_time+4,"taken last-slot JMP is legal");
-    fresh(0);start_pc=63;put(63,0);launch();finish_run(0);check(stamps[0]==start_time+2,"last-slot HALT is legal");
+    fresh(0);start_pc=LAST;put(LAST,32'h60000008);launch();finish_run(2);check(stamps[0]==start_time+2,"last-slot DELAY does not arm");
+    fresh(0);start_pc=LAST;put(LAST,32'h51000000);launch();finish_run(2);
+    fresh(0);start_pc=LAST;put(LAST,32'h50000000);put(0,0);launch();finish_run(0);check(stamps[0]==start_time+4,"taken last-slot JMP is legal");
+    fresh(0);start_pc=LAST;put(LAST,0);launch();finish_run(0);check(stamps[0]==start_time+2,"last-slot HALT is legal");
+    for(sample_value=0;sample_value<256;sample_value=sample_value+1)begin
+      fresh(0);put(0,32'h22000000|sample_value);put(1,32'hf200005a);put(2,32'hf1000000);
+      put(3,32'h21000008);put(4,32'h30000000);put(5,32'h51000004);put(6,32'h80000000);put(7,0);
+      launch();finish_run(0);
+      check(pushes==1 && received[0]==(sample_value^8'h5a),"XOR transforms every input byte while preserving ISR for PUSH");
+      check(count==10,"MOV-driven output contains eight bits, PUSH and HALT");
+      for(sample_bit=0;sample_bit<8;sample_bit=sample_bit+1)
+        check(values[sample_bit][0]==(((sample_value^8'h5a)>>sample_bit)&1),"MOV transfers every transformed ISR bit to OSR without destructive read");
+    end
+    fresh(0);put(0,32'hf1000001);launch();finish_run(1);
+    fresh(0);put(0,32'hf2000100);launch();finish_run(1);
+    fresh(0);put(0,32'hf3000000);launch();finish_run(1);
+    fresh(0);start_pc=LAST;put(LAST,32'hf1000000);launch();finish_run(2);
+    fresh(0);start_pc=LAST;put(LAST,32'hf2000001);launch();finish_run(2);
     $display("PASS tb_core cases=%0d checks=%0d",cases,checks); $finish;
   end
   initial begin #2000000; $fatal(1,"core test watchdog"); end

@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "captured_at_utc": "2026-12-08T09:07:18.371514+00:00",
+  "git_commit": "3b87b05b738e62103995470f655c4d218d6407fb",
+  "git_dirty": true,
+  "source_sha256": "da6e921393f68da8204732aaf8f0c628bce2a478f46eac4da0a7c7d2d33ae2c0",
+  "source_files": {
+    ".github/workflows/docs.yaml": "df36a09d732ccbade3637c4515f4340d6d82741ac75c8d6116b0f1bb3a53628f",
+    ".github/workflows/fpga.yaml": "1c7d7fbb5b8d1706fe80b69149b7614f3a927bbd64310169e3415de96e7da439",
+    ".github/workflows/gds.yaml": "b9ea539043f01fdc28c77696d76d887b0bad23a4b33d05263c040d57e9c20b82",
+    ".github/workflows/test.yaml": "edb54b69317d4830de499f0689340234921310b1fada2ce82cebb02c9e4dabfe",
+    "info.yaml": "211ce1f66ece8802aafc704df3a3c834072f7de1e6e0111c84ff043a85b82f3c",
+    "physical/manifest.py": "ab0204e82fd846daa0b079e3b7487b97a32770fa10065b105bee10a7f9af6a8c",
+    "physical/README.md": "6e1351bf34a30ffa990a4f5409b6858983f82770750b0ba496ee8ab5416b441c",
+    "physical/requirements.txt": "01e08410080741c1f164e3b7459ea15db5966cef6629bfeb2691175f269efd00",
+    "physical/run_synthesis.py": "0da1397c818d338db3c40d47aebaf557aa797bb18cc1a6a2ace44ed7d6a44eb5",
+    "physical/toolchain.lock.json": "79dea9ffe4c66839e9df5e11ce475bbab51dde881d8c1ada194fdd905df9f945",
+    "src/config.json": "8b0f853de393ee3c695cad145750b4cce5390c263786de88e098f74258a4e165",
+    "src/project.v": "12a9f357046260ef83731e20f3c35ecc0bf698292d306e0ef080bc09ea783983",
+    "test/Makefile": "7d6963465c5d2355e9ebc7199a368fe5784cb5c16520742769877885381bb8f3",
+    "test/README.md": "c3d13c91bb601c2e8e96473a4f01f8d6ddc8eaa4a3b4addc66bd9003a579e4a7",
+    "test/requirements.txt": "3e435428d7dc9d0dc069947e0e724cbf262f4ca04eb262d92ba06d08ba090bb6",
+    "test/tb.gtkw": "b1edf502c5a33cf020c04e810ae73e9927e24c88ab1cb0beedce8fd7685efb54",
+    "test/tb.v": "c31937e7fb201173b603ae801ddc9ae9516308eba49ccbc2a89c5db23e1fa0c7",
+    "test/test.py": "9b8aa47ea45cc326002981ae2b8f5a18da43cb2c6e9ad0091d83d3e7c321b56d"
+  },
+  "expected_toolchain": {
+    "schema_version": 1,
+    "observed_on": "2026-12-08",
+    "template": {
+      "repository": "https://github.com/TinyTapeout/ttihp-verilog-template",
+      "commit": "3b87b05b738e62103995470f655c4d218d6407fb"
+    },
+    "gds_action": {
+      "repository": "https://github.com/TinyTapeout/tt-gds-action",
+      "release": "ttihp27a",
+      "commit": "47edc746f66142efc408d7f4a3a4a293fe3c8846"
+    },
+    "support_tools": {
+      "repository": "https://github.com/TinyTapeout/tt-support-tools",
+      "commit": "79afbe46fc267e44c38d2e36814ee03293078acb"
+    },
+    "librelane": "3.1.0.dev8",
+    "pdk": "ihp-sg13cmos5l",
+    "precheck_pdk_revision": "e73adb4045731ddec21634146d536380057f6a26",
+    "pdk_revision_note": "The official precheck action selects this revision. Record the actual build revision from tt_submission/pdk.json; an expected pin is not evidence of a completed build.",
+    "sram_reference": {
+      "repository": "https://github.com/TinyTapeout/ttihp-cmos5l-sram-example",
+      "commit": "15ac9bc8560384d1ca7b24e5df0b7b82357d98db",
+      "implemented_in_baseline": false
+    }
+  },
+  "actual_build_pdk": null,
+  "build_files": {},
+  "host": {
+    "python": "3.13.7",
+    "platform": "Windows-11-10.0.26300-SP0"
+  },
+  "ci": {
+    "GITHUB_SHA": null,
+    "GITHUB_RUN_ID": null,
+    "GITHUB_RUN_ATTEMPT": null
+  },
+  "interpretation": "Provenance only. File presence or hashing does not establish functional, timing, or precheck success. Runtime protocol assumptions are separate from SDC constraints."
+}

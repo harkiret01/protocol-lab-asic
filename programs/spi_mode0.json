@@ -113,7 +113,7 @@
     }
   ],
   "words": 18,
-  "address_width": 6,
+  "address_width": 8,
   "owner": 11,
   "open_drain": 0,
   "tx_bytes": 1,
@@ -128,7 +128,7 @@
     60
   ],
   "electrical_note": "External CS pull-up and SCLK idle bias needed after HALT releases OE",
-  "padded_words": 64,
+  "padded_words": 256,
   "clock_hz": 40000000,
   "status": "generated; consult verification evidence for tested capabilities"
 }

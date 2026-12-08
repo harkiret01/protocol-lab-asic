@@ -7,7 +7,7 @@ metastability, or host transport. One step is one global clock edge.
 from __future__ import annotations
 from collections import deque
 from dataclasses import dataclass
-from plasm import decode, AssemblyError, validate_aw
+from plasm import decode, AssemblyError, validate_aw, DEFAULT_AW
 
 MASK = (1 << 24)-1
 HALF = 1 << 23
@@ -22,7 +22,7 @@ class Event:
     oe: int
 
 class Machine:
-    def __init__(self, words, *, aw=6, owner=255, open_drain=0, time_base=0, valid=None):
+    def __init__(self, words, *, aw=DEFAULT_AW, owner=255, open_drain=0, time_base=0, valid=None):
         validate_aw(aw)
         self.words = list(words)
         if len(self.words)>1<<aw:
@@ -169,6 +169,10 @@ class Machine:
             if not self.drive(d["mask"],d["value"],d["enable"]): return
         elif op=="LDI":
             setattr(self,("osr","x","isr","y")[d["reg"]],d["value"])
+        elif op=="MOV":
+            self.osr=self.isr
+        elif op=="XOR":
+            self.isr^=d["value"]
         elif op=="OUT":
             bit=(self.osr>>(7 if d["msb"] else 0))&1
             mask=1<<d["pin"]

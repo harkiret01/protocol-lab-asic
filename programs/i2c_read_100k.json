@@ -398,7 +398,7 @@
     }
   ],
   "words": 64,
-  "address_width": 6,
+  "address_width": 8,
   "owner": 3,
   "open_drain": 3,
   "tx_bytes": 3,
@@ -426,7 +426,7 @@
     "multi-byte read",
     "electrical compliance claim"
   ],
-  "padded_words": 64,
+  "padded_words": 256,
   "clock_hz": 40000000,
   "status": "generated; consult verification evidence for tested capabilities"
 }

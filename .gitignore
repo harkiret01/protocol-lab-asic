@@ -19,3 +19,8 @@ evidence/synthesis/synthesis.log
 evidence/synthesis/synthesis.ys
 physical/tt/
 artifacts/
+evidence/ppa/**/netlist.v
+evidence/ppa/**/synthesis.log
+evidence/ppa/**/synthesis.ys
+evidence/**/memory*.vvp
+evidence/**/*.vvp

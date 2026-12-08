@@ -1,0 +1,32 @@
+{
+  "tool": "Yosys 0.71+211 bc7e35f27",
+  "flow": "read_verilog <source>; synth -top pl_engine; check; stat -json",
+  "address_width": 6,
+  "variants": [
+    {
+      "variant": "baseline",
+      "source": "pl_engine_baseline.v",
+      "sha256": "d3fab13a1c1c03e0ad24cb3216ffd1743e5d4ccdb4c477ae895dbb7239b005d1",
+      "generic_cells": 3482,
+      "flip_flops": 200,
+      "synthesis_check": "PASS"
+    },
+    {
+      "variant": "mov",
+      "source": "pl_engine_mov.v",
+      "sha256": "56fff114ac38924d6052295cb393d90c1291c9f714624d0ee992a5158d0db03a",
+      "generic_cells": 3518,
+      "flip_flops": 200,
+      "synthesis_check": "PASS"
+    },
+    {
+      "variant": "mov_xor",
+      "source": "pl_engine_mov_xor.v",
+      "sha256": "3bfeeca07c5851a8c62b000ce24fe081af7e30b25337bdbc121a36afa1665ab6",
+      "generic_cells": 3613,
+      "flip_flops": 200,
+      "synthesis_check": "PASS"
+    }
+  ],
+  "limitations": "Generic Boolean mapping; not IHP cell area, power, or post-route timing. Sources are comparison artifacts excluded from chip source manifest."
+}

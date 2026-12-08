@@ -55,7 +55,7 @@ class ProtocolLab:
     def identify(self):
         r=self.request(0)
         if r.data!=0x504c0001: raise RuntimeError("unsupported Protocol Lab host/ISA version")
-        return {"engines":r.info>>8,"program_words":r.info&255,"version":r.data}
+        return {"engines":r.info>>8,"program_words":(r.info&255) or 256,"version":r.data}
 
     def stop(self,engine):self.request(5,engine)
     def start(self,engine):self.request(4,engine)
@@ -64,10 +64,12 @@ class ProtocolLab:
         value=self.request(6,engine).data
         return {"fault":value>>24,"rx_level":(value>>16)&255,"tx_level":(value>>8)&255,
                 "running":bool(value&1),"rx_available":bool(value&2),"tx_full":bool(value&4),
-                "trace_full":bool(value&8),"trace_loss":bool(value&16)}
+                "trace_full":bool(value&8),"trace_loss":bool(value&16),"host_error":bool(value&32)}
 
     def load(self,engine,words,owner=0,open_drain=0):
         words=list(words)
+        if any(type(w) is not int or not 0<=w<1<<32 for w in words):
+            raise ValueError("every instruction must be an unsigned 32-bit integer")
         capacity=self.identify()["program_words"]
         if not words or len(words)>capacity:raise ValueError(f"program must contain 1..{capacity} words")
         if not 0<=owner<256 or not 0<=open_drain<256 or open_drain&~owner:

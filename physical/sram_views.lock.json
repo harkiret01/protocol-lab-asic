@@ -1,0 +1,42 @@
+{
+  "pdk_revision": "e73adb4045731ddec21634146d536380057f6a26",
+  "macro": "RM_IHPSG13_1P_256x32_c2_bm_bist",
+  "cm5l_note": "sg13cmos5l_sram links to sg13g2_sram at this PDK revision; all views are unmodified.",
+  "files": {
+    "RM_IHPSG13_1P_256x32_c2_bm_bist.gds": {
+      "url": "https://raw.githubusercontent.com/IHP-GmbH/IHP-Open-PDK/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13g2/libs.ref/sg13g2_sram/gds/RM_IHPSG13_1P_256x32_c2_bm_bist.gds",
+      "sha256": "e77a4d177e02541fe6c58351008455f9a05a715b504f8e318599f3d41bf5f959",
+      "bytes": 473832
+    },
+    "RM_IHPSG13_1P_256x32_c2_bm_bist.lef": {
+      "url": "https://raw.githubusercontent.com/IHP-GmbH/IHP-Open-PDK/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13g2/libs.ref/sg13g2_sram/lef/RM_IHPSG13_1P_256x32_c2_bm_bist.lef",
+      "sha256": "2f1e886f5c363d743da550c5d255b9f31dd62569dda1405a64e2c90b2278127f",
+      "bytes": 130482
+    },
+    "RM_IHPSG13_1P_256x32_c2_bm_bist.v": {
+      "url": "https://raw.githubusercontent.com/IHP-GmbH/IHP-Open-PDK/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13g2/libs.ref/sg13g2_sram/verilog/RM_IHPSG13_1P_256x32_c2_bm_bist.v",
+      "sha256": "074beaf0e84f5ed4f770b2304cf1907a2252ac20d550b8a219c7df1278687bb2",
+      "bytes": 7504
+    },
+    "RM_IHPSG13_1P_256x32_c2_bm_bist_fast_1p32V_m55C.lib": {
+      "url": "https://raw.githubusercontent.com/IHP-GmbH/IHP-Open-PDK/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13g2/libs.ref/sg13g2_sram/lib/RM_IHPSG13_1P_256x32_c2_bm_bist_fast_1p32V_m55C.lib",
+      "sha256": "c46525af05ae9c0b99ee9dda0c43a9dffb17b90762e654d635c432d1ad89bb27",
+      "bytes": 48997
+    },
+    "RM_IHPSG13_1P_256x32_c2_bm_bist_slow_1p08V_125C.lib": {
+      "url": "https://raw.githubusercontent.com/IHP-GmbH/IHP-Open-PDK/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13g2/libs.ref/sg13g2_sram/lib/RM_IHPSG13_1P_256x32_c2_bm_bist_slow_1p08V_125C.lib",
+      "sha256": "8ab1090ecf527bc71f0c4dc8db05b833e0f9960b4bdb94f3b0351533463b79a2",
+      "bytes": 49077
+    },
+    "RM_IHPSG13_1P_256x32_c2_bm_bist_typ_1p20V_25C.lib": {
+      "url": "https://raw.githubusercontent.com/IHP-GmbH/IHP-Open-PDK/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13g2/libs.ref/sg13g2_sram/lib/RM_IHPSG13_1P_256x32_c2_bm_bist_typ_1p20V_25C.lib",
+      "sha256": "5592828b5fbce6d368f870ce725ebe9e14d980061a535604e8ad9ada68b219c6",
+      "bytes": 49064
+    },
+    "RM_IHPSG13_1P_core_behavioral_bm_bist.v": {
+      "url": "https://raw.githubusercontent.com/IHP-GmbH/IHP-Open-PDK/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13g2/libs.ref/sg13g2_sram/verilog/RM_IHPSG13_1P_core_behavioral_bm_bist.v",
+      "sha256": "d0a6258f8e9c93d1d5b1f78c0a1d66f30d28b1ad8037e5e07f53d1a4e3670b12",
+      "bytes": 3951
+    }
+  }
+}

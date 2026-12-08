@@ -25,6 +25,7 @@ jobs:
 
       - name: Run tests
         run: |
+          python physical/fetch_sram_views.py --models-only
           python -m unittest discover -s tools -p test_toolchain.py -v
           python verification/run.py --suite all
           cd test
@@ -48,3 +49,4 @@ jobs:
             test/tb.fst
             test/results.xml
             test/output/*
+            build/verification/*.json

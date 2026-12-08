@@ -1,16 +1,16 @@
 # Physical implementation
 
-The initial target is 40 MHz, 8x4 tiles, IHP SG13CMOS5L. The initial program stores are two synchronous-read 64x32 flip-flop arrays. These are design choices awaiting measured area and post-route timing, not completed sign-off.
+The target is 40 MHz, 8x4 tiles, IHP SG13CMOS5L. The current physical candidate uses two supported 256x32 IHP SRAM macros with separate validity bits. A single-port-compatible flip-flop backend remains available for ordinary native simulation. The original physical experiment used two 64-word flop stores. Both versions still require their own source-bound post-route and precheck evidence; no configuration file establishes sign-off.
 
 ## Fast screening
 
 Install the small Python dependency with `python -m pip install -r physical/requirements.txt`. With Yosys on PATH, run:
 
 ```text
-python physical/run_synthesis.py
+python physical/run_synthesis.py --engines 2 --imem-aw 6
 ```
 
-Use `--yosys PATH` for a portable executable. The script stores a log, netlist, generic cell statistics and a source-hashed manifest under `evidence/synthesis`. Generic cell counts are not IHP area. `--liberty PATH` enables a characterized-library mapping experiment, which still is not placement/routing or sign-off.
+This explicit command screens the historical64-word flop configuration. Use `--yosys PATH` for a portable executable. The script stores a log, netlist, generic cell statistics and a source-hashed manifest under `evidence/synthesis`. Generic cell counts are not IHP area. `--liberty PATH` enables a characterized-library mapping experiment, which still is not placement/routing or sign-off. The integrated SRAM candidate requires `--imem-aw 8 --define PL_USE_IHP_SRAM --define SIM` and its actual `--macro-liberty` in addition to the standard-cell library. See `ppa_results.md` for matched comparisons.
 
 ## Official implementation and precheck
 
@@ -47,9 +47,15 @@ The default template constraints remain in use until a justified replacement is 
 
 ## SRAM decision gate
 
-The [official SRAM example](https://github.com/TinyTapeout/ttihp-cmos5l-sram-example) is a reference, not an instantiated part of this baseline. Its macro is `RM_IHPSG13_1P_256x16_c2_bm_bist`. A 32-bit store needs an appropriate supported macro or multiple instances; no automatic array inference is assumed.
+The current candidate instantiates `RM_IHPSG13_1P_256x32_c2_bm_bist` explicitly, using the [official SRAM example](https://github.com/TinyTapeout/ttihp-cmos5l-sram-example) for its PDN integration. The example's 16-bit macro was not substituted with an invented LEF. Actual 32-bit GDS, LEF, all three timing libraries and both functional-model files are checksum pinned in `sram_views.lock.json`.
 
-Before adding SRAM, obtain its actual Verilog, Liberty, LEF and GDS views; verify read/write polarity and latency, byte masks, `A_DLY`, inactive BIST pins, host-versus-fetch exclusion and validity after reset. The example requires both supply rails, matching physical views and its `ExtendPowerStripes` integration step. Do not copy macro-specific DRC/PDN exceptions into the flip-flop baseline. A macro-backed candidate must independently pass power connectivity, LVS, timing and precheck.
+The real PDK functional model passed the 64-word and 256-word memory-interface tests. The integrated candidate has mapped-area evidence in `evidence/ppa`; see `ppa_results.md` for its exact scope. Physical power connectivity, LVS, timing and precheck remain independent gates. The variant's `acceptance.md` explains each inherited intermediate checker exception. The added `Project.AuditSramPower` runs fatal power-grid checks on the routed database, after final timing analysis, and verifies both SRAM supply rails plus ground. The separate official precheck must pass full KLayout DRC on the exact final GDS.
+
+Fetch checksum-pinned models with `python physical/fetch_sram_views.py --models-only`.
+For native real-macro testing compile with `SIM`, `FUNCTIONAL` and
+`PL_USE_IHP_SRAM`, including both downloaded model files. A synthesis blackbox
+is never an acceptable simulation model. `physical/memory_experiment.py` reruns
+the standalone tests and area comparisons with explicit local PDK views.
 
 ## Initial local environment findings
 

@@ -1,0 +1,417 @@
+// SPDX-License-Identifier: Apache-2.0
+// ISA and every clock-edge convention are specified in docs/architecture.md.
+`default_nettype none
+module pl_engine #(
+    parameter integer IMEM_AW = 6
+) (
+    input  wire clk,
+    input  wire rst_n,
+    input  wire start_i,
+    input  wire stop_i,
+    input  wire [IMEM_AW-1:0] start_pc_i,
+    input  wire [7:0] owner_i,
+    input  wire [7:0] open_drain_i,
+    input  wire [23:0] time_i,
+    input  wire [7:0] pins_i,
+    output wire [IMEM_AW-1:0] imem_addr_o,
+    input  wire [31:0] imem_data_i,
+    input  wire imem_valid_i,
+    input  wire tx_valid_i,
+    input  wire [7:0] tx_data_i,
+    output wire tx_pop_o,
+    input  wire rx_full_i,
+    output wire rx_push_o,
+    output wire [7:0] rx_data_o,
+    output reg [7:0] pins_o,
+    output reg [7:0] oe_o,
+    output wire running_o,
+    output reg done_o,
+    output reg [7:0] fault_o,
+    output reg event_valid_o,
+    output reg [3:0] event_kind_o,
+    output reg [7:0] event_data_o,
+    output reg [23:0] event_time_o
+);
+    localparam [2:0] IDLE=0, FETCH=1, EXEC=2, DELAYING=3,
+                     WAITING_PIN=4, WAITING_TX=5, SCHEDULED=6;
+    reg [2:0] state;
+    reg [IMEM_AW-1:0] pc;
+    reg [7:0] osr, isr, loop_count, loop_count_y;
+    reg [7:0] owner, open_drain;
+    reg [23:0] anchor, deadline;
+    reg anchor_valid;
+    reg [7:0] staged_mask, staged_value, staged_oe;
+    reg staged_valid, scheduled_commit;
+    reg [1:0] wait_mode;
+    reg [2:0] wait_pin;
+    reg wait_previous;
+
+    wire [3:0] opcode = imem_data_i[31:28];
+    wire [7:0] mask = imem_data_i[23:16];
+    wire [7:0] value = imem_data_i[15:8];
+    wire [7:0] enables = imem_data_i[7:0];
+    wire [2:0] bit_pin = imem_data_i[2:0];
+    wire [23:0] interval = {1'b0,imem_data_i[22:0]};
+    wire [23:0] target = anchor + interval;
+    wire [23:0] target_distance = target - time_i;
+    wire [23:0] anchor_age = time_i - anchor;
+    wire osr_bit = imem_data_i[27] ? osr[7] : osr[0];
+    wire [7:0] updated_pins = (pins_o & ~mask) |
+                                      (value & ~open_drain & mask);
+    wire [7:0] committed_pins = (pins_o & ~staged_mask) |
+                          (staged_value & ~open_drain & staged_mask);
+    wire current_wait_pin = pins_i[wait_pin];
+    reg instruction_legal;
+    reg wait_match;
+    reg branch_taken;
+    // Reserve the final physical slot for a terminal instruction or a taken
+    // branch. Check before *all* effects, including combinational FIFO pulses.
+    wire execution_eligible = !(&pc) || opcode == 4'h0 ||
+                              (opcode == 4'h5 && branch_taken);
+
+    assign running_o = (state != IDLE);
+    assign imem_addr_o = pc;
+    assign rx_data_o = isr;
+    // These are acceptance pulses, not requests: the receiving FIFO samples them
+    // on the same rising edge that updates the engine's architectural state.
+    assign tx_pop_o = rst_n && !stop_i && !start_i && tx_valid_i &&
+        ((state == WAITING_TX) || (state == EXEC && imem_valid_i &&
+                    instruction_legal && execution_eligible && opcode == 4'h9));
+    assign rx_push_o = rst_n && !stop_i && !start_i && !rx_full_i &&
+        state == EXEC && imem_valid_i && instruction_legal &&
+        execution_eligible && opcode == 4'h8;
+
+    always @* begin
+        instruction_legal = 1'b0;
+        case (opcode)
+            4'h0,4'h8,4'ha,4'he:
+                instruction_legal = (imem_data_i[27:0] == 0);
+            4'h1,4'hc:
+                instruction_legal = (imem_data_i[27:24] == 0);
+            4'h2:
+                instruction_legal = (imem_data_i[27:26] == 0) &&
+                    (imem_data_i[23:8] == 0);
+            4'h3,4'h4:
+                instruction_legal = (imem_data_i[26:3] == 0);
+            4'h5:
+                instruction_legal = (imem_data_i[27:24] <= 6) &&
+                    (imem_data_i[20:IMEM_AW] == 0) &&
+                    ((imem_data_i[27:24] == 2) ||
+                     (imem_data_i[27:24] == 3) || imem_data_i[23:21] == 0);
+            4'h6,4'h9,4'hb,4'hd:
+                instruction_legal = (imem_data_i[27:23] == 0) &&
+                                    (imem_data_i[22:0] != 0);
+            4'h7:
+                instruction_legal = (imem_data_i[22:0] != 0);
+            4'hf: begin
+                case (imem_data_i[27:24])
+                    0,1: instruction_legal = (imem_data_i[23:0] == 0);
+                    2: instruction_legal = (imem_data_i[23:8] == 0);
+                    default: instruction_legal = 1'b0;
+                endcase
+            end
+            default: instruction_legal = 1'b0;
+        endcase
+        case (wait_mode)
+            0: wait_match = !current_wait_pin;
+            1: wait_match = current_wait_pin;
+            2: wait_match = !wait_previous && current_wait_pin;
+            3: wait_match = wait_previous && !current_wait_pin;
+            default: wait_match = 1'b0;
+        endcase
+        case (imem_data_i[27:24])
+            0: branch_taken = 1'b1;
+            1: branch_taken = (loop_count > 1);
+            2: branch_taken = !pins_i[imem_data_i[23:21]];
+            3: branch_taken = pins_i[imem_data_i[23:21]];
+            4: branch_taken = (isr == 0);
+            5: branch_taken = (isr != 0);
+            6: branch_taken = (loop_count_y > 1);
+            default: branch_taken = 1'b0;
+        endcase
+    end
+
+    task emit_event;
+        input [3:0] kind;
+        input [7:0] data;
+        begin
+            event_valid_o <= 1'b1;
+            event_kind_o <= kind;
+            event_data_o <= data;
+            event_time_o <= time_i;
+        end
+    endtask
+
+    task fail;
+        input [7:0] reason;
+        begin
+            state <= IDLE;
+            fault_o <= reason;
+            oe_o <= 0;
+            staged_valid <= 1'b0;
+            scheduled_commit <= 1'b0;
+            emit_event(4'hf, reason);
+        end
+    endtask
+
+    task advance;
+        begin
+            if (&pc) begin
+                fail(8'd2);
+            end else begin
+                pc <= pc + 1'b1;
+                state <= FETCH;
+            end
+        end
+    endtask
+
+    task commit_staged;
+        begin
+            pins_o <= committed_pins;
+            oe_o <= (oe_o & ~staged_mask) |
+                (staged_oe & ~(open_drain & staged_value) & staged_mask);
+            staged_valid <= 1'b0;
+            scheduled_commit <= 1'b0;
+            emit_event(4'h1,committed_pins);
+        end
+    endtask
+
+    always @(posedge clk) begin
+        if (!rst_n) begin
+            state <= IDLE;
+            pc <= 0;
+            osr <= 0;
+            isr <= 0;
+            loop_count <= 0;
+            loop_count_y <= 0;
+            owner <= 0;
+            open_drain <= 0;
+            anchor <= 0;
+            deadline <= 0;
+            anchor_valid <= 0;
+            staged_mask <= 0;
+            staged_value <= 0;
+            staged_oe <= 0;
+            staged_valid <= 0;
+            scheduled_commit <= 0;
+            wait_mode <= 0;
+            wait_pin <= 0;
+            wait_previous <= 0;
+            pins_o <= 0;
+            oe_o <= 0;
+            done_o <= 0;
+            fault_o <= 0;
+            event_valid_o <= 0;
+            event_kind_o <= 0;
+            event_data_o <= 0;
+            event_time_o <= 0;
+        end else begin
+            done_o <= 1'b0;
+            event_valid_o <= 1'b0;
+            // Sticky expiration avoids accepting an ancient anchor after a wrap.
+            if (running_o && anchor_age[23]) anchor_valid <= 1'b0;
+            if (stop_i) begin
+                state <= IDLE;
+                oe_o <= 0;
+                staged_valid <= 1'b0;
+                scheduled_commit <= 1'b0;
+            end else if (start_i) begin
+                if (running_o) begin
+                    fail(8'd10);
+                end else begin
+                    pc <= start_pc_i;
+                    state <= FETCH;
+                    osr <= 0;
+                    isr <= 0;
+                    loop_count <= 0;
+                    loop_count_y <= 0;
+                    owner <= owner_i;
+                    open_drain <= open_drain_i;
+                    anchor <= time_i;
+                    anchor_valid <= 1'b1;
+                    pins_o <= 0;
+                    oe_o <= 0;
+                    fault_o <= 0;
+                    staged_valid <= 1'b0;
+                    scheduled_commit <= 1'b0;
+                end
+            end else begin
+                case (state)
+                    IDLE: begin end
+                    FETCH: state <= EXEC;
+                    EXEC: begin
+                        if (!imem_valid_i) begin
+                            fail(8'd2);
+                        end else if (!instruction_legal) begin
+                            fail(8'd1);
+                        end else if (!execution_eligible) begin
+                            fail(8'd2);
+                        end else begin
+                            case (opcode)
+                                4'h0: begin
+                                    state <= IDLE;
+                                    oe_o <= 0;
+                                    staged_valid <= 1'b0;
+                                    scheduled_commit <= 1'b0;
+                                    done_o <= 1'b1;
+                                    emit_event(4'h5,0);
+                                end
+                                4'h1: begin
+                                    if (|(mask & ~owner)) fail(8'd3);
+                                    else begin
+                                        pins_o <= updated_pins;
+                                        oe_o <= (oe_o & ~mask) |
+                                            (enables & ~(open_drain & value) & mask);
+                                        emit_event(4'h1,updated_pins);
+                                        advance;
+                                    end
+                                end
+                                4'h2: begin
+                                    case (imem_data_i[25:24])
+                                        0: osr <= imem_data_i[7:0];
+                                        1: loop_count <= imem_data_i[7:0];
+                                        2: isr <= imem_data_i[7:0];
+                                        3: loop_count_y <= imem_data_i[7:0];
+                                        default: begin end
+                                    endcase
+                                    advance;
+                                end
+                                4'h3: begin
+                                    if (!owner[bit_pin]) fail(8'd3);
+                                    else begin
+                                        pins_o[bit_pin] <= osr_bit && !open_drain[bit_pin];
+                                        oe_o[bit_pin] <= !(open_drain[bit_pin] && osr_bit);
+                                        osr <= imem_data_i[27] ? {osr[6:0],1'b0} : {1'b0,osr[7:1]};
+                                        emit_event(4'h1,(pins_o & ~(8'b1 << bit_pin)) |
+                                            (({7'b0,osr_bit && !open_drain[bit_pin]}) << bit_pin));
+                                        advance;
+                                    end
+                                end
+                                4'h4: begin
+                                    isr <= imem_data_i[27] ? {isr[6:0],pins_i[bit_pin]} :
+                                                                    {pins_i[bit_pin],isr[7:1]};
+                                    advance;
+                                end
+                                4'h5: begin
+                                    if (imem_data_i[27:24] == 1)
+                                        loop_count <= (loop_count > 1) ? loop_count - 1'b1 : 0;
+                                    if (imem_data_i[27:24] == 6)
+                                        loop_count_y <= (loop_count_y > 1) ? loop_count_y - 1'b1 : 0;
+                                    if (branch_taken) begin
+                                        pc <= imem_data_i[IMEM_AW-1:0];
+                                        state <= FETCH;
+                                    end else advance;
+                                end
+                                4'h6: begin
+                                    deadline <= time_i + interval;
+                                    state <= DELAYING;
+                                end
+                                4'h7: begin
+                                    if ((imem_data_i[27:26] == 0 && !pins_i[imem_data_i[25:23]]) ||
+                                        (imem_data_i[27:26] == 1 && pins_i[imem_data_i[25:23]])) begin
+                                        anchor <= time_i;
+                                        anchor_valid <= 1'b1;
+                                        emit_event(4'h2,pins_i);
+                                        advance;
+                                    end else begin
+                                        wait_mode <= imem_data_i[27:26];
+                                        wait_pin <= imem_data_i[25:23];
+                                        wait_previous <= pins_i[imem_data_i[25:23]];
+                                        deadline <= time_i + interval;
+                                        state <= WAITING_PIN;
+                                    end
+                                end
+                                4'h8: begin
+                                    if (rx_full_i) fail(8'd5);
+                                    else begin
+                                        emit_event(4'h3,isr);
+                                        isr <= 0;
+                                        advance;
+                                    end
+                                end
+                                4'h9: begin
+                                    if (tx_valid_i) begin
+                                        osr <= tx_data_i;
+                                        emit_event(4'h4,tx_data_i);
+                                        advance;
+                                    end else begin
+                                        deadline <= time_i + interval;
+                                        state <= WAITING_TX;
+                                    end
+                                end
+                                4'ha: begin
+                                    anchor <= time_i;
+                                    anchor_valid <= 1'b1;
+                                    advance;
+                                end
+                                4'hb,4'hd: begin
+                                    if (opcode == 4'hd && !staged_valid) fail(8'd8);
+                                    else if (!anchor_valid || anchor_age[23]) fail(8'd11);
+                                    else if (target_distance[23]) fail(8'd7);
+                                    else if (target_distance == 0) begin
+                                        anchor <= target;
+                                        anchor_valid <= 1'b1;
+                                        if (opcode == 4'hd) commit_staged;
+                                        advance;
+                                    end else begin
+                                        deadline <= target;
+                                        scheduled_commit <= (opcode == 4'hd);
+                                        state <= SCHEDULED;
+                                    end
+                                end
+                                4'hc: begin
+                                    if (staged_valid) fail(8'd9);
+                                    else if (|(mask & ~owner)) fail(8'd3);
+                                    else begin
+                                        staged_mask <= mask;
+                                        staged_value <= value;
+                                        staged_oe <= enables;
+                                        staged_valid <= 1'b1;
+                                        advance;
+                                    end
+                                end
+                                4'he: begin isr <= pins_i; advance; end
+                                4'hf: begin
+                                    case (imem_data_i[27:24])
+                                        1: osr <= isr;
+                                        2: isr <= isr ^ imem_data_i[7:0];
+                                        default: begin end
+                                    endcase
+                                    advance;
+                                end
+                                default: fail(8'd1);
+                            endcase
+                        end
+                    end
+                    DELAYING: if (time_i == deadline) advance;
+                    WAITING_PIN: begin
+                        wait_previous <= current_wait_pin;
+                        if (wait_match) begin
+                            anchor <= time_i;
+                            anchor_valid <= 1'b1;
+                            emit_event(4'h2,pins_i);
+                            advance;
+                        end else if (time_i == deadline) fail(8'd4);
+                    end
+                    WAITING_TX: begin
+                        if (tx_valid_i) begin
+                            osr <= tx_data_i;
+                            emit_event(4'h4,tx_data_i);
+                            advance;
+                        end else if (time_i == deadline) fail(8'd6);
+                    end
+                    SCHEDULED: begin
+                        if (time_i == deadline) begin
+                            anchor <= deadline;
+                            anchor_valid <= 1'b1;
+                            if (scheduled_commit) commit_staged;
+                            advance;
+                        end
+                    end
+                    default: fail(8'd1);
+                endcase
+            end
+        end
+    end
+endmodule
+`default_nettype wire

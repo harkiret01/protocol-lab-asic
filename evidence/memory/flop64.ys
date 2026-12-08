@@ -1,0 +1,9 @@
+read_verilog -sv "C:/Users/harki/Documents/Codex/2026-12-08/https-blog-janestreet-com-protocol-emulator-2/outputs/protocol-lab-asic/src/pl_store.v"
+synth -flatten -top pl_store
+check -assert
+read_liberty -lib "C:/Users/harki/Documents/Codex/2026-12-08/https-blog-janestreet-com-protocol-emulator-2/work/pdk/sg13cmos5l_stdcell_typ_1p20V_25C.lib"
+dfflibmap -liberty "C:/Users/harki/Documents/Codex/2026-12-08/https-blog-janestreet-com-protocol-emulator-2/work/pdk/sg13cmos5l_stdcell_typ_1p20V_25C.lib"
+abc -liberty "C:/Users/harki/Documents/Codex/2026-12-08/https-blog-janestreet-com-protocol-emulator-2/work/pdk/sg13cmos5l_stdcell_typ_1p20V_25C.lib"
+clean
+check -assert
+tee -o "C:/Users/harki/Documents/Codex/2026-12-08/https-blog-janestreet-com-protocol-emulator-2/outputs/protocol-lab-asic/evidence/memory/flop64_statistics.json" stat -json -liberty "C:/Users/harki/Documents/Codex/2026-12-08/https-blog-janestreet-com-protocol-emulator-2/work/pdk/sg13cmos5l_stdcell_typ_1p20V_25C.lib"

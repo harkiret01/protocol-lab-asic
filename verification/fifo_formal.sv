@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Bounded properties: occupancy, boundary semantics, and an arbitrary watched item.
 module fifo_formal #(parameter DEPTH=4)(input clk,input rst_n,input clear_i,
-  input push_i,input pop_i,input [7:0] data_i,input select_item);
+  input push_i,input pop_i,input [7:0] data_i,input select_item,output tracked_pop_o);
   localparam W=$clog2(DEPTH+1);
   wire [7:0] data_o;wire empty_o,full_o;wire [W-1:0] level_o;
   pl_fifo #(.WIDTH(8),.DEPTH(DEPTH)) dut(.*);
@@ -10,6 +10,7 @@ module fifo_formal #(parameter DEPTH=4)(input clk,input rst_n,input clear_i,
   reg [7:0] tracked_data;
   reg [W-1:0] ahead;
   wire accept_push=push_i&&!full_o,accept_pop=pop_i&&!empty_o;
+  assign tracked_pop_o=rst_n&&!clear_i&&tracked&&accept_pop&&(ahead==0);
   always @(posedge clk)begin
     past_valid<=1;
     if(!past_valid)assume(!rst_n);

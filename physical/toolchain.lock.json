@@ -1,12 +1,34 @@
 {
   "schema_version": 1,
   "observed_on": "2026-12-08",
-  "template": {"repository": "https://github.com/TinyTapeout/ttihp-verilog-template", "commit": "3b87b05b738e62103995470f655c4d218d6407fb"},
-  "gds_action": {"repository": "https://github.com/TinyTapeout/tt-gds-action", "release": "ttihp27a", "commit": "47edc746f66142efc408d7f4a3a4a293fe3c8846"},
-  "support_tools": {"repository": "https://github.com/TinyTapeout/tt-support-tools", "commit": "79afbe46fc267e44c38d2e36814ee03293078acb"},
+  "template": {
+    "repository": "https://github.com/TinyTapeout/ttihp-verilog-template",
+    "commit": "3b87b05b738e62103995470f655c4d218d6407fb"
+  },
+  "gds_action": {
+    "repository": "https://github.com/TinyTapeout/tt-gds-action",
+    "release": "ttihp27a",
+    "commit": "47edc746f66142efc408d7f4a3a4a293fe3c8846"
+  },
+  "support_tools": {
+    "repository": "https://github.com/TinyTapeout/tt-support-tools",
+    "commit": "79afbe46fc267e44c38d2e36814ee03293078acb"
+  },
   "librelane": "3.1.0.dev8",
   "pdk": "ihp-sg13cmos5l",
   "precheck_pdk_revision": "e73adb4045731ddec21634146d536380057f6a26",
   "pdk_revision_note": "The official precheck action selects this revision. Record the actual build revision from tt_submission/pdk.json; an expected pin is not evidence of a completed build.",
-  "sram_reference": {"repository": "https://github.com/TinyTapeout/ttihp-cmos5l-sram-example", "commit": "15ac9bc8560384d1ca7b24e5df0b7b82357d98db", "implemented_in_baseline": false}
+  "sram_reference": {
+    "repository": "https://github.com/TinyTapeout/ttihp-cmos5l-sram-example",
+    "commit": "15ac9bc8560384d1ca7b24e5df0b7b82357d98db",
+    "implemented_in_baseline": false,
+    "integrated_in_current_candidate": true
+  },
+  "sram_candidate": {
+    "macro": "RM_IHPSG13_1P_256x32_c2_bm_bist",
+    "instances": 2,
+    "logical_words_per_instance": 256,
+    "views_lock": "physical/sram_views.lock.json",
+    "physical_acceptance": "pending official routed power audit, setup/hold, LVS, precheck and gate-level simulation"
+  }
 }

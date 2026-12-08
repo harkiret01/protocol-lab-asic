@@ -1,0 +1,53 @@
+; Autonomous one-shot UART responder. RX0, TX1; external TX idle pull-up.
+
+WAIT FALL, 0, 400000
+WAIT_AT 173
+JMP PINHIGH, 0, framing_error
+LDI X, 8
+address_bits:
+WAIT_AT 347
+IN LSB, 0
+JMP LOOP, address_bits
+WAIT_AT 347
+JMP PINLOW, 0, framing_error
+XOR ISR, 66
+JMP NONZERO, wrong_address
+
+WAIT FALL, 0, 400000
+WAIT_AT 173
+JMP PINHIGH, 0, framing_error
+LDI X, 8
+payload_bits:
+WAIT_AT 347
+IN LSB, 0
+JMP LOOP, payload_bits
+WAIT_AT 347
+JMP PINLOW, 0, framing_error
+XOR ISR, 165
+
+MOV OSR, ISR
+PUSH
+LDI X, 8
+PINS 2, 2, 2
+; Stop was sampled at its center. Finish that stop plus a short guard.
+WAIT_AT 190
+MARK
+PINS 2, 0, 2
+tx_bits:
+WAIT_AT 347
+OUT LSB, 1
+JMP LOOP, tx_bits
+WAIT_AT 347
+PINS 2, 2, 2
+WAIT_AT 347
+LDI ISR, 0
+PUSH
+HALT
+framing_error:
+LDI ISR, 0xe2
+PUSH
+HALT
+wrong_address:
+LDI ISR, 0xe1
+PUSH
+HALT

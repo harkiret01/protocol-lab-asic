@@ -14,9 +14,12 @@ from datetime import datetime, timezone
 ROOT = Path(__file__).resolve().parents[1]
 SUITES = {
     "core": ("tb_core", ["src/pl_engine.v", "verification/tb_core.sv"]),
+    "core256": ("tb_core", ["src/pl_engine.v", "verification/tb_core.sv"]),
     "fifo": ("tb_fifo", ["src/pl_fifo.v", "verification/tb_fifo.sv"]),
     "protocols": ("tb_protocols", ["src/pl_engine.v", "verification/tb_protocols.sv"]),
-    "top": ("tb_top", ["src/pl_engine.v", "src/pl_fifo.v", "src/pl_store.v", "src/pl_host.v", "src/project.v", "verification/tb_top.sv"]),
+    "top": ("tb_top", ["src/pl_engine.v", "src/pl_fifo.v", "src/pl_ihp_sram.v", "src/pl_store.v", "src/pl_host.v", "src/project.v", "verification/tb_top.sv"]),
+    "top_sram": ("tb_top", ["src/pl_engine.v", "src/pl_fifo.v", "src/pl_ihp_sram.v", "src/pl_store.v", "src/pl_host.v", "src/project.v", "verification/tb_top.sv"]),
+    "timer": ("tb_timer", ["src/pl_engine.v", "verification/tb_timer.sv"]),
 }
 
 def digest(path: Path) -> str:
@@ -33,6 +36,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--suite", choices=[*SUITES, "all"], default="all")
     parser.add_argument("--tool-dir", type=Path)
+    parser.add_argument("--pdk-model-dir", type=Path, help="Directory containing the two unmodified IHP SRAM Verilog models")
     parser.add_argument("--build-dir", type=Path, default=ROOT / "build" / "verification")
     parser.add_argument("--timeout", type=int, default=120)
     args = parser.parse_args()
@@ -44,7 +48,12 @@ def main() -> int:
     vv = shutil.which("vvp", path=env.get("PATH"))
     args.build_dir.mkdir(parents=True, exist_ok=True)
     selected = list(SUITES) if args.suite == "all" else [args.suite]
+    model_dir = args.pdk_model_dir
+    if model_dir is None:
+        model_dir = next((p for p in [ROOT / "build/pdk/sram", ROOT.parents[1] / "work/pdk/sram"] if p.is_dir()), ROOT / "build/pdk/sram")
+    sram_models = [model_dir / "RM_IHPSG13_1P_256x32_c2_bm_bist.v", model_dir / "RM_IHPSG13_1P_core_behavioral_bm_bist.v"]
     source_paths = sorted(set(p for name in selected for p in SUITES[name][1]))
+    if "top_sram" in selected: source_paths += [str(p) for p in sram_models]
     program_paths = sorted(ROOT.glob("programs/*.hex"))
     report = {
         "evidence_level": "RTL simulation",
@@ -61,13 +70,18 @@ def main() -> int:
         report["tools"] = {"iverilog": execute([iv, "-V"], env, 20), "vvp": execute([vv, "-V"], env, 20)}
         for name in selected:
             top, sources = SUITES[name]
+            sources = list(sources)
+            compile_flags = ["-Ptb_core.IMEM_AW=8"] if name == "core256" else []
+            if name == "top_sram":
+                sources += [str(p) for p in sram_models]
+                compile_flags += ["-DSIM", "-DFUNCTIONAL", "-DPL_USE_IHP_SRAM"]
             missing = [p for p in sources if not (ROOT / p).is_file()]
             if missing:
                 report["suites"][name] = {"status": "BLOCKED", "missing": missing}
                 print(f"BLOCKED {name}: missing {', '.join(missing)}")
                 continue
             executable = args.build_dir / f"{name}.vvp"
-            compile_result = execute([iv, "-g2012", "-Wall", "-s", top, "-o", str(executable), *sources], env, args.timeout)
+            compile_result = execute([iv, "-g2012", "-Wall", *compile_flags, "-s", top, "-o", str(executable), *sources], env, args.timeout)
             result = {"compile": compile_result}
             if compile_result["exit_code"] != 0:
                 result["status"] = "FAIL"

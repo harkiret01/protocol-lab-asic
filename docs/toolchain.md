@@ -9,12 +9,13 @@ From the repository root:
 ```text
 python tools/build_programs.py
 python tools/test_toolchain.py
-python tools/plasm.py asm programs/uart_tx.plasm -o uart.hex --pad 64 --listing uart.json
+python tools/differential.py
+python tools/plasm.py asm programs/uart_tx.plasm -o uart.hex --pad 256 --listing uart.json
 python tools/plasm.py dis uart.hex
 python tools/timing_check.py programs/uart_tx.plasm --owner 1 --tx-ready-max 0
 ```
 
-Generated program JSON files contain source listings, unpadded word counts, pin ownership, payload examples and assumptions. HEX files are padded to 64 words with HALT only to make simulator loading deterministic. The host loader should load the unpadded instruction count from JSON. Padded words are not evidence of program capacity use.
+Generated program JSON files contain source listings, unpadded word counts, pin ownership, payload examples and assumptions. HEX files are padded to 256 words with HALT only to make simulator loading deterministic. The host loader should load the unpadded instruction count from JSON. Padded words are not evidence of program capacity use. `build_programs.py --aw 6` can regenerate 64-word fixtures for the smaller library configuration; final hardware and default outputs use AW8.
 
 ## Assembly language
 
@@ -37,9 +38,9 @@ JMP LOOP, bit
 HALT
 ```
 
-The complete opcode contract is in [architecture.md](architecture.md). `LDI` accepts OSR, X, ISR and Y. Branches accept ALWAYS, LOOP, PINLOW, PINHIGH, ZERO, NONZERO and YLOOP. `JMP label` abbreviates ALWAYS. Pin branches include the pin before the target. `WAIT` modes are LOW, HIGH, RISE and FALL. OUT/IN use LSB or MSB explicitly.
+The complete opcode contract is in [architecture.md](architecture.md). `LDI` accepts OSR, X, ISR and Y. Branches accept ALWAYS, LOOP, PINLOW, PINHIGH, ZERO, NONZERO and YLOOP. `JMP label` abbreviates ALWAYS. Pin branches include the pin before the target. `WAIT` modes are LOW, HIGH, RISE and FALL. OUT/IN use LSB or MSB explicitly. `MOV OSR, ISR` copies a received byte into the transmit shifter without clearing ISR; `XOR ISR, immediate` transforms or compares that byte. Both take two cycles, have strict reserved-bit checks, and emit no trace event.
 
-The assembler rejects invalid operands, reserved encodings produced through ordinary mnemonics, duplicate symbols and images exceeding the selected address width. `.word` deliberately permits raw 32-bit encodings for fault tests; such an image may be rejected by disassembly, analysis or hardware. Default address width is six, so the physical store holds 64 words. Address-width changes in a command do not change the actual hardware.
+The assembler rejects invalid operands, reserved encodings produced through ordinary mnemonics, duplicate symbols and images exceeding the selected address width. `.word` deliberately permits raw 32-bit encodings for fault tests; such an image may be rejected by disassembly, analysis or hardware. Default address width is eight, matching the 256-word store. Explicit AW6 support remains for smaller engine library tests. Address-width changes in a command do not change the actual hardware.
 
 The final physical word may contain HALT or a taken branch. A noncontrol operation or fallthrough at that address faults before side effects. Put HALT at the end of a bounded program; loading a larger HEX file cannot extend the store.
 
@@ -63,6 +64,8 @@ No result certifies protocol compliance, analog sampling, setup/hold at pads, me
 
 The model is one oracle, not the sole oracle. Tests independently compare UART bit positions, clock windows and peer transactions. A shared ISA misunderstanding can make model and RTL agree while both violate a wire protocol.
 
+`tools/differential.py` compiles the independent verification agent's generic stimulus adapter and compares RTL against the interpreter every cycle. The corpus includes AW6/AW8 address boundaries, reserved F-suboperations, received-byte transforms, seeded programs, UART responders and all SPI modes. It checks pin values/enables, fault/running/done, timestamped events and FIFO acceptances. Generated programs, stimuli, raw RTL traces and a source-hashed report are retained in build/differential. This corpus is a finite differential test, not an equivalence proof. Event fields are compared when event-valid is asserted; stale values on an inactive event port are intentionally ignored.
+
 ## Host software
 
 [host.md](host.md) defines the actual wire protocol. `host/protocol_lab.py` provides framing, response decoding, readback-verified program loading, FIFO traffic, status polling and trace retrieval. Pass it a transport callable that performs an entire eight-byte CS-framed SPI exchange. `batch` uses N+1 transactions for N commands; `request` uses two. A trace retrieval through the simple `trace()` helper therefore uses four transactions, not the two-command theoretical lower bound.
@@ -70,6 +73,8 @@ The model is one oracle, not the sole oracle. Tests independently compare UART b
 `host/rp2350_micropython.py` is a separate minimal MicroPython adapter with `SpiTransport`, `transact`, and `load`. It requires explicit SPI and GPIO pin numbers matching the actual board wiring. It does not import the CPython dataclass-based library. Its default SCLK is 1 MHz and it inserts conservative CS gaps. The device core clock, selection/reset controls and physical wiring must already be configured; the adapter does not guess board revision pin mappings.
 
 Loading follows STOP, FLUSH, INVALIDATE, WRITE, READBACK, CONFIG. Preload bounded payloads, START, then poll and drain results. A successful START reply means command acceptance, not program success. Inspect the engine fault field. Hardware reset invalidates program memory, so reload afterward.
+
+Both host libraries read capacity from PING rather than assuming 64 words. The capacity field is one byte: values 1..255 represent that many words and zero encodes 256. Address fields remain 16-bit; word255 is loaded and read back normally. The autonomous UART examples require no preload: arm the engine, send the peer request, then read the response or diagnostic result.
 
 The bus has one host owner. Concurrent clients can disrupt the response pipeline or trace snapshot. The first revision has no transport CRC or sequence number: command framing errors are detected, while arbitrary bit corruption is not. Readback protects loaded instructions against many transfer errors but is not an end-to-end packet-integrity guarantee.
 

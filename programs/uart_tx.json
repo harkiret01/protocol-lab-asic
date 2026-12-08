@@ -78,7 +78,7 @@
     }
   ],
   "words": 12,
-  "address_width": 6,
+  "address_width": 8,
   "owner": 1,
   "open_drain": 0,
   "tx_bytes": 1,
@@ -86,7 +86,7 @@
   "bit_ticks": 347,
   "baud_actual": 115273.77521613833,
   "protocol": "UART TX 8N1",
-  "padded_words": 64,
+  "padded_words": 256,
   "clock_hz": 40000000,
   "status": "generated; consult verification evidence for tested capabilities"
 }

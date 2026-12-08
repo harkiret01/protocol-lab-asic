@@ -20,6 +20,7 @@ project:
     - "project.v"
     - "pl_host.v"
     - "pl_store.v"
+    - "pl_ihp_sram.v"
     - "pl_engine.v"
     - "pl_fifo.v"
 
