@@ -36,6 +36,15 @@ They do not include routed overhead or establish achieved frequency.
 
 ## Current physical blockers
 
+The latest checkpoint status is recorded in the
+[diagnostic archive](../../evidence/checkpoint/README.md). The post-fill netlist
+passed 614 public-pin checks without timing annotation. The latest power replay
+stopped because the temporary audit clone did not retain two clock classifications
+from the original database. Supply connectivity, electrical repair and official
+GDS/precheck therefore remain open. The
+[controlled capacity comparison](R3_DECISION_REVIEW.md) records the proposed
+physical experiment and its decision rule.
+
 The first selected SRAM candidate, run `48033322639`, failed the custom power
 audit after routing. Independent geometry analysis explains the 34 reported
 Metal4 markers as crossings of conservative LEF obstructions in verified-empty

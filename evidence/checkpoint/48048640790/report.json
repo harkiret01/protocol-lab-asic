@@ -1,0 +1,130 @@
+{
+  "source_run": "48033322639",
+  "runner_sha256": "04686897228322185c949d390a64099b5a97be26305190838c8cd6790e3e9e39",
+  "audit_commit": "2420f9a81d5d7f7cee0e06f1b0541d365d6f8c02",
+  "pdk_revision": "e73adb4045731ddec21634146d536380057f6a26",
+  "scope": "Diagnostic public-pin simulation of explicit checkpoint netlist, without SDF. Not final physical acceptance.",
+  "files_sha256": {
+    "/home/runner/work/protocol-lab-asic/protocol-lab-asic/build/pdk/stdcell-models/sg13cmos5l_udp.v": "5491a3edf7468792b5222e7abe057e0583a407c01b2086d4fd44a55b6cf88055",
+    "/home/runner/work/protocol-lab-asic/protocol-lab-asic/build/pdk/stdcell-models/sg13cmos5l_stdcell.v": "485945f1b167daa68354548f46c95bdbff7d931516fc5b4edd47f2e2cd555735",
+    "/home/runner/work/protocol-lab-asic/protocol-lab-asic/build/pdk/sram/RM_IHPSG13_1P_core_behavioral_bm_bist.v": "d0a6258f8e9c93d1d5b1f78c0a1d66f30d28b1ad8037e5e07f53d1a4e3670b12",
+    "/home/runner/work/protocol-lab-asic/protocol-lab-asic/build/pdk/sram/RM_IHPSG13_1P_256x32_c2_bm_bist.v": "074beaf0e84f5ed4f770b2304cf1907a2252ac20d550b8a219c7df1278687bb2",
+    "/home/runner/work/protocol-lab-asic/protocol-lab-asic/artifacts/checkpoint/runs/wokwi/53-openroad-fillinsertion/tt_um_harkiret_protocol_lab.nl.v": "b0b6bc54eed538379909afd483f582d961d82c8d11d8da93a6c235635012bead",
+    "/home/runner/work/protocol-lab-asic/protocol-lab-asic/verification/tb_top.sv": "90a4a93ba59c4ab55978f03e2d5cf0da88f2dc8f276f3c11236dd0f86107ed62"
+  },
+  "steps": [
+    {
+      "command": [
+        "/usr/bin/iverilog",
+        "-g2012",
+        "-DFUNCTIONAL",
+        "-DSIM",
+        "-s",
+        "tb_top",
+        "-o",
+        "/home/runner/work/protocol-lab-asic/protocol-lab-asic/build/gate-diagnostic/top.vvp",
+        "/home/runner/work/protocol-lab-asic/protocol-lab-asic/build/pdk/stdcell-models/sg13cmos5l_udp.v",
+        "/home/runner/work/protocol-lab-asic/protocol-lab-asic/build/pdk/stdcell-models/sg13cmos5l_stdcell.v",
+        "/home/runner/work/protocol-lab-asic/protocol-lab-asic/build/pdk/sram/RM_IHPSG13_1P_core_behavioral_bm_bist.v",
+        "/home/runner/work/protocol-lab-asic/protocol-lab-asic/build/pdk/sram/RM_IHPSG13_1P_256x32_c2_bm_bist.v",
+        "/home/runner/work/protocol-lab-asic/protocol-lab-asic/artifacts/checkpoint/runs/wokwi/53-openroad-fillinsertion/tt_um_harkiret_protocol_lab.nl.v",
+        "/home/runner/work/protocol-lab-asic/protocol-lab-asic/verification/tb_top.sv"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/usr/bin/vvp",
+        "/home/runner/work/protocol-lab-asic/protocol-lab-asic/build/gate-diagnostic/top.vvp"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS tb_top checks=614\n/home/runner/work/protocol-lab-asic/protocol-lab-asic/verification/tb_top.sv:99: $finish called at 8917963500 (1ps)\n",
+      "stderr": ""
+    }
+  ],
+  "status": "PASS",
+  "source_models": {
+    "actual_pdk": "ihp-sg13cmos5l",
+    "actual_pdk_root": "/home/runner/.ciel/ciel/ihp-sg13/versions/e73adb4045731ddec21634146d536380057f6a26",
+    "actual_librelane_version": "3.1.0.dev8",
+    "actual_cell_verilog_models": [
+      "/home/runner/.ciel/ciel/ihp-sg13/versions/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/verilog/sg13cmos5l_stdcell.v"
+    ],
+    "actual_cell_libs": {
+      "*_typ_1p20V_25C": [
+        "/home/runner/.ciel/ciel/ihp-sg13/versions/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_typ_1p20V_25C.lib"
+      ],
+      "*_fast_1p32V_m40C": [
+        "/home/runner/.ciel/ciel/ihp-sg13/versions/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_fast_1p32V_m40C.lib"
+      ],
+      "*_slow_1p08V_125C": [
+        "/home/runner/.ciel/ciel/ihp-sg13/versions/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_slow_1p08V_125C.lib"
+      ]
+    },
+    "actual_sram_paths": {
+      "gds": [
+        "/home/runner/.ciel/ciel/ihp-sg13/versions/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13cmos5l/libs.ref/sg13cmos5l_sram/gds/RM_IHPSG13_1P_256x32_c2_bm_bist.gds"
+      ],
+      "lef": [
+        "/home/runner/.ciel/ciel/ihp-sg13/versions/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13cmos5l/libs.ref/sg13cmos5l_sram/lef/RM_IHPSG13_1P_256x32_c2_bm_bist.lef"
+      ],
+      "lib": {
+        "*_typ_*": [
+          "/home/runner/.ciel/ciel/ihp-sg13/versions/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13cmos5l/libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_256x32_c2_bm_bist_typ_1p20V_25C.lib"
+        ],
+        "*_fast_*": [
+          "/home/runner/.ciel/ciel/ihp-sg13/versions/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13cmos5l/libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_256x32_c2_bm_bist_fast_1p32V_m55C.lib"
+        ],
+        "*_slow_*": [
+          "/home/runner/.ciel/ciel/ihp-sg13/versions/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13cmos5l/libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_256x32_c2_bm_bist_slow_1p08V_125C.lib"
+        ]
+      }
+    },
+    "actual_sram_instances": [
+      "lanes[0].present.store.impl.sram",
+      "lanes[1].present.store.impl.sram"
+    ],
+    "udp_support_model": "sg13cmos5l_udp.v from the same pinned revision",
+    "sram_alias": "sg13cmos5l_sram links to sg13g2_sram at this PDK revision; all views are unmodified."
+  },
+  "source_commit": "f257ae5a9b53314cdb70f5133f1088a2e6a92021",
+  "source_conclusion": "failure",
+  "original_netlist_path": "/home/runner/work/protocol-lab-asic/protocol-lab-asic/runs/wokwi/53-openroad-fillinsertion/tt_um_harkiret_protocol_lab.nl.v",
+  "provenance_sha256": {
+    "/home/runner/work/protocol-lab-asic/protocol-lab-asic/artifacts/checkpoint/runs/wokwi/57-project-auditsrampower/config.json": "31425518fe09dd9716f2a1f5a45f603c58660188e40d25d9005a62ce07a6fcee",
+    "/home/runner/work/protocol-lab-asic/protocol-lab-asic/artifacts/checkpoint/runs/wokwi/57-project-auditsrampower/state_in.json": "d206f07d48ca5312eb0ace43bbf2f6e85eaa4ccade1925613e76ce2204d4d27c",
+    "/home/runner/work/protocol-lab-asic/protocol-lab-asic/build/gate-diagnostic/source-run.json": "2cf435939337cb73ac585e3acfae7802b30e2089c0a8d8889fb6a129efa9cf97",
+    "/home/runner/work/protocol-lab-asic/protocol-lab-asic/physical/sram_views.lock.json": "bf7c8c7d35ba11e6db68407de4af078f2d4557e684ca3ec314f803604281ba83"
+  },
+  "netlist_sha256_before": "b0b6bc54eed538379909afd483f582d961d82c8d11d8da93a6c235635012bead",
+  "model_fetch": {
+    "command": [
+      "/usr/bin/python",
+      "physical/fetch_sram_views.py",
+      "--models-only"
+    ],
+    "exit_code": 0,
+    "stdout": "Verified RM_IHPSG13_1P_256x32_c2_bm_bist.v\nVerified RM_IHPSG13_1P_core_behavioral_bm_bist.v\n",
+    "stderr": ""
+  },
+  "tools": {
+    "iverilog": {
+      "path": "/usr/bin/iverilog",
+      "binary_sha256": "12d296e5855b2b1800a64ac849d72a8cad07f041e02e5ebf138bc21bbdba35a2",
+      "exit_code": 0,
+      "stdout": "Icarus Verilog version 13.0 (stable) (v13_0-dirty)\n\nCopyright (c) 2000-2026 Stephen Williams (steve@icarus.com)\n\n  This program is free software; you can redistribute it and/or modify\n  it under the terms of the GNU General Public License as published by\n  the Free Software Foundation; either version 2 of the License, or\n  (at your option) any later version.\n\n  This program is distributed in the hope that it will be useful,\n  but WITHOUT ANY WARRANTY; without even the implied warranty of\n  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n  GNU General Public License for more details.\n\n  You should have received a copy of the GNU General Public License along\n  with this program; if not, write to the Free Software Foundation, Inc.,\n  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.\n\nIcarus Verilog Preprocessor version 13.0 (stable) (v13_0-dirty)\n\nCopyright (c) 1999-2026 Stephen Williams (steve@icarus.com)\n\n  This program is free software; you can redistribute it and/or modify\n  it under the terms of the GNU General Public License as published by\n  the Free Software Foundation; either version 2 of the License, or\n  (at your option) any later version.\n\n  This program is distributed in the hope that it will be useful,\n  but WITHOUT ANY WARRANTY; without even the implied warranty of\n  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n  GNU General Public License for more details.\n\n  You should have received a copy of the GNU General Public License along\n  with this program; if not, write to the Free Software Foundation, Inc.,\n  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.\n\nIcarus Verilog Parser/Elaborator version 13.0 (stable) (v13_0-dirty)\n\nCopyright (c) 1998-2026 Stephen Williams (steve@icarus.com)\n\n  This program is free software; you can redistribute it and/or modify\n  it under the terms of the GNU General Public License as published by\n  the Free Software Foundation; either version 2 of the License, or\n  (at your option) any later version.\n\n  This program is distributed in the hope that it will be useful,\n  but WITHOUT ANY WARRANTY; without even the implied warranty of\n  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n  GNU General Public License for more details.\n\n  You should have received a copy of the GNU General Public License along\n  with this program; if not, write to the Free Software Foundation, Inc.,\n  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.\n\n FLAGS DLL vvp.tgt\nvvp.tgt: Icarus Verilog VVP Code Generator 13.0 (stable) (v13_0-dirty)\n\nCopyright (c) 2001-2026 Stephen Williams (steve@icarus.com)\n\n  This program is free software; you can redistribute it and/or modify\n  it under the terms of the GNU General Public License as published by\n  the Free Software Foundation; either version 2 of the License, or\n  (at your option) any later version.\n\n  This program is distributed in the hope that it will be useful,\n  but WITHOUT ANY WARRANTY; without even the implied warranty of\n  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n  GNU General Public License for more details.\n\n  You should have received a copy of the GNU General Public License along\n  with this program; if not, write to the Free Software Foundation, Inc.,\n  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.\n\n",
+      "stderr": ""
+    },
+    "vvp": {
+      "path": "/usr/bin/vvp",
+      "binary_sha256": "42dc23e2f61fbeb330c4319598f664d0ebd51521e6b2d53ba6022b9776c0ca7c",
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "Icarus Verilog runtime version 13.0 (stable) (v13_0-dirty)\n\nCopyright (c) 2001-2026 Stephen Williams (steve@icarus.com)\n\n  This program is free software; you can redistribute it and/or modify\n  it under the terms of the GNU General Public License as published by\n  the Free Software Foundation; either version 2 of the License, or\n  (at your option) any later version.\n\n  This program is distributed in the hope that it will be useful,\n  but WITHOUT ANY WARRANTY; without even the implied warranty of\n  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n  GNU General Public License for more details.\n\n  You should have received a copy of the GNU General Public License along\n  with this program; if not, write to the Free Software Foundation, Inc.,\n  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.\n\n"
+    }
+  },
+  "inputs_unchanged": true,
+  "checks": 614
+}

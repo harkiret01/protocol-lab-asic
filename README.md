@@ -87,6 +87,11 @@ record; the architecture documents and acceptance reports describe what was buil
 
 The withheld workload passed 777 whole-chip cases using a 20-instruction pulse-to-UART response program without changing the frozen RTL. Separate tests cover concurrent-engine isolation and repeated UART service without host or FIFO traffic. See [the independent acceptance review](docs/review/FUNCTIONAL_ACCEPTANCE.md) and [archived reports and raw challenge trace](evidence/functional/README.md) for exact scopes and limitations. The first challenge simulation timed out; its failure is preserved alongside the later complete run of identical instructions.
 
+The first routed netlist passed 614 public-pin checks with functional cell and
+SRAM models. The [checkpoint archive](evidence/checkpoint/README.md) and
+[release review](docs/review/RELEASE_READINESS.md) record the evidence and
+remaining physical work.
+
 ## Attribution and license
 
 Based on the official [Tiny Tapeout IHP Verilog template](https://github.com/TinyTapeout/ttihp-verilog-template), with its history and Apache-2.0 license retained. SRAM power-grid integration retains its [upstream attribution](physical/variants/ihp_sram/NOTICE.md). Research references are linked in the decision notes. The design and tooling are developed with AI specialist agents and independent AI review; simulations, proofs and physical checks—not agreement between agents—determine acceptance. Course materials informed original explanations and are not redistributed.

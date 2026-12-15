@@ -1,0 +1,10 @@
+{
+  "source_run": "48033322639",
+  "source_commit": "f257ae5a9b53314cdb70f5133f1088a2e6a92021",
+  "state_artifact_path": "runs/wokwi/57-project-auditsrampower/state_in.json",
+  "config_artifact_path": "runs/wokwi/57-project-auditsrampower/config.json",
+  "netlist_artifact_path": "runs/wokwi/53-openroad-fillinsertion/tt_um_harkiret_protocol_lab.nl.v",
+  "state_sha256": "d206f07d48ca5312eb0ace43bbf2f6e85eaa4ccade1925613e76ce2204d4d27c",
+  "config_sha256": "31425518fe09dd9716f2a1f5a45f603c58660188e40d25d9005a62ce07a6fcee",
+  "netlist_sha256": "b0b6bc54eed538379909afd483f582d961d82c8d11d8da93a6c235635012bead"
+}

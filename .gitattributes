@@ -5,5 +5,7 @@ evidence/**/*stat*.json -whitespace
 # Archived evidence retains exact bytes so recorded hashes survive checkout.
 evidence/functional/** -text -whitespace
 evidence/functional/README.md text eol=lf
+evidence/checkpoint/** -text -whitespace
+evidence/checkpoint/README.md text eol=lf
 *.png binary
 *.pdf binary
