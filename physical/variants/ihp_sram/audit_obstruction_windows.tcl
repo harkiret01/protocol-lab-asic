@@ -165,6 +165,24 @@ proc pl_correct_empty_sram_obstructions {master gds lef report_dir} {
     foreach method {getWidth getHeight getType} {
         if {[$clone $method] ne [$master $method]} {error "Audit clone changed SRAM $method"}
     }
+    # The library marks these two pins SIGNAL in LEF. The routed database
+    # classifies them using the timing library. Preserve that classification on
+    # the temporary master before comparing every pin property.
+    foreach name {A_CLK A_BIST_CLK} {
+        set original_terminal [$master findMTerm $name]
+        set clone_terminal [$clone findMTerm $name]
+        if {$original_terminal eq "NULL" || $clone_terminal eq "NULL"} {
+            error "Missing SRAM clock terminal: $name"
+        }
+        set original_type [$original_terminal getSigType]
+        if {$original_type ni {SIGNAL CLOCK} || [$clone_terminal getSigType] ne "SIGNAL"} {
+            error "Unexpected SRAM clock classification for $name"
+        }
+        if {$original_type eq "CLOCK"} {
+            $clone_terminal setSigType CLOCK
+        }
+        puts "SRAM_AUDIT_CLONE_CLOCK pin=$name original=$original_type restored=[$clone_terminal getSigType]"
+    }
     set actual_pins [pl_master_pins $clone]
     if {[llength [$clone getPolygonObstructions]]} {error "Unexpected audit clone polygon obstructions"}
     set actual_obs {}
