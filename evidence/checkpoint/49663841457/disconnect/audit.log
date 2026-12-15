@@ -1,0 +1,106 @@
+OpenROAD 26Q4 
+Features included (+) or not (-): +GPU +GUI +Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+PRODUCTION_MACROS_SERIALIZATION_PASS gds=/home/runner/.ciel/ciel/ihp-sg13/versions/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13cmos5l/libs.ref/sg13cmos5l_sram/gds/RM_IHPSG13_1P_256x32_c2_bm_bist.gds lef=/home/runner/.ciel/ciel/ihp-sg13/versions/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13cmos5l/libs.ref/sg13cmos5l_sram/lef/RM_IHPSG13_1P_256x32_c2_bm_bist.lef
+POWER_NEGATIVE_CONTROL moved_macro_off_all_actual_supply_stripes
+%OL_CREATE_REPORT sram_power_connections.rpt
+lanes\[0\].present.store.impl.sram/VDD! -> VPWR
+lanes\[0\].present.store.impl.sram/VDDARRAY! -> VPWR
+lanes\[0\].present.store.impl.sram/VSS! -> VGND
+lanes\[1\].present.store.impl.sram/VDD! -> VPWR
+lanes\[1\].present.store.impl.sram/VDDARRAY! -> VPWR
+lanes\[1\].present.store.impl.sram/VSS! -> VGND
+%OL_END_REPORT
+%OL_CREATE_REPORT sram_obstruction_correction.rpt
+[INFO ODB-0227] LEF file: /workspace/evidence/power-replay/disconnect/RM_IHPSG13_1P_256x32_c2_bm_bist__PL_POWER_AUDIT_ONLY.lef, created 1 library cells
+SRAM_AUDIT_CLONE_CLOCK pin=A_CLK original=CLOCK restored=CLOCK
+SRAM_AUDIT_CLONE_CLOCK pin=A_BIST_CLK original=CLOCK restored=CLOCK
+SRAM_AUDIT_CLONE_COMPARISON pins_equal=1 obstructions_equal=1 original_pin_count=189 clone_pin_count=189
+SRAM_AUDIT_ROUTE_IDENTITY_PASS before_def_sha256=c291fe6b3c5b0acadc5d26cf1d9ddefbf4ecb28feb20b104f8789969d09657be after_def_sha256=03d613cd7f7373abd89072df2bbcf13569562b0b52eeac292e2cb491988f671b normalized_design=identical
+SRAM_OBS_AUDIT_COPY_CORRECTION master=RM_IHPSG13_1P_256x32_c2_bm_bist windows=17 original_rectangles=17 cloned_instances=2
+SRAM_AUDIT_MODEL_IDENTITY_PASS pins=identical all_unmodified_obstructions=identical transforms=identical iterm_nets=identical source_views=unchanged
+SRAM_AUDIT_ONLY_LEF sha256=22c199c4405c205434c0bfbcdf23a6b54eede6e4d63f76d38335acb55090c156 path=/workspace/evidence/power-replay/disconnect/RM_IHPSG13_1P_256x32_c2_bm_bist__PL_POWER_AUDIT_ONLY.lef
+SRAM_OBS_PINNED_VIEWS gds_sha256=e77a4d177e02541fe6c58351008455f9a05a715b504f8e318599f3d41bf5f959 lef_sha256=2f1e886f5c363d743da550c5d255b9f31dd62569dda1405a64e2c90b2278127f
+%OL_END_REPORT
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10004.260um, 10000.000um) - (10007.070um, 10073.315um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10004.260um, 10079.955um) - (10007.070um, 10118.780um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10015.500um, 10000.000um) - (10018.310um, 10073.315um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10015.500um, 10079.955um) - (10018.310um, 10118.780um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10026.740um, 10000.000um) - (10029.550um, 10073.315um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10026.740um, 10079.955um) - (10029.550um, 10118.780um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10037.980um, 10000.000um) - (10040.790um, 10073.315um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10037.980um, 10079.955um) - (10040.790um, 10118.780um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10049.220um, 10000.000um) - (10052.030um, 10073.315um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10049.220um, 10079.955um) - (10052.030um, 10118.780um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10060.460um, 10000.000um) - (10063.270um, 10073.315um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10060.460um, 10079.955um) - (10063.270um, 10118.780um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10071.700um, 10000.000um) - (10074.510um, 10073.315um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10071.700um, 10079.955um) - (10074.510um, 10118.780um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10082.940um, 10000.000um) - (10085.750um, 10073.315um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10082.940um, 10079.955um) - (10085.750um, 10118.780um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10094.180um, 10000.000um) - (10096.990um, 10073.315um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10094.180um, 10079.955um) - (10096.990um, 10118.780um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10105.420um, 10000.000um) - (10108.230um, 10073.315um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10105.420um, 10079.955um) - (10108.230um, 10118.780um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10116.660um, 10000.000um) - (10119.470um, 10073.315um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10116.660um, 10079.955um) - (10119.470um, 10118.780um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10127.900um, 10000.000um) - (10130.710um, 10073.315um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10127.900um, 10079.955um) - (10130.710um, 10118.780um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10139.140um, 10000.000um) - (10141.950um, 10073.315um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10139.140um, 10079.955um) - (10141.950um, 10118.780um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10150.380um, 10000.000um) - (10153.190um, 10073.315um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10150.380um, 10079.955um) - (10153.190um, 10118.780um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10161.620um, 10000.000um) - (10164.430um, 10073.315um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10161.620um, 10079.955um) - (10164.430um, 10118.780um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10172.860um, 10000.000um) - (10175.670um, 10073.315um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10172.860um, 10079.955um) - (10175.670um, 10118.780um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10194.040um, 10000.000um) - (10196.850um, 10118.780um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10204.340um, 10000.000um) - (10207.150um, 10118.780um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10209.490um, 10000.000um) - (10212.300um, 10118.780um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10219.790um, 10000.000um) - (10222.600um, 10118.780um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10240.970um, 10000.000um) - (10243.780um, 10073.315um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10240.970um, 10079.955um) - (10243.780um, 10118.780um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10252.210um, 10000.000um) - (10255.020um, 10073.315um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10252.210um, 10079.955um) - (10255.020um, 10118.780um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10263.450um, 10000.000um) - (10266.260um, 10073.315um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10263.450um, 10079.955um) - (10266.260um, 10118.780um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10274.690um, 10000.000um) - (10277.500um, 10073.315um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10274.690um, 10079.955um) - (10277.500um, 10118.780um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10285.930um, 10000.000um) - (10288.740um, 10073.315um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10285.930um, 10079.955um) - (10288.740um, 10118.780um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10297.170um, 10000.000um) - (10299.980um, 10073.315um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10297.170um, 10079.955um) - (10299.980um, 10118.780um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10308.410um, 10000.000um) - (10311.220um, 10073.315um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10308.410um, 10079.955um) - (10311.220um, 10118.780um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10319.650um, 10000.000um) - (10322.460um, 10073.315um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10319.650um, 10079.955um) - (10322.460um, 10118.780um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10330.890um, 10000.000um) - (10333.700um, 10073.315um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10330.890um, 10079.955um) - (10333.700um, 10118.780um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10342.130um, 10000.000um) - (10344.940um, 10073.315um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10342.130um, 10079.955um) - (10344.940um, 10118.780um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10353.370um, 10000.000um) - (10356.180um, 10073.315um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10353.370um, 10079.955um) - (10356.180um, 10118.780um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10364.610um, 10000.000um) - (10367.420um, 10073.315um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10364.610um, 10079.955um) - (10367.420um, 10118.780um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10375.850um, 10000.000um) - (10378.660um, 10073.315um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10375.850um, 10079.955um) - (10378.660um, 10118.780um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10387.090um, 10000.000um) - (10389.900um, 10073.315um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10387.090um, 10079.955um) - (10389.900um, 10118.780um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10398.330um, 10000.000um) - (10401.140um, 10073.315um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10398.330um, 10079.955um) - (10401.140um, 10118.780um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10409.570um, 10000.000um) - (10412.380um, 10073.315um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VPWR at (10409.570um, 10079.955um) - (10412.380um, 10118.780um), layer: Metal4.
+[WARNING PSM-0039] Unconnected instance lanes\[0\].present.store.impl.sram/VDDARRAY! at location (10208.320um, 10036.657um).
+[WARNING PSM-0039] Unconnected instance lanes\[0\].present.store.impl.sram/VDD! at location (10208.320um, 10094.925um).
+[ERROR PSM-0069] Check connectivity failed on VPWR.
+PSM-0069
+    while executing
+"psm::check_connectivity_cmd  [psm::find_net $keys(-net)]  $floorplanning  $error_file  $dont_require_bterm"
+    (procedure "check_power_grid" line 16)
+    invoked from within
+"check_power_grid -net $net -error_file [file join $report_dir $net-connectivity.rpt]"
+    (procedure "pl_run_sram_power_audit" line 29)
+    invoked from within
+"pl_run_sram_power_audit $::env(PL_SRAM_GDS) $::env(PL_SRAM_LEF) $::env(PL_POWER_OUTPUT)"
+    (file "physical/replay_power_audit.tcl" line 80)

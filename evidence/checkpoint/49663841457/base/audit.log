@@ -1,0 +1,27 @@
+OpenROAD 26Q4 
+Features included (+) or not (-): +GPU +GUI +Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+PRODUCTION_MACROS_SERIALIZATION_PASS gds=/home/runner/.ciel/ciel/ihp-sg13/versions/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13cmos5l/libs.ref/sg13cmos5l_sram/gds/RM_IHPSG13_1P_256x32_c2_bm_bist.gds lef=/home/runner/.ciel/ciel/ihp-sg13/versions/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13cmos5l/libs.ref/sg13cmos5l_sram/lef/RM_IHPSG13_1P_256x32_c2_bm_bist.lef
+%OL_CREATE_REPORT sram_power_connections.rpt
+lanes\[0\].present.store.impl.sram/VDD! -> VPWR
+lanes\[0\].present.store.impl.sram/VDDARRAY! -> VPWR
+lanes\[0\].present.store.impl.sram/VSS! -> VGND
+lanes\[1\].present.store.impl.sram/VDD! -> VPWR
+lanes\[1\].present.store.impl.sram/VDDARRAY! -> VPWR
+lanes\[1\].present.store.impl.sram/VSS! -> VGND
+%OL_END_REPORT
+%OL_CREATE_REPORT sram_obstruction_correction.rpt
+[INFO ODB-0227] LEF file: /workspace/evidence/power-replay/base/RM_IHPSG13_1P_256x32_c2_bm_bist__PL_POWER_AUDIT_ONLY.lef, created 1 library cells
+SRAM_AUDIT_CLONE_CLOCK pin=A_CLK original=CLOCK restored=CLOCK
+SRAM_AUDIT_CLONE_CLOCK pin=A_BIST_CLK original=CLOCK restored=CLOCK
+SRAM_AUDIT_CLONE_COMPARISON pins_equal=1 obstructions_equal=1 original_pin_count=189 clone_pin_count=189
+SRAM_AUDIT_ROUTE_IDENTITY_PASS before_def_sha256=ce8f463800e5a4699bce8b1d60536642edc0b2f035f2d7f992c3fb80550a43b2 after_def_sha256=79d611a478d8f626678054ae246841cc54be8892881b926af4591214ea255b56 normalized_design=identical
+SRAM_OBS_AUDIT_COPY_CORRECTION master=RM_IHPSG13_1P_256x32_c2_bm_bist windows=17 original_rectangles=17 cloned_instances=2
+SRAM_AUDIT_MODEL_IDENTITY_PASS pins=identical all_unmodified_obstructions=identical transforms=identical iterm_nets=identical source_views=unchanged
+SRAM_AUDIT_ONLY_LEF sha256=22c199c4405c205434c0bfbcdf23a6b54eede6e4d63f76d38335acb55090c156 path=/workspace/evidence/power-replay/base/RM_IHPSG13_1P_256x32_c2_bm_bist__PL_POWER_AUDIT_ONLY.lef
+SRAM_OBS_PINNED_VIEWS gds_sha256=e77a4d177e02541fe6c58351008455f9a05a715b504f8e318599f3d41bf5f959 lef_sha256=2f1e886f5c363d743da550c5d255b9f31dd62569dda1405a64e2c90b2278127f
+%OL_END_REPORT
+[INFO PSM-0040] All shapes on net VPWR are connected.
+[INFO PSM-0040] All shapes on net VGND are connected.
+SRAM_FINAL_POWER_AUDIT_PASS macros=2 nets=VPWR,VGND

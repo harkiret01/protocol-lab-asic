@@ -1,0 +1,37 @@
+OpenROAD 26Q4 
+Features included (+) or not (-): +GPU +GUI +Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+PRODUCTION_MACROS_SERIALIZATION_PASS gds=/home/runner/.ciel/ciel/ihp-sg13/versions/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13cmos5l/libs.ref/sg13cmos5l_sram/gds/RM_IHPSG13_1P_256x32_c2_bm_bist.gds lef=/home/runner/.ciel/ciel/ihp-sg13/versions/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13cmos5l/libs.ref/sg13cmos5l_sram/lef/RM_IHPSG13_1P_256x32_c2_bm_bist.lef
+POWER_NEGATIVE_CONTROL injected_real_VPWR_VGND_metal_short_inside_corrected_OBS_window x=9025 y=80415
+%OL_CREATE_REPORT sram_power_connections.rpt
+lanes\[0\].present.store.impl.sram/VDD! -> VPWR
+lanes\[0\].present.store.impl.sram/VDDARRAY! -> VPWR
+lanes\[0\].present.store.impl.sram/VSS! -> VGND
+lanes\[1\].present.store.impl.sram/VDD! -> VPWR
+lanes\[1\].present.store.impl.sram/VDDARRAY! -> VPWR
+lanes\[1\].present.store.impl.sram/VSS! -> VGND
+%OL_END_REPORT
+%OL_CREATE_REPORT sram_obstruction_correction.rpt
+[INFO ODB-0227] LEF file: /workspace/evidence/power-replay/short/RM_IHPSG13_1P_256x32_c2_bm_bist__PL_POWER_AUDIT_ONLY.lef, created 1 library cells
+SRAM_AUDIT_CLONE_CLOCK pin=A_CLK original=CLOCK restored=CLOCK
+SRAM_AUDIT_CLONE_CLOCK pin=A_BIST_CLK original=CLOCK restored=CLOCK
+SRAM_AUDIT_CLONE_COMPARISON pins_equal=1 obstructions_equal=1 original_pin_count=189 clone_pin_count=189
+SRAM_AUDIT_ROUTE_IDENTITY_PASS before_def_sha256=19e27d5a45bb09ef3ee5c1988881bd3ee454ec78cc49651c5237f14c118ad122 after_def_sha256=5e9fa53a33bd4e67caa6f9d7523ce995114cdfbac8d169aee4e3ffa53a6a11ab normalized_design=identical
+SRAM_OBS_AUDIT_COPY_CORRECTION master=RM_IHPSG13_1P_256x32_c2_bm_bist windows=17 original_rectangles=17 cloned_instances=2
+SRAM_AUDIT_MODEL_IDENTITY_PASS pins=identical all_unmodified_obstructions=identical transforms=identical iterm_nets=identical source_views=unchanged
+SRAM_AUDIT_ONLY_LEF sha256=22c199c4405c205434c0bfbcdf23a6b54eede6e4d63f76d38335acb55090c156 path=/workspace/evidence/power-replay/short/RM_IHPSG13_1P_256x32_c2_bm_bist__PL_POWER_AUDIT_ONLY.lef
+SRAM_OBS_PINNED_VIEWS gds_sha256=e77a4d177e02541fe6c58351008455f9a05a715b504f8e318599f3d41bf5f959 lef_sha256=2f1e886f5c363d743da550c5d255b9f31dd62569dda1405a64e2c90b2278127f
+%OL_END_REPORT
+[WARNING PSM-0043] Shorted shape on net VPWR to net VGND at (8.925um, 80.315um) - (9.125um, 80.515um), layer: Metal4.
+[ERROR PSM-0069] Check connectivity failed on VPWR.
+PSM-0069
+    while executing
+"psm::check_connectivity_cmd  [psm::find_net $keys(-net)]  $floorplanning  $error_file  $dont_require_bterm"
+    (procedure "check_power_grid" line 16)
+    invoked from within
+"check_power_grid -net $net -error_file [file join $report_dir $net-connectivity.rpt]"
+    (procedure "pl_run_sram_power_audit" line 29)
+    invoked from within
+"pl_run_sram_power_audit $::env(PL_SRAM_GDS) $::env(PL_SRAM_LEF) $::env(PL_POWER_OUTPUT)"
+    (file "physical/replay_power_audit.tcl" line 80)

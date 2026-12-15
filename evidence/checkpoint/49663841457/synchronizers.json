@@ -1,0 +1,649 @@
+{
+  "schema_version": 1,
+  "odb_sha256": "bac58587089403408073b2e24e0f8b50781c5b4605c937ef174bc0bea7569b19",
+  "audit_script_sha256": "9f9fa87e42c499f28d736cabde4478775d193fd918a436e3785602f3e114fd33",
+  "database_units_per_micron": 1000,
+  "def_units": 1000,
+  "scope": "final ODB connectivity and cell-center distance only; not routing delay, settling-time guarantee or analog MTBF",
+  "expected_chains": 12,
+  "chains": [
+    {
+      "stage1_net": "pin_meta[0]",
+      "stage2_net": "pin_sync[0]",
+      "stage2_resolved_net": "pin_sync[0]",
+      "stage1": {
+        "instance": "_30437_",
+        "pin": "Q",
+        "cell": "sg13cmos5l_dfrbpq_1"
+      },
+      "stage2": {
+        "instance": "_30445_",
+        "pin": "Q",
+        "cell": "sg13cmos5l_dfrbpq_1"
+      },
+      "stage1_center_um": [
+        234.0,
+        652.05
+      ],
+      "stage2_center_um": [
+        251.76,
+        655.83
+      ],
+      "manhattan_center_distance_um": 21.540000000000077,
+      "fanout_paths": [
+        {
+          "endpoint": {
+            "instance": "_30445_",
+            "pin": "D",
+            "cell": "sg13cmos5l_dfrbpq_1"
+          },
+          "path": [
+            {
+              "instance": "hold3976",
+              "pin": "A",
+              "cell": "sg13cmos5l_dlygate4sd3_1",
+              "other_input_nets": []
+            },
+            {
+              "instance": "_25130_",
+              "pin": "A",
+              "cell": "sg13cmos5l_and2_1",
+              "other_input_nets": [
+                {
+                  "pin": "B",
+                  "net": "net634"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "topology_ok": true,
+      "direct_connection": false
+    },
+    {
+      "stage1_net": "pin_meta[1]",
+      "stage2_net": "pin_sync[1]",
+      "stage2_resolved_net": "pin_sync[1]",
+      "stage1": {
+        "instance": "_30438_",
+        "pin": "Q",
+        "cell": "sg13cmos5l_dfrbpq_1"
+      },
+      "stage2": {
+        "instance": "_30446_",
+        "pin": "Q",
+        "cell": "sg13cmos5l_dfrbpq_1"
+      },
+      "stage1_center_um": [
+        228.24,
+        636.93
+      ],
+      "stage2_center_um": [
+        247.44,
+        633.15
+      ],
+      "manhattan_center_distance_um": 22.97999999999996,
+      "fanout_paths": [
+        {
+          "endpoint": {
+            "instance": "_30446_",
+            "pin": "D",
+            "cell": "sg13cmos5l_dfrbpq_1"
+          },
+          "path": [
+            {
+              "instance": "hold3963",
+              "pin": "A",
+              "cell": "sg13cmos5l_dlygate4sd3_1",
+              "other_input_nets": []
+            },
+            {
+              "instance": "_25144_",
+              "pin": "A",
+              "cell": "sg13cmos5l_and2_1",
+              "other_input_nets": [
+                {
+                  "pin": "B",
+                  "net": "_03324_"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "topology_ok": true,
+      "direct_connection": false
+    },
+    {
+      "stage1_net": "pin_meta[2]",
+      "stage2_net": "pin_sync[2]",
+      "stage2_resolved_net": "pin_sync[2]",
+      "stage1": {
+        "instance": "_30439_",
+        "pin": "Q",
+        "cell": "sg13cmos5l_dfrbpq_1"
+      },
+      "stage2": {
+        "instance": "_30447_",
+        "pin": "Q",
+        "cell": "sg13cmos5l_dfrbpq_1"
+      },
+      "stage1_center_um": [
+        236.88,
+        648.27
+      ],
+      "stage2_center_um": [
+        255.12,
+        636.93
+      ],
+      "manhattan_center_distance_um": 29.58000000000004,
+      "fanout_paths": [
+        {
+          "endpoint": {
+            "instance": "_30447_",
+            "pin": "D",
+            "cell": "sg13cmos5l_dfrbpq_1"
+          },
+          "path": [
+            {
+              "instance": "hold3975",
+              "pin": "A",
+              "cell": "sg13cmos5l_dlygate4sd3_1",
+              "other_input_nets": []
+            },
+            {
+              "instance": "_25279_",
+              "pin": "A",
+              "cell": "sg13cmos5l_and2_1",
+              "other_input_nets": [
+                {
+                  "pin": "B",
+                  "net": "_03324_"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "topology_ok": true,
+      "direct_connection": false
+    },
+    {
+      "stage1_net": "pin_meta[3]",
+      "stage2_net": "pin_sync[3]",
+      "stage2_resolved_net": "pin_sync[3]",
+      "stage1": {
+        "instance": "_30440_",
+        "pin": "Q",
+        "cell": "sg13cmos5l_dfrbpq_1"
+      },
+      "stage2": {
+        "instance": "_30448_",
+        "pin": "Q",
+        "cell": "sg13cmos5l_dfrbpq_1"
+      },
+      "stage1_center_um": [
+        213.36,
+        640.71
+      ],
+      "stage2_center_um": [
+        283.44,
+        640.71
+      ],
+      "manhattan_center_distance_um": 70.07999999999998,
+      "fanout_paths": [
+        {
+          "endpoint": {
+            "instance": "_30448_",
+            "pin": "D",
+            "cell": "sg13cmos5l_dfrbpq_1"
+          },
+          "path": [
+            {
+              "instance": "hold4010",
+              "pin": "A",
+              "cell": "sg13cmos5l_dlygate4sd3_1",
+              "other_input_nets": []
+            },
+            {
+              "instance": "_25297_",
+              "pin": "A",
+              "cell": "sg13cmos5l_and2_1",
+              "other_input_nets": [
+                {
+                  "pin": "B",
+                  "net": "net634"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "topology_ok": true,
+      "direct_connection": false
+    },
+    {
+      "stage1_net": "pin_meta[4]",
+      "stage2_net": "pin_sync[4]",
+      "stage2_resolved_net": "pin_sync[4]",
+      "stage1": {
+        "instance": "_30441_",
+        "pin": "Q",
+        "cell": "sg13cmos5l_dfrbpq_1"
+      },
+      "stage2": {
+        "instance": "_30449_",
+        "pin": "Q",
+        "cell": "sg13cmos5l_dfrbpq_1"
+      },
+      "stage1_center_um": [
+        207.12,
+        633.15
+      ],
+      "stage2_center_um": [
+        224.4,
+        629.37
+      ],
+      "manhattan_center_distance_um": 21.059999999999974,
+      "fanout_paths": [
+        {
+          "endpoint": {
+            "instance": "_30449_",
+            "pin": "D",
+            "cell": "sg13cmos5l_dfrbpq_1"
+          },
+          "path": [
+            {
+              "instance": "hold3968",
+              "pin": "A",
+              "cell": "sg13cmos5l_dlygate4sd3_1",
+              "other_input_nets": []
+            },
+            {
+              "instance": "_25985_",
+              "pin": "A",
+              "cell": "sg13cmos5l_and2_1",
+              "other_input_nets": [
+                {
+                  "pin": "B",
+                  "net": "net634"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "topology_ok": true,
+      "direct_connection": false
+    },
+    {
+      "stage1_net": "pin_meta[5]",
+      "stage2_net": "pin_sync[5]",
+      "stage2_resolved_net": "pin_sync[5]",
+      "stage1": {
+        "instance": "_30442_",
+        "pin": "Q",
+        "cell": "sg13cmos5l_dfrbpq_1"
+      },
+      "stage2": {
+        "instance": "_30450_",
+        "pin": "Q",
+        "cell": "sg13cmos5l_dfrbpq_1"
+      },
+      "stage1_center_um": [
+        196.56,
+        640.71
+      ],
+      "stage2_center_um": [
+        242.16,
+        629.37
+      ],
+      "manhattan_center_distance_um": 56.940000000000026,
+      "fanout_paths": [
+        {
+          "endpoint": {
+            "instance": "_30450_",
+            "pin": "D",
+            "cell": "sg13cmos5l_dfrbpq_1"
+          },
+          "path": [
+            {
+              "instance": "hold3992",
+              "pin": "A",
+              "cell": "sg13cmos5l_dlygate4sd3_1",
+              "other_input_nets": []
+            },
+            {
+              "instance": "_27442_",
+              "pin": "A",
+              "cell": "sg13cmos5l_and2_1",
+              "other_input_nets": [
+                {
+                  "pin": "B",
+                  "net": "net634"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "topology_ok": true,
+      "direct_connection": false
+    },
+    {
+      "stage1_net": "pin_meta[6]",
+      "stage2_net": "pin_sync[6]",
+      "stage2_resolved_net": "pin_sync[6]",
+      "stage1": {
+        "instance": "_30443_",
+        "pin": "Q",
+        "cell": "sg13cmos5l_dfrbpq_1"
+      },
+      "stage2": {
+        "instance": "_30451_",
+        "pin": "Q",
+        "cell": "sg13cmos5l_dfrbpq_1"
+      },
+      "stage1_center_um": [
+        261.84,
+        648.27
+      ],
+      "stage2_center_um": [
+        283.44,
+        644.49
+      ],
+      "manhattan_center_distance_um": 25.379999999999995,
+      "fanout_paths": [
+        {
+          "endpoint": {
+            "instance": "_30451_",
+            "pin": "D",
+            "cell": "sg13cmos5l_dfrbpq_1"
+          },
+          "path": [
+            {
+              "instance": "hold3977",
+              "pin": "A",
+              "cell": "sg13cmos5l_dlygate4sd3_1",
+              "other_input_nets": []
+            },
+            {
+              "instance": "_19126_",
+              "pin": "A",
+              "cell": "sg13cmos5l_and2_1",
+              "other_input_nets": [
+                {
+                  "pin": "B",
+                  "net": "net680"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "topology_ok": true,
+      "direct_connection": false
+    },
+    {
+      "stage1_net": "pin_meta[7]",
+      "stage2_net": "pin_sync[7]",
+      "stage2_resolved_net": "pin_sync[7]",
+      "stage1": {
+        "instance": "_30444_",
+        "pin": "Q",
+        "cell": "sg13cmos5l_dfrbpq_1"
+      },
+      "stage2": {
+        "instance": "_30452_",
+        "pin": "Q",
+        "cell": "sg13cmos5l_dfrbpq_1"
+      },
+      "stage1_center_um": [
+        282.96,
+        655.83
+      ],
+      "stage2_center_um": [
+        301.68,
+        655.83
+      ],
+      "manhattan_center_distance_um": 18.720000000000027,
+      "fanout_paths": [
+        {
+          "endpoint": {
+            "instance": "_30452_",
+            "pin": "D",
+            "cell": "sg13cmos5l_dfrbpq_1"
+          },
+          "path": [
+            {
+              "instance": "hold3978",
+              "pin": "A",
+              "cell": "sg13cmos5l_dlygate4sd3_1",
+              "other_input_nets": []
+            },
+            {
+              "instance": "_21147_",
+              "pin": "A",
+              "cell": "sg13cmos5l_and2_1",
+              "other_input_nets": [
+                {
+                  "pin": "B",
+                  "net": "_10117_"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "topology_ok": true,
+      "direct_connection": false
+    },
+    {
+      "stage1_net": "host.meta[0]",
+      "stage2_net": "host.sync[0]",
+      "stage2_resolved_net": "host.mosi",
+      "stage1": {
+        "instance": "_29292_",
+        "pin": "Q",
+        "cell": "sg13cmos5l_dfrbpq_1"
+      },
+      "stage2": {
+        "instance": "_29295_",
+        "pin": "Q",
+        "cell": "sg13cmos5l_dfrbpq_1"
+      },
+      "stage1_center_um": [
+        194.64,
+        652.05
+      ],
+      "stage2_center_um": [
+        211.44,
+        621.81
+      ],
+      "manhattan_center_distance_um": 47.04000000000002,
+      "fanout_paths": [
+        {
+          "endpoint": {
+            "instance": "_29295_",
+            "pin": "D",
+            "cell": "sg13cmos5l_dfrbpq_1"
+          },
+          "path": [
+            {
+              "instance": "hold3981",
+              "pin": "A",
+              "cell": "sg13cmos5l_dlygate4sd3_1",
+              "other_input_nets": []
+            },
+            {
+              "instance": "_21710_",
+              "pin": "A",
+              "cell": "sg13cmos5l_and2_1",
+              "other_input_nets": [
+                {
+                  "pin": "B",
+                  "net": "net680"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "topology_ok": true,
+      "direct_connection": false
+    },
+    {
+      "stage1_net": "host.meta[1]",
+      "stage2_net": "host.sync[1]",
+      "stage2_resolved_net": "host.sclk",
+      "stage1": {
+        "instance": "_29293_",
+        "pin": "Q",
+        "cell": "sg13cmos5l_dfrbpq_1"
+      },
+      "stage2": {
+        "instance": "_29296_",
+        "pin": "Q",
+        "cell": "sg13cmos5l_dfrbpq_1"
+      },
+      "stage1_center_um": [
+        212.88,
+        652.05
+      ],
+      "stage2_center_um": [
+        264.72,
+        644.49
+      ],
+      "manhattan_center_distance_um": 59.39999999999998,
+      "fanout_paths": [
+        {
+          "endpoint": {
+            "instance": "_29296_",
+            "pin": "D",
+            "cell": "sg13cmos5l_dfrbpq_1"
+          },
+          "path": [
+            {
+              "instance": "hold3996",
+              "pin": "A",
+              "cell": "sg13cmos5l_dlygate4sd3_1",
+              "other_input_nets": []
+            },
+            {
+              "instance": "_21711_",
+              "pin": "A",
+              "cell": "sg13cmos5l_and2_1",
+              "other_input_nets": [
+                {
+                  "pin": "B",
+                  "net": "_10117_"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "topology_ok": true,
+      "direct_connection": false
+    },
+    {
+      "stage1_net": "host.meta[2]",
+      "stage2_net": "host.sync[2]",
+      "stage2_resolved_net": "host.cs",
+      "stage1": {
+        "instance": "_29294_",
+        "pin": "Q",
+        "cell": "sg13cmos5l_dfrbpq_1"
+      },
+      "stage2": {
+        "instance": "_29297_",
+        "pin": "Q",
+        "cell": "sg13cmos5l_dfrbpq_1"
+      },
+      "stage1_center_um": [
+        442.8,
+        485.73
+      ],
+      "stage2_center_um": [
+        460.08,
+        451.71
+      ],
+      "manhattan_center_distance_um": 51.30000000000001,
+      "fanout_paths": [
+        {
+          "endpoint": {
+            "instance": "_29297_",
+            "pin": "D",
+            "cell": "sg13cmos5l_dfrbpq_1"
+          },
+          "path": [
+            {
+              "instance": "hold3952",
+              "pin": "A",
+              "cell": "sg13cmos5l_dlygate4sd3_1",
+              "other_input_nets": []
+            },
+            {
+              "instance": "_21708_",
+              "pin": "A_N",
+              "cell": "sg13cmos5l_nand2b_1",
+              "other_input_nets": [
+                {
+                  "pin": "B",
+                  "net": "net691"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "topology_ok": true,
+      "direct_connection": false
+    },
+    {
+      "stage1_net": "reset_sync[0]",
+      "stage2_net": "reset_sync[1]",
+      "stage2_resolved_net": "reset_sync[1]",
+      "stage1": {
+        "instance": "_30477_",
+        "pin": "Q",
+        "cell": "sg13cmos5l_dfrbpq_1"
+      },
+      "stage2": {
+        "instance": "_30478_",
+        "pin": "Q",
+        "cell": "sg13cmos5l_dfrbpq_1"
+      },
+      "stage1_center_um": [
+        468.24,
+        531.09
+      ],
+      "stage2_center_um": [
+        477.84,
+        534.87
+      ],
+      "manhattan_center_distance_um": 13.379999999999939,
+      "fanout_paths": [
+        {
+          "endpoint": {
+            "instance": "_30478_",
+            "pin": "D",
+            "cell": "sg13cmos5l_dfrbpq_1"
+          },
+          "path": [
+            {
+              "instance": "hold3953",
+              "pin": "A",
+              "cell": "sg13cmos5l_dlygate4sd3_1",
+              "other_input_nets": []
+            }
+          ]
+        }
+      ],
+      "topology_ok": true,
+      "direct_connection": false
+    }
+  ],
+  "topology_ok": true
+}

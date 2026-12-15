@@ -1,0 +1,17 @@
+{
+  "source_run": "48033322639",
+  "audit_commit": "51cf5629d14dc7468be2ac766de237920b4cd293",
+  "original_odb_path": "/home/runner/work/protocol-lab-asic/protocol-lab-asic/runs/wokwi/54-odb-cellfrequencytables/tt_um_harkiret_protocol_lab.odb",
+  "local_odb_path": "/home/runner/work/protocol-lab-asic/protocol-lab-asic/artifacts/physical-source/runs/wokwi/54-odb-cellfrequencytables/tt_um_harkiret_protocol_lab.odb",
+  "odb_sha256_before": "bac58587089403408073b2e24e0f8b50781c5b4605c937ef174bc0bea7569b19",
+  "original_env_sha256": "5c55f42d75a45eb9e90c628bedb41aee714d582a7f8e459540e7aefb11c10b42",
+  "scope": "Diagnostic replay of a failed-run checkpoint; not final GDS acceptance",
+  "scripts": {
+    "physical/replay_power_audit.tcl": "7cd693e23252d0483d57c8dcff138baf91f7fa2d9d78276fb67c8cbee00db3f8",
+    "physical/variants/ihp_sram/audit_obstruction_windows.tcl": "dec7c011619d26619261f5e7e48952ff191ba78c5b745eeeca8ebefe1e27a7f7",
+    "physical/variants/ihp_sram/audit_power.tcl": "229f9bf2bcafdd40da3f5a5613a38b2a4db649f5feffa230a0c533df1df4170a",
+    "physical/variants/ihp_sram/audit_power_core.tcl": "b095a6fd7f298e90fd112cb0c8b90ce53740442b3614b17ff2794e7f2fd0a691"
+  },
+  "odb_sha256_after": "bac58587089403408073b2e24e0f8b50781c5b4605c937ef174bc0bea7569b19",
+  "base_and_negative_controls_passed": true
+}

@@ -36,12 +36,14 @@ They do not include routed overhead or establish achieved frequency.
 
 ## Current physical blockers
 
-The latest checkpoint status is recorded in the
-[diagnostic archive](../../evidence/checkpoint/README.md). The post-fill netlist
-passed 614 public-pin checks without timing annotation. The latest power replay
-stopped because the temporary audit clone did not retain two clock classifications
-from the original database. Supply connectivity, electrical repair and official
-GDS/precheck therefore remain open. The
+The [diagnostic archive](../../evidence/checkpoint/README.md) records 614 passing
+post-fill gate checks without timing annotation. Power replay `49663841457`
+passed on both supplies and detected the short and disconnection controls after
+the audit clone retained two routed clock classifications. The official
+[integrated build](https://github.com/harkiret01/protocol-lab-asic/actions/runs/49664578829)
+tests the new wire buffering and the supply audit on a fresh layout. Electrical
+limits, final layout connectivity, LVS and Tiny Tapeout precheck still need
+results from that layout. The
 [controlled capacity comparison](R3_DECISION_REVIEW.md) records the proposed
 physical experiment and its decision rule.
 
