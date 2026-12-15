@@ -59,6 +59,21 @@ model. Macro output timing still requires all relevant corners and constraints;
 report setup and hold separately. Inspect unconstrained paths and test the
 same routed artifact with the actual macro functional model in gate-level CI.
 
+The audit occupies the stock `OpenROAD.IRDropReport` slot after post-route STA.
+The stock report applies the same fatal overlap check using the untreated
+obstruction model. Run `49601805534` reached that step and reproduced all 34
+false overlaps. Substituting the connectivity audit avoids repeating that model
+error. The flow produces a checked supply-connectivity result. Quantitative
+voltage drop remains unqualified. The independent GDS precheck, LVS and timing
+checks still use the original implementation views.
+
+The repair experiment uses Andrew's 200 µm wire-length setting after global
+placement and again after global routing. Both settings request buffer
+insertion. The clock period and sign-off electrical limits keep their original
+values. Run `49601805534` had positive worst setup and hold slack but still
+reported 74 slew and eight capacitance violations with a zero post-route wire
+length setting. The new route must establish the impact of buffering.
+
 Record the actual library pairing for each timing scenario. The supplied SRAM
 fast view is characterized at 1.32 V, -55 C, whereas the standard-cell fast
 scenario is named `nom_fast_1p32V_m40C`. The official SRAM example pairs these
