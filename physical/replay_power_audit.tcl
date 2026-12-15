@@ -56,7 +56,17 @@ if {$mode eq "short"} {
     set moved 0
     foreach inst [$block getInsts] {
         if {[[$inst getMaster] getName] eq "RM_IHPSG13_1P_256x32_c2_bm_bist"} {
+            # The original macro is FIXED. Temporarily unlock just the
+            # diagnostic instance, then restore its original placement status.
+            set status [$inst getPlacementStatus]
+            $inst setPlacementStatus PLACED
             $inst setLocation 10000000 10000000
+            $inst setPlacementStatus $status
+            set moved_bbox [$inst getBBox]
+            if {[$moved_bbox xMin] != 10000000 || [$moved_bbox yMin] != 10000000 ||
+                [$inst getPlacementStatus] ne $status} {
+                error "Disconnected macro probe did not move the macro as intended"
+            }
             set moved 1
             break
         }
