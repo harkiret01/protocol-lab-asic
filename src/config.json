@@ -28,8 +28,7 @@
   "meta": {
     "flow": "Classic",
     "substituting_steps": {
-      "+OpenROAD.GeneratePDN": "Project.ExtendPowerStripes",
-      "+OpenROAD.STAPostPNR": "Project.AuditSramPower"
+      "+OpenROAD.GeneratePDN": "Project.ExtendPowerStripes"
     }
   },
   "SYNTH_DEFINES": [
