@@ -2,7 +2,7 @@
 
 Initial decision: **accepted for diagnostic replay, pending actual runtime results.** The initial static review did not find a blocking defect. Runtime subsequently exposed an OpenDB API misuse; the initial implementation is **not accepted for production flow**. This is not a power-grid pass or permission to treat the earlier failed GDS run as successful.
 
-## Runtime finding PHYREV-003 — HIGH, OPEN
+## Runtime finding PHYREV-003 — closed for the original checkpoint
 
 Diagnostic replay `48045849920` reported 17 original obstruction rectangles
 replaced by 34 pieces, but then reproduced the same 34 PSM instance-short markers.
@@ -20,8 +20,8 @@ valid. Their arithmetic success did not prove that the database mutation occurre
 The runtime failure must remain archived; the prior static acceptance cannot be
 represented as proof of a working correction. Owner: physical implementation.
 
-A temporary, audit-only LEF/master copy is acceptable to investigate, with exactly
-the same certified subtraction boundaries, only if all of the following hold:
+A temporary, audit-only LEF/master copy with the same certified subtraction
+boundaries had the following acceptance criteria.
 
 - Original GDS/LEF fingerprints and the complete copied non-OBS content match.
   Only master identity and the certified Metal4 OBS subtraction may differ.
@@ -49,9 +49,9 @@ this investigation alone.
 
 ### Replacement source review
 
-The subsequently inspected clone implementation is **accepted for diagnostic
-replay only**. PHYREV-003 remains open pending actual OpenDB execution and the
-base/negative controls. It computes an expected all-layer obstruction list from
+The source review approved the clone implementation for diagnostic replay. It
+left PHYREV-003 open until actual OpenDB execution and the two negative controls.
+The implementation computes an expected all-layer obstruction list from
 the original database, compares the loaded clone against that list, compares
 complete pin port groups/shapes/types, checks successful swaps and all instance
 terminal net mappings, and compares full before/after DEF serialization after
@@ -73,6 +73,40 @@ the generated audit LEF SHA256 was
 The following sections preserve the initial subtraction/replay review. Its
 geometry bounds and acceptance predicates remain applicable, while the original
 in-place `dbBox::destroy` implementation is superseded by the clone approach.
+
+### Independent replay closure, 2026-12-16
+
+Replay `49663841457` closes PHYREV-003 on the routed checkpoint from run
+`48033322639`. I checked the archived Tcl digests against the Git blobs at replay
+commit `51cf5629d14dc7468be2ac766de237920b4cd293` and integrated-flow commit
+`3e5de5490ab4511d91e5e3317165b45a7bd46562`. The scripts match byte for byte.
+OpenROAD 26Q4 ran in the LibreLane image with digest
+`sha256:84a34324e875d3ded7d0009a0e60b81fc50cf1bfa471b37aee256f47fac530aa`.
+The input ODB SHA-256 before and after the probes was
+`bac58587089403408073b2e24e0f8b50781c5b4605c937ef174bc0bea7569b19`.
+[Replay evidence](../../evidence/checkpoint/README.md)
+
+The base audit exited 0. After copying the two original clock classifications
+to the temporary clone, all 189 master pin records matched. The two macro swaps
+preserved terminal bindings and transforms, and the full DEF matched after
+normalizing the two temporary master names. The clone matched the bounded
+obstruction subtraction. OpenROAD found every shape connected on VPWR and VGND.
+The same audit exited 1 on the injected 0.2 µm × 0.2 µm VPWR-to-VGND Metal4 short
+and exited 1 on the displaced macro. It reported the short at the injection
+coordinates and identified the displaced macro's open VDD and VDDARRAY terminals.
+The synchronizer diagnostic found all 12 expected chains in the original ODB.
+[Base log](../../evidence/checkpoint/49663841457/base/audit.log)
+[Short log](../../evidence/checkpoint/49663841457/short/audit.log)
+[Disconnection log](../../evidence/checkpoint/49663841457/disconnect/audit.log)
+
+The stock `OpenROAD.IRDropReport` repeated the same 34 obstruction overlap
+diagnostics in run `49601805534`. The corrected audit takes that optional report's
+slot after post-route STA and emits no implementation views. This qualifies
+supply connectivity. A numerical voltage-drop estimate still requires a
+characterized load and power source model. Production macro views and the
+official precheck deck remain intact. Fresh timing, electrical, LVS, KLayout
+precheck and gate-level acceptance remain open on the new layout.
+[Integrated build](https://github.com/harkiret01/protocol-lab-asic/actions/runs/49664578829)
 
 The reviewer inspected `.github/workflows/power_audit_replay.yaml`, `physical/replay_power_audit.tcl`, and the three `audit_power`, `audit_power_core` and `audit_obstruction_windows` Tcl files. The correction is justified only by the independently checked regions in [the failure diagnosis](SRAM_POWER_FAILURE_REVIEW.md) and its unchanged geometry certificate.
 
@@ -96,10 +130,15 @@ The replay selects the precise failed audit's `state_in.json` database path, che
 
 The workflow explicitly uses Bash/pipefail, retains Docker and logger statuses separately, and refuses logger failure. Negative controls require the expected functional PSM diagnostics; a compilation/API/infrastructure error alone cannot count as detection. The original ODB hash is compared again after all probes. The unchanged original checkpoint then undergoes the separate 12-chain synchronizer audit.
 
-Actual API calls for creating/destroying obstruction boxes and injecting probe geometry must still execute successfully in the pinned runtime. The previously passed synthetic synchronizer smoke validates its own database/Python calls, not every Tcl API in this new replay. Any replay failure remains to be investigated rather than weakening these predicates.
+The pinned runtime exercised the replacement master and injected probe geometry
+as recorded in the independent closure above. Apply the same audit to the output
+of the fresh physical build to qualify its supply connectivity.
 
 ## Physical rebuild implications
 
 `RUN_POST_GRT_DESIGN_REPAIR` and `RUN_POST_GRT_RESIZER_TIMING` are real, default-disabled optimization steps in the pinned LibreLane Classic flow. Enabling them can change cells and routing. The 25 ns clock target and electrical limits were not relaxed in the inspected configuration change. A fresh physical run is required to evaluate whether these steps resolve the reported slew, capacitance and fanout violations; the old implementation's timing/geometry cannot be relabeled as the repaired result.
 
-Proceed to full GDS only after the independent static review and the actual base/negative replay pass. R6 still requires the repaired source-bound run, all electrical/timing results, final power audit, KLayout DRC, LVS, gate-level results and synchronizer review. Preserve the initial failed reports and the diagnostic replay separately from final acceptance evidence.
+The independent review and actual replay cleared the repaired configuration for
+the full GDS run. R6 still requires source-bound electrical and timing results,
+the final power audit, KLayout DRC, LVS, gate simulation and synchronizer review
+on the fresh route.
