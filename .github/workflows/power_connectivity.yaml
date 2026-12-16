@@ -1,0 +1,121 @@
+name: power-connectivity
+
+on:
+  workflow_dispatch:
+    inputs:
+      gds_run:
+        description: "GDS workflow run ID with a finished GDS_logs artifact"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  check-power-connectivity:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        shell: bash
+    env:
+      GDS_RUN: ${{ inputs.gds_run }}
+      LIBRELANE_IMAGE: ghcr.io/librelane/librelane:3.1.0.dev8
+    steps:
+      - uses: actions/checkout@v7
+      - name: Identify the GDS source run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$GDS_RUN" =~ ^[0-9]+$ ]]
+          mkdir -p build/power-connectivity
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GDS_RUN" > build/power-connectivity/source-run.json
+      - uses: actions/download-artifact@v8
+        with:
+          name: GDS_logs
+          path: artifacts/power-source
+          run-id: ${{ inputs.gds_run }}
+          github-token: ${{ github.token }}
+      - name: Find the final database
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+
+          output = Path("build/power-connectivity")
+          source = json.loads((output / "source-run.json").read_text())
+          if source["path"] != ".github/workflows/gds.yaml" or source["status"] != "completed":
+              raise SystemExit("Expected a completed run of .github/workflows/gds.yaml")
+          run = Path("artifacts/power-source/runs/wokwi").resolve()
+          if not any(path.is_file() for path in (run / "final").rglob("*.gds")):
+              raise SystemExit("GDS_logs has no final GDS")
+
+          steps = [step for step in run.iterdir() if step.is_dir() and step.name.partition("-")[0].isdigit()]
+          step = max(steps, key=lambda path: (int(path.name.partition("-")[0]), path.name))
+          state = json.loads((step / "state_in.json").read_text())
+          original = state["odb"]
+          _, marker, suffix = original.rpartition("/runs/wokwi/")
+          database = (run / suffix).resolve()
+          if not marker or not database.is_relative_to(run) or database.suffix != ".odb" or not database.is_file():
+              raise SystemExit(f"Cannot resolve ODB from {step.name}/state_in.json")
+
+          odb_hash = hashlib.sha256()
+          with database.open("rb") as handle:
+              for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+                  odb_hash.update(chunk)
+          config = run.parent.parent / "src/config.json"
+          provenance = {
+              "gds_run": source["id"],
+              "gds_commit": source["head_sha"],
+              "checker_commit": os.environ["GITHUB_SHA"],
+              "last_step": step.name,
+              "original_odb": original,
+              "odb_sha256": odb_hash.hexdigest(),
+              "config_sha256": hashlib.sha256(config.read_bytes()).hexdigest(),
+              "librelane_image": os.environ["LIBRELANE_IMAGE"],
+          }
+          (output / "provenance.json").write_text(json.dumps(provenance))
+          with open(os.environ["GITHUB_ENV"], "a") as env:
+              env.write("PL_POWER_ODB=/workspace/" + database.relative_to(Path.cwd()).as_posix() + "\n")
+          PY
+      - name: Check VPWR and VGND in OpenROAD
+        run: |
+          output=build/power-connectivity
+          docker pull "$LIBRELANE_IMAGE"
+          docker image inspect "$LIBRELANE_IMAGE" --format '{{json .RepoDigests}}' > "$output/image-digests.json"
+          docker run --rm --entrypoint openroad "$LIBRELANE_IMAGE" -version > "$output/openroad-version.txt"
+          docker run --rm --entrypoint openroad \
+            -v "$PWD:/workspace:ro" -v "$PWD/$output:/power-output" -w /workspace \
+            -e PL_POWER_ODB -e PL_POWER_OUTPUT=/power-output \
+            "$LIBRELANE_IMAGE" -exit physical/power_connectivity.tcl
+          cat "$output/VPWR.log" "$output/VGND.log"
+      - name: Evaluate and bind the verdict to the build
+        run: |
+          output=build/power-connectivity
+          status=0
+          python3 physical/power_connectivity_verdict.py "$output/VPWR.log" "$output/VGND.log" \
+            --output "$output/power-connectivity.json" || status=$?
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          output = Path("build/power-connectivity")
+          result = output / "power-connectivity.json"
+          data = json.loads(result.read_text())
+          provenance = json.loads((output / "provenance.json").read_text())
+          provenance["image_digests"] = json.loads((output / "image-digests.json").read_text())
+          provenance["openroad_version"] = (output / "openroad-version.txt").read_text().strip()
+          data["source"] = provenance
+          result.write_text(json.dumps(data, indent=2) + "\n")
+          PY
+          exit "$status"
+      - name: Upload the verdict
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: power-connectivity
+          path: build/power-connectivity/power-connectivity.json
+          if-no-files-found: error
+          retention-days: 7
