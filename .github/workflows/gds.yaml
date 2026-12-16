@@ -16,9 +16,11 @@ jobs:
           submodules: recursive
 
       - name: Build GDS
-        uses: TinyTapeout/tt-gds-action@ttihp27a
+        uses: TinyTapeout/tt-gds-action@47edc746f66142efc408d7f4a3a4a293fe3c8846 # ttihp27a
         with:
           pdk: ihp-sg13cmos5l # or ihp-sg13g2
+          tools-ref: 79afbe46fc267e44c38d2e36814ee03293078acb
+          librelane-version: 3.1.0.dev8
 
       - name: Record exact source and build provenance
         if: always()
@@ -36,7 +38,9 @@ jobs:
     runs-on: ubuntu-26.04
     steps:
       - name: Run Tiny Tapeout Precheck
-        uses: TinyTapeout/tt-gds-action/precheck@ttihp27a
+        uses: TinyTapeout/tt-gds-action/precheck@47edc746f66142efc408d7f4a3a4a293fe3c8846 # ttihp27a
+        with:
+          tools-ref: 79afbe46fc267e44c38d2e36814ee03293078acb
 
   gl_test:
     needs: gds
@@ -48,4 +52,4 @@ jobs:
           submodules: recursive
 
       - name: GL test
-        uses: TinyTapeout/tt-gds-action/gl_test@ttihp27a
+        uses: TinyTapeout/tt-gds-action/gl_test@47edc746f66142efc408d7f4a3a4a293fe3c8846 # ttihp27a
