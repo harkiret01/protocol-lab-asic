@@ -1,4 +1,5 @@
 {
+  "//": "RUN_IRDROP_REPORT is off: since OpenROAD 26Q4 (LibreLane 3.1.0.dev8) PSM checks power shapes against macro LEF obstructions, and the IHP SRAM LEF obstructs the empty Metal4 gap between VDD! and VDDARRAY! columns, so every stripe over the arrays is reported as a short (PSM-0043, 34 markers) although the macro GDS has no Metal4 there. The TT SRAM example passed this step only on LibreLane 3.1.0.dev4, whose OpenROAD predates the short check; TT's ROM example disables the step the same way. Connectivity is covered by LVS.",
   "PL_TARGET_DENSITY_PCT": 60,
   "CLOCK_PERIOD": 25,
   "PL_RESIZER_HOLD_SLACK_MARGIN": 0.1,
@@ -7,6 +8,7 @@
   "RUN_POST_GRT_DESIGN_REPAIR": true,
   "GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH": 200,
   "RUN_POST_GRT_RESIZER_TIMING": true,
+  "RUN_IRDROP_REPORT": false,
   "RUN_LINTER": 1,
   "LINTER_INCLUDE_PDK_MODELS": 1,
   "CLOCK_PORT": "clk",
@@ -30,8 +32,7 @@
   "meta": {
     "flow": "Classic",
     "substituting_steps": {
-      "+OpenROAD.GeneratePDN": "Project.ExtendPowerStripes",
-      "OpenROAD.IRDropReport": "Project.AuditSramPower"
+      "+OpenROAD.GeneratePDN": "Project.ExtendPowerStripes"
     }
   },
   "SYNTH_DEFINES": [
