@@ -420,7 +420,9 @@ def main():
     uart_echo_service()
     for mode in range(4): spi(mode)
     for rate in (100_000,400_000): i2c(rate)
-    protocol_extensions()
+    # The archived 64-word fixture build predates the 118-word NEC program.
+    if PROGRAM_AW >= 7:
+        protocol_extensions()
     source=(PROGRAMS/"i2c_write_100k.plasm").read_text().replace("LDI Y, 3\n", "")
     begin=source.index("byte:\n")
     end=source.index("JMP YLOOP, byte\n")+len("JMP YLOOP, byte\n")

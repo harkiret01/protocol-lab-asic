@@ -66,7 +66,7 @@ module tb_firmware_protocols;
           @(negedge bus[0]);
           if (!slave_byte[bit_index]) begin
             #7001 peer_low=1;
-            #43000 peer_low=0;
+            #8000 peer_low=0; // Read data is guaranteed through 15 us.
           end
         end
       end

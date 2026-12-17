@@ -23,7 +23,9 @@ replay reports. [ISA v0 and clock-edge contract](../architecture.md)
   after the two-flop synchronizer latency. The first slot starts 20,008 clocks
   after reset release. The slot loop takes 2,800 clocks. One and zero use
   200 and 2,560 clocks low, respectively. A read releases at 200 clocks and
-  samples at 480 clocks. The reactive slave accepts the Read ROM command
+  samples at 480 clocks. The reactive slave drives a read zero from 7 µs
+  through the 15 µs validity boundary to expose delayed read samples. It
+  accepts the Read ROM command
   (0x33), and the demo takes its first byte. This leaves the remaining seven
   bytes and CRC outside the demo. [Analog Devices DS18B20 Rev. 6, pp. 3 and 11–16](https://www.analog.com/media/en/technical-documentation/data-sheets/ds18b20.pdf)
 - **WS2812B.** The original Worldsemi pulse table specifies 400/800 ns high
@@ -101,6 +103,7 @@ programs are assembled in the build directory.
 | Program | Control | Observed rejection |
 |---|---|---|
 | `onewire_read_byte` | Suppress slave presence | Presence missing. The firmware returned RX `[1]`. |
+| `onewire_read_byte` | Move the read sample from 12 to 16 µs | RX FIFO disagreed with the byte decoded from DQ inside the 15 µs window. |
 | `ws2812b_tx` | Increase zero-path DELAY from 10 to 18 ticks | 600 ns high pulse outside both valid high windows. |
 | `nec_tx` | Reduce leader space delay by 20,000 ticks | 4.000 ms leader space, below the bench's 4.275 ms floor. |
 | `manchester_tx` | Add four clocks to the zero-path midpoint deadline | Edge at 2,600 ns after frame start, off the 500 ns grid. |

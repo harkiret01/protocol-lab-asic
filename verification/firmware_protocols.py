@@ -96,7 +96,7 @@ class OneWirePeer:
         if cycle == self.change:
             self.low = not self.low
             if self.low:
-                width = self.width if self.phase == "presence" else 43_000 // TICK_NS
+                width = self.width if self.phase == "presence" else 8_000 // TICK_NS
                 self.change = cycle + width
             else:
                 self.change = None
@@ -331,6 +331,8 @@ def cases():
     yield replace(wire, name="onewire_min_presence", presence=(15_000, 60_000), slave_byte=0xa5)
     yield replace(wire, name="onewire_max_presence", presence=(60_000, 240_000), slave_byte=0x5a)
     yield replace(wire, name="onewire_no_presence", presence=(0, 0), reject="1-Wire presence missing")
+    yield replace(wire, name="onewire_late_read", mutation=("WAIT_AT 480", "WAIT_AT 640"),
+                  reject="1-Wire RX FIFO disagrees with DQ")
     yield ws
     yield replace(ws, name="ws2812b_bad_high", mutation=("DELAY 10", "DELAY 18"),
                   reject="WS2812B high pulse")
@@ -369,7 +371,7 @@ def check(case, rows):
     except ProtocolError as exc:
         if not case.reject or not str(exc).startswith(case.reject):
             raise
-        if case.program == "onewire_read_byte":
+        if case.reject == "1-Wire presence missing":
             require(pins.rx() == [1], "1-Wire missing presence did not return status 1")
         return {"rejected": str(exc)}
     require(case.reject is None, f"checker accepted intentional defect {case.name}")
