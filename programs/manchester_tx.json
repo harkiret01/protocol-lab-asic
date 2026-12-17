@@ -1,0 +1,180 @@
+{
+  "symbols": {
+    "bit": 9,
+    "one": 15,
+    "second_half": 18,
+    "more_bits": 23
+  },
+  "listing": [
+    {
+      "address": 0,
+      "word": "10030003",
+      "line": 4,
+      "source": "PINS 3, 0, 3"
+    },
+    {
+      "address": 1,
+      "word": "90061a80",
+      "line": 5,
+      "source": "PULL 400000"
+    },
+    {
+      "address": 2,
+      "word": "21000008",
+      "line": 6,
+      "source": "LDI X, 8"
+    },
+    {
+      "address": 3,
+      "word": "10010101",
+      "line": 7,
+      "source": "PINS 1, 1, 1"
+    },
+    {
+      "address": 4,
+      "word": "60000010",
+      "line": 8,
+      "source": "DELAY 16"
+    },
+    {
+      "address": 5,
+      "word": "10010001",
+      "line": 9,
+      "source": "PINS 1, 0, 1"
+    },
+    {
+      "address": 6,
+      "word": "60000008",
+      "line": 10,
+      "source": "DELAY 8"
+    },
+    {
+      "address": 7,
+      "word": "38000001",
+      "line": 11,
+      "source": "OUT MSB, 1"
+    },
+    {
+      "address": 8,
+      "word": "f0000000",
+      "line": 12,
+      "source": "NOP"
+    },
+    {
+      "address": 9,
+      "word": "a0000000",
+      "line": 14,
+      "source": "MARK"
+    },
+    {
+      "address": 10,
+      "word": "5320000f",
+      "line": 15,
+      "source": "JMP PINHIGH, 1, one"
+    },
+    {
+      "address": 11,
+      "word": "10010101",
+      "line": 16,
+      "source": "PINS 1, 1, 1"
+    },
+    {
+      "address": 12,
+      "word": "b0000016",
+      "line": 17,
+      "source": "WAIT_AT 22"
+    },
+    {
+      "address": 13,
+      "word": "10010001",
+      "line": 18,
+      "source": "PINS 1, 0, 1"
+    },
+    {
+      "address": 14,
+      "word": "50000012",
+      "line": 19,
+      "source": "JMP second_half"
+    },
+    {
+      "address": 15,
+      "word": "10010001",
+      "line": 21,
+      "source": "PINS 1, 0, 1"
+    },
+    {
+      "address": 16,
+      "word": "b0000016",
+      "line": 22,
+      "source": "WAIT_AT 22"
+    },
+    {
+      "address": 17,
+      "word": "10010101",
+      "line": 23,
+      "source": "PINS 1, 1, 1"
+    },
+    {
+      "address": 18,
+      "word": "51000017",
+      "line": 25,
+      "source": "JMP LOOP, more_bits"
+    },
+    {
+      "address": 19,
+      "word": "b0000014",
+      "line": 26,
+      "source": "WAIT_AT 20"
+    },
+    {
+      "address": 20,
+      "word": "10010001",
+      "line": 27,
+      "source": "PINS 1, 0, 1"
+    },
+    {
+      "address": 21,
+      "word": "60000028",
+      "line": 28,
+      "source": "DELAY 40"
+    },
+    {
+      "address": 22,
+      "word": "00000000",
+      "line": 29,
+      "source": "HALT"
+    },
+    {
+      "address": 23,
+      "word": "b000000c",
+      "line": 31,
+      "source": "WAIT_AT 12"
+    },
+    {
+      "address": 24,
+      "word": "38000001",
+      "line": 32,
+      "source": "OUT MSB, 1"
+    },
+    {
+      "address": 25,
+      "word": "50000009",
+      "line": 33,
+      "source": "JMP bit"
+    }
+  ],
+  "words": 26,
+  "address_width": 8,
+  "owner": 3,
+  "open_drain": 0,
+  "tx_bytes": 1,
+  "rx_bytes": 0,
+  "tx_example": [
+    150
+  ],
+  "protocol": "Manchester 1 Mbit/s transmit",
+  "readback_pin": 1,
+  "padded_words": 256,
+  "clock_hz": 40000000,
+  "status": "generated; consult verification evidence for tested capabilities"
+}

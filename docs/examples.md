@@ -42,3 +42,23 @@ The current I2C examples are single-controller, seven-bit-address transactions. 
 After HALT, STOP or fault, driven pins are released. UART TX and SPI CS need external pull-ups if their inactive high level must persist; SPI clock needs the appropriate idle bias if a connected device requires it while deselected. I2C already requires pull-ups. Both engines must use disjoint ownership masks when running concurrently.
 
 The generic Y counter was introduced because X was already consumed by the eight-bit loop. The generated X-only unrolled comparison contains 67 words; the X/Y version contains 37, saving 30 words and fitting the original 64-word budget. The X-only source and count are in programs/baselines; that historical capacity comparison is retained explicitly, and both now fit the final 256-word store. The corresponding synthesis ablation is tracked by the architecture/physical team. This is a workload-driven generic feature rather than an I2C opcode.
+
+## Firmware extensions at 40 MHz
+
+Preload the listed TX FIFO bytes before START. The engine reads its own pin 1
+through the normal pad input and two-stage synchronizer to branch on each
+shifted bit. Keep pin 1 otherwise unconnected. Use the owner and open-drain
+masks from each program's JSON metadata. HALT releases the outputs.
+
+| Program | Words | Pins and payload | Digital timing at 40 MHz | Verification |
+|---|---:|---|---|---|
+| `onewire_read_byte` | 38 | Open-drain DQ0 with pull-up. TX `[0x33]` (Read ROM); RX `[first ROM byte, 0]` or `[1]` on missing presence or stuck-low bus | 500 µs reset low (≥480 µs), 500.2 µs reset recovery (≥480 µs), 70 µs slot spacing, 5/64 µs write-1/write-0 low (1–15/60–120 µs), 5 µs read initiation and 12 µs sample (within 15 µs) | DQ decoder, reactive slave at nominal and boundary presence timings, FIFO check and cycle differential |
+| `ws2812b_tx` | 22 | DIN0 with idle pull-down. TX `[G0,R0,B0,G1,R1,B1]`, MSB first | 0.4/0.8 µs high, 0.85/0.45 µs low and 1.25 µs period including byte crossings (±0.15 µs each); 300.25 µs final low through HALT (>50 µs) | DIN pulse and two-pixel GRB decoder and cycle differential |
+| `nec_tx` | 118 | Envelope0 and carrier2, both idle low. TX `[address,command]`, LSB first with firmware-generated complements | 9/4.5 ms leader, 562.5 µs marks, spaces within 0.15 µs of 562.5/1687.5 µs, 37.987 kHz carrier at 1/3 duty (bench limits ±5% of the respective nominal values) | Independent envelope and carrier decoder with complement checks and cycle differential |
+| `manchester_tx` | 26 | TX0 with idle pull-down. TX one byte, MSB first after a zero start cell | 1 Mbit/s, 500 ns per half-cell. IEEE 802.3 polarity gives a rising midpoint for one and a falling midpoint for zero | Wire edge grid and midpoint decoder against both payloads and cycle differential |
+
+The 1-Wire transaction stops after the first byte of the 64-bit ROM response.
+The WS2812B example targets the original timing table. NEC sends a single
+initial frame. Manchester implements a one-byte framing convention for this
+demo. See [firmware extension evidence](research/protocol_firmware_extensions.md)
+for specifications, arithmetic, scope and replay commands.

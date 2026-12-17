@@ -111,6 +111,25 @@ def expected(case):
         rows.append(row)
     return rows
 
+def compare_rows(actual, predictions):
+    """Compare cycle-tagged samples, including the location of every transition."""
+    mismatches = []
+    if len(actual) != len(predictions):
+        mismatches.append({"rows": len(actual), "expected_rows": len(predictions)})
+    for observed, want in zip(actual, predictions):
+        for key, value in want.items():
+            raw = observed.get(key)
+            try:
+                got = int(raw)
+            except (TypeError, ValueError):
+                got = raw
+            if got != value:
+                mismatches.append({"cycle": want["cycle"], "field": key, "rtl": got, "model": value})
+                if len(mismatches) >= 10:
+                    return mismatches
+    return mismatches
+
+
 def digest(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 
 def main():
@@ -147,15 +166,7 @@ def main():
         else:
             actual=list(csv.DictReader(trace.open()))
             predictions=expected(item)
-            if len(actual)!=len(predictions):mismatches.append({"rows":len(actual),"expected_rows":len(predictions)})
-            for row,want in zip(actual,predictions):
-                for key,value in want.items():
-                    try: observed=int(row[key])
-                    except (ValueError,KeyError):observed=row.get(key)
-                    if observed!=value:
-                        mismatches.append({"cycle":want["cycle"],"field":key,"rtl":observed,"model":value})
-                        if len(mismatches)>=10:break
-                if len(mismatches)>=10:break
+            mismatches = compare_rows(actual, predictions)
         result={"case":name,"status":"FAIL" if mismatches else "PASS","cycles":len(item["stimuli"]),"address_width":aw,
                 "program_sha256":digest(program),"stimuli_sha256":digest(stim),"mismatches":mismatches}
         results.append(result);print(result["status"],name)

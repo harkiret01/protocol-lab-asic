@@ -1,0 +1,253 @@
+{
+  "symbols": {
+    "write_bit": 12,
+    "write_one": 18,
+    "write_release": 19,
+    "read_bit": 23,
+    "no_presence": 35
+  },
+  "listing": [
+    {
+      "address": 0,
+      "word": "90061a80",
+      "line": 6,
+      "source": "PULL 400000"
+    },
+    {
+      "address": 1,
+      "word": "10030103",
+      "line": 7,
+      "source": "PINS 3, 1, 3"
+    },
+    {
+      "address": 2,
+      "word": "60000050",
+      "line": 8,
+      "source": "DELAY 80"
+    },
+    {
+      "address": 3,
+      "word": "10010001",
+      "line": 9,
+      "source": "PINS 1, 0, 1"
+    },
+    {
+      "address": 4,
+      "word": "60004e1c",
+      "line": 10,
+      "source": "DELAY 19996"
+    },
+    {
+      "address": 5,
+      "word": "10010101",
+      "line": 11,
+      "source": "PINS 1, 1, 1"
+    },
+    {
+      "address": 6,
+      "word": "a0000000",
+      "line": 12,
+      "source": "MARK"
+    },
+    {
+      "address": 7,
+      "word": "b0000aec",
+      "line": 13,
+      "source": "WAIT_AT 2796"
+    },
+    {
+      "address": 8,
+      "word": "53000023",
+      "line": 14,
+      "source": "JMP PINHIGH, 0, no_presence"
+    },
+    {
+      "address": 9,
+      "word": "b0004330",
+      "line": 15,
+      "source": "WAIT_AT 17200"
+    },
+    {
+      "address": 10,
+      "word": "52000023",
+      "line": 16,
+      "source": "JMP PINLOW, 0, no_presence"
+    },
+    {
+      "address": 11,
+      "word": "21000008",
+      "line": 17,
+      "source": "LDI X, 8"
+    },
+    {
+      "address": 12,
+      "word": "30000001",
+      "line": 20,
+      "source": "OUT LSB, 1"
+    },
+    {
+      "address": 13,
+      "word": "a0000000",
+      "line": 21,
+      "source": "MARK"
+    },
+    {
+      "address": 14,
+      "word": "10010001",
+      "line": 22,
+      "source": "PINS 1, 0, 1"
+    },
+    {
+      "address": 15,
+      "word": "53200012",
+      "line": 23,
+      "source": "JMP PINHIGH, 1, write_one"
+    },
+    {
+      "address": 16,
+      "word": "600009f8",
+      "line": 24,
+      "source": "DELAY 2552"
+    },
+    {
+      "address": 17,
+      "word": "50000013",
+      "line": 25,
+      "source": "JMP write_release"
+    },
+    {
+      "address": 18,
+      "word": "600000c2",
+      "line": 27,
+      "source": "DELAY 194"
+    },
+    {
+      "address": 19,
+      "word": "10010101",
+      "line": 29,
+      "source": "PINS 1, 1, 1"
+    },
+    {
+      "address": 20,
+      "word": "b0000aea",
+      "line": 30,
+      "source": "WAIT_AT 2794"
+    },
+    {
+      "address": 21,
+      "word": "5100000c",
+      "line": 31,
+      "source": "JMP LOOP, write_bit"
+    },
+    {
+      "address": 22,
+      "word": "21000008",
+      "line": 32,
+      "source": "LDI X, 8"
+    },
+    {
+      "address": 23,
+      "word": "a0000000",
+      "line": 35,
+      "source": "MARK"
+    },
+    {
+      "address": 24,
+      "word": "10010001",
+      "line": 36,
+      "source": "PINS 1, 0, 1"
+    },
+    {
+      "address": 25,
+      "word": "600000c4",
+      "line": 37,
+      "source": "DELAY 196"
+    },
+    {
+      "address": 26,
+      "word": "10010101",
+      "line": 38,
+      "source": "PINS 1, 1, 1"
+    },
+    {
+      "address": 27,
+      "word": "b00001e0",
+      "line": 39,
+      "source": "WAIT_AT 480"
+    },
+    {
+      "address": 28,
+      "word": "40000000",
+      "line": 40,
+      "source": "IN LSB, 0"
+    },
+    {
+      "address": 29,
+      "word": "b000090c",
+      "line": 41,
+      "source": "WAIT_AT 2316"
+    },
+    {
+      "address": 30,
+      "word": "51000017",
+      "line": 42,
+      "source": "JMP LOOP, read_bit"
+    },
+    {
+      "address": 31,
+      "word": "80000000",
+      "line": 43,
+      "source": "PUSH"
+    },
+    {
+      "address": 32,
+      "word": "22000000",
+      "line": 44,
+      "source": "LDI ISR, 0"
+    },
+    {
+      "address": 33,
+      "word": "80000000",
+      "line": 45,
+      "source": "PUSH"
+    },
+    {
+      "address": 34,
+      "word": "00000000",
+      "line": 46,
+      "source": "HALT"
+    },
+    {
+      "address": 35,
+      "word": "22000001",
+      "line": 48,
+      "source": "LDI ISR, 1"
+    },
+    {
+      "address": 36,
+      "word": "80000000",
+      "line": 49,
+      "source": "PUSH"
+    },
+    {
+      "address": 37,
+      "word": "00000000",
+      "line": 50,
+      "source": "HALT"
+    }
+  ],
+  "words": 38,
+  "address_width": 8,
+  "owner": 3,
+  "open_drain": 1,
+  "tx_bytes": 1,
+  "rx_bytes": 2,
+  "tx_example": [
+    51
+  ],
+  "protocol": "1-Wire reset/write/read",
+  "readback_pin": 1,
+  "padded_words": 256,
+  "clock_hz": 40000000,
+  "status": "generated; consult verification evidence for tested capabilities"
+}
