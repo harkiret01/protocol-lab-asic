@@ -1,0 +1,72 @@
+; Low-speed ACK recognizer. Arm while idle. D+ = pin0, D- = pin1.
+; Each WAIT_AT completes relative to the previous anchor. The two pin
+; branches then read the first and second pin two clocks apart.
+.equ BIT 27
+WAIT FALL, 1, 4000
+WAIT_AT 11
+; SYNC: K J K J K J K K
+JMP PINLOW, 0, reject
+JMP PINHIGH, 1, reject
+WAIT_AT BIT
+JMP PINHIGH, 0, reject
+JMP PINLOW, 1, reject
+WAIT_AT BIT
+JMP PINLOW, 0, reject
+JMP PINHIGH, 1, reject
+WAIT_AT BIT
+JMP PINHIGH, 0, reject
+JMP PINLOW, 1, reject
+WAIT_AT BIT
+JMP PINLOW, 0, reject
+JMP PINHIGH, 1, reject
+WAIT_AT BIT
+JMP PINHIGH, 0, reject
+JMP PINLOW, 1, reject
+WAIT_AT BIT
+JMP PINLOW, 0, reject
+JMP PINHIGH, 1, reject
+WAIT_AT BIT
+JMP PINLOW, 0, reject
+JMP PINHIGH, 1, reject
+; ACK on-wire PID: J J K J J K K K (starting from the final K of SYNC)
+WAIT_AT BIT
+JMP PINHIGH, 0, reject
+JMP PINLOW, 1, reject
+WAIT_AT BIT
+JMP PINHIGH, 0, reject
+JMP PINLOW, 1, reject
+WAIT_AT BIT
+JMP PINLOW, 0, reject
+JMP PINHIGH, 1, reject
+WAIT_AT BIT
+JMP PINHIGH, 0, reject
+JMP PINLOW, 1, reject
+WAIT_AT BIT
+JMP PINHIGH, 0, reject
+JMP PINLOW, 1, reject
+WAIT_AT BIT
+JMP PINLOW, 0, reject
+JMP PINHIGH, 1, reject
+WAIT_AT BIT
+JMP PINLOW, 0, reject
+JMP PINHIGH, 1, reject
+WAIT_AT BIT
+JMP PINLOW, 0, reject
+JMP PINHIGH, 1, reject
+; EOP: two SE0 samples and return to idle J.
+WAIT_AT BIT
+JMP PINHIGH, 0, reject
+JMP PINHIGH, 1, reject
+WAIT_AT BIT
+JMP PINHIGH, 0, reject
+JMP PINHIGH, 1, reject
+WAIT_AT BIT
+JMP PINHIGH, 0, reject
+JMP PINLOW, 1, reject
+LDI ISR, 0
+PUSH
+HALT
+reject:
+LDI ISR, 1
+PUSH
+HALT
