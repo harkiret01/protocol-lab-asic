@@ -244,7 +244,7 @@ async def spi_target(dut, *, cpol, cpha, reply, expected_mosi):
 @cocotb.test()
 async def test_spi_mode0(dut):
     await load_program(dut, "spi_mode0", [0xA6])
-    target = spi_target(dut, cpol=0, cpha=0, reply=0x96, expected_mosi=0xA7)
+    target = spi_target(dut, cpol=0, cpha=0, reply=0x96, expected_mosi=0xA6)
     await run_program(dut, target, [0x96])
 
 
@@ -252,7 +252,7 @@ async def test_spi_mode0(dut):
 async def test_spi_mode3(dut):
     await load_program(dut, "spi_mode3", [0xA6])
     target = spi_target(dut, cpol=1, cpha=1, reply=0x96, expected_mosi=0xA6)
-    await run_program(dut, target, [0x97])
+    await run_program(dut, target, [0x96])
 
 
 class I2cTarget:
@@ -345,10 +345,10 @@ class I2cTarget:
 @cocotb.test()
 async def test_i2c_write(dut):
     await load_program(dut, "i2c_write_400k", [0xA0, 0x10, 0xA5])
-    await run_program(dut, I2cTarget(dut).transaction(write=0xA4), [0])
+    await run_program(dut, I2cTarget(dut).transaction(write=0xA5), [0])
 
 
 @cocotb.test()
 async def test_i2c_read(dut):
     await load_program(dut, "i2c_read_400k", [0xA0, 0x10, 0xA1])
-    await run_program(dut, I2cTarget(dut).transaction(reply=0x96), [0x97, 0])
+    await run_program(dut, I2cTarget(dut).transaction(reply=0x96), [0x96, 0])
