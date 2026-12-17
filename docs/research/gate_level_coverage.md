@@ -14,14 +14,14 @@ host frame helper.
 | `test_i2c_write` | `i2c_write_400k.hex` (37 words) | START, address `50` with write bit, register `10`, data `A5`, target ACK after each byte, STOP, and host RX `[00]`. |
 | `test_i2c_read` | `i2c_read_400k.hex` (64 words) | START, address `50` with write bit, register `10`, repeated START, and address `50` with read bit, with target ACKs. The target sends `96` MSB first. The controller NACKs the only read byte, generates STOP, and returns RX `[96, 00]`. |
 
-The SPI and I²C monitors derive the wire expectations from the program
-manifests, the [SPI mode table](https://onlinedocs.microchip.com/oxy/GUID-80B1922D-872B-40C8-A8A5-0CBE009FD908-en-US-3/GUID-FE267563-79CA-426B-AEE6-6D520EFE3C4E.html)
-and [NXP UM10204 Rev. 7.0, §3.1](https://www.nxp.com/docs/en/user-guide/UM10204.pdf).
-They follow the project's [independent-observation and falsification approach](verification.md#independent-observations).
-The non-palindromic response byte `96` makes bit reversal visible at RX.
-Both I²C tests resolve SDA and SCL as a wired AND with pull-ups and fail if
-either line has its output enable and output value high at any sample.
-The target only pulls SDA low, releasing it for a high bit.
+The SPI and I²C monitors derive wire expectations from the program manifests
+and protocol references. The non-palindromic response byte `96` makes bit
+reversal visible at RX. Both I²C tests resolve SDA and SCL as a wired AND
+with pull-ups and fail if either line has its output enable and output value
+high at any sample. The target only pulls SDA low, releasing it for a high
+bit. [SPI mode table](https://onlinedocs.microchip.com/oxy/GUID-80B1922D-872B-40C8-A8A5-0CBE009FD908-en-US-3/GUID-FE267563-79CA-426B-AEE6-6D520EFE3C4E.html)
+· [NXP UM10204 Rev. 7.0, §3.1](https://www.nxp.com/docs/en/user-guide/UM10204.pdf)
+· [Independent observation and falsification](verification.md#independent-observations)
 
 ## Timing and scope
 
@@ -37,8 +37,11 @@ transfer per image with digital pull-ups and no target clock stretching.
 Electrical compliance, sub-cycle transients, and speed qualification are
 outside this test's scope.
 
-The push-triggered `test` workflow runs RTL. Routed-netlist validation and
+The earlier routed baseline at `debabd0` ran only `test_project` and reported
+2,774,051 ns of simulated time and 118.09 s of wall time with Icarus Verilog
+13.0 and cocotb 2.1.0. The extended suite's routed-netlist validation and
 wall time remain pending the reviewer's `gds` run and its `gl_test` job.
+[Routed baseline run 50132740761](https://github.com/wandrew002/protocol-lab-asic/actions/runs/50132740761/job/154627852301)
 
 ## Falsification in RTL CI
 
@@ -55,3 +58,7 @@ The smoke test passed, and all four new tests reached the intended checks.
 | `test_i2c_read` | Host RX `[97, 00]` | Host returned `[96, 00]`. |
 
 Commit `9749624` restored all four expectations.
+
+The restored tests at `d4e1581` logged `TESTS=5 PASS=5 FAIL=0 SKIP=0` in
+7,483,005 ns of simulated time with the same RTL simulator and cocotb
+versions. [Passing RTL run 50153386107](https://github.com/wandrew002/protocol-lab-asic/actions/runs/50153386107)
