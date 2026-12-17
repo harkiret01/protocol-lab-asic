@@ -1,0 +1,50 @@
+; Standard-speed 1-Wire, Analog Devices DS18B20 Rev 6, AC table and figs 15-17.
+; DQ0 open-drain with pull-up. Pin1 is output readback for testing the OSR bit.
+; Preload 0x33 (READ ROM). Read the first ROM byte from a single device, LSB first.
+; RX [data, 0] on success, [1] if presence is absent or the bus is stuck low.
+; 40 MHz: reset low 500 us, sample presence at 70 us, recover for 500 us.
+PULL 400000
+PINS 3, 1, 3
+DELAY 80
+PINS 1, 0, 1
+DELAY 19996
+PINS 1, 1, 1
+MARK
+WAIT_AT 2796
+JMP PINHIGH, 0, no_presence
+WAIT_AT 17200
+JMP PINLOW, 0, no_presence
+LDI X, 8
+; 70-us slots. Write zero holds low for 64 us, write one for 5 us.
+write_bit:
+OUT LSB, 1
+MARK
+PINS 1, 0, 1
+JMP PINHIGH, 1, write_one
+DELAY 2552
+JMP write_release
+write_one:
+DELAY 194
+write_release:
+PINS 1, 1, 1
+WAIT_AT 2794
+JMP LOOP, write_bit
+LDI X, 8
+; Read slots hold low for 5 us and sample at 12 us, including sync margin.
+read_bit:
+MARK
+PINS 1, 0, 1
+DELAY 196
+PINS 1, 1, 1
+WAIT_AT 480
+IN LSB, 0
+WAIT_AT 2316
+JMP LOOP, read_bit
+PUSH
+LDI ISR, 0
+PUSH
+HALT
+no_presence:
+LDI ISR, 1
+PUSH
+HALT

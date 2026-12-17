@@ -35,7 +35,7 @@ python tools/plasm.py dis build/toolchain/uart.hex
 python tools/timing_check.py programs/uart_tx.plasm --owner 1 --tx-ready-max 0
 ```
 
-Generated program JSON files contain source listings, unpadded word counts, pin ownership, payload examples and assumptions. HEX files are padded to 256 words with HALT only to make simulator loading deterministic. The host loader should load the unpadded instruction count from JSON. Padded words are not evidence of program capacity use. The generator rewrites the checked-in program files; `build_programs.py --aw 6` can regenerate 64-word fixtures for the smaller library configuration, and running it again with default options restores the final AW8 outputs.
+Generated program JSON files contain source listings, unpadded word counts, pin ownership, payload examples and assumptions. HEX files are padded to 256 words with HALT only to make simulator loading deterministic. The host loader should load the unpadded instruction count from JSON. Padded words are not evidence of program capacity use. The generator rewrites the checked-in program files; `build_programs.py --aw 6` regenerates the historical 64-word fixtures and skips the firmware extensions. Running it again with default options restores the final AW8 outputs.
 
 ## Assembly language
 

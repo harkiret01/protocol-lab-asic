@@ -17,6 +17,7 @@ SUITES = {
     "core256": ("tb_core", ["src/pl_engine.v", "verification/tb_core.sv"]),
     "fifo": ("tb_fifo", ["src/pl_fifo.v", "verification/tb_fifo.sv"]),
     "protocols": ("tb_protocols", ["src/pl_engine.v", "verification/tb_protocols.sv"]),
+    "firmware": ("tb_firmware_protocols", ["src/pl_engine.v", "verification/tb_firmware_protocols.sv"]),
     "top": ("tb_top", ["src/pl_engine.v", "src/pl_fifo.v", "src/pl_ihp_sram.v", "src/pl_store.v", "src/pl_host.v", "src/project.v", "verification/tb_top.sv"]),
     "top_sram": ("tb_top", ["src/pl_engine.v", "src/pl_fifo.v", "src/pl_ihp_sram.v", "src/pl_store.v", "src/pl_host.v", "src/project.v", "verification/tb_top.sv"]),
     "timer": ("tb_timer", ["src/pl_engine.v", "verification/tb_timer.sv"]),
@@ -86,7 +87,12 @@ def main() -> int:
             if compile_result["exit_code"] != 0:
                 result["status"] = "FAIL"
             else:
-                result["run"] = execute([vv, str(executable)], env, args.timeout)
+                argv = [vv, str(executable)]
+                if name == "firmware":
+                    argv = [sys.executable, "verification/firmware_protocols.py",
+                            "--rtl", str(executable), "--vvp", vv,
+                            "--build-dir", str(args.build_dir / "firmware")]
+                result["run"] = execute(argv, env, args.timeout)
                 result["status"] = "PASS" if result["run"]["exit_code"] == 0 and f"PASS {top}" in result["run"]["stdout"] else "FAIL"
             report["suites"][name] = result
             print(f"{result['status']} {name}")
