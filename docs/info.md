@@ -2,7 +2,7 @@
 
 Protocol Lab has two independently programmable timing engines. Each fetches 32-bit instructions from its own 256-word SRAM, loaded over the dedicated management SPI port. Both engines can read all eight synchronized protocol pins. Each driven pin has one configured owner, so the engines can run different programs on separate outputs.
 
-Firmware defines when to sample, drive or release pins, how to interpret a request and what reply to send. The engines use a shared cycle counter to schedule pin changes and timestamp received bytes. Loading a different program changes the wire protocol. The supplied examples implement UART, SPI and I2C on the same engines.
+Firmware defines when to sample, drive or release pins, how to interpret a request and what reply to send. The engines use a shared cycle counter to schedule pin changes and timestamp received bytes. Loading a different program changes the wire protocol. The supplied examples implement UART, SPI (modes 0–3), I2C, 1-Wire, WS2812B LED data, NEC infrared and Manchester encoding on the same engines, with no change to the hardware.
 
 | Pins | Function |
 | --- | --- |
