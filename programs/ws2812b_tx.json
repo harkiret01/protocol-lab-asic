@@ -1,0 +1,162 @@
+{
+  "symbols": {
+    "bit": 5,
+    "one": 12,
+    "end_bit": 14,
+    "next_byte": 18,
+    "next_bit": 20
+  },
+  "listing": [
+    {
+      "address": 0,
+      "word": "10030003",
+      "line": 4,
+      "source": "PINS 3, 0, 3"
+    },
+    {
+      "address": 1,
+      "word": "60002ee0",
+      "line": 5,
+      "source": "DELAY 12000"
+    },
+    {
+      "address": 2,
+      "word": "23000006",
+      "line": 6,
+      "source": "LDI Y, 6"
+    },
+    {
+      "address": 3,
+      "word": "90061a80",
+      "line": 7,
+      "source": "PULL 400000"
+    },
+    {
+      "address": 4,
+      "word": "21000008",
+      "line": 8,
+      "source": "LDI X, 8"
+    },
+    {
+      "address": 5,
+      "word": "38000001",
+      "line": 10,
+      "source": "OUT MSB, 1"
+    },
+    {
+      "address": 6,
+      "word": "a0000000",
+      "line": 11,
+      "source": "MARK"
+    },
+    {
+      "address": 7,
+      "word": "10010101",
+      "line": 12,
+      "source": "PINS 1, 1, 1"
+    },
+    {
+      "address": 8,
+      "word": "5320000c",
+      "line": 13,
+      "source": "JMP PINHIGH, 1, one"
+    },
+    {
+      "address": 9,
+      "word": "6000000a",
+      "line": 14,
+      "source": "DELAY 10"
+    },
+    {
+      "address": 10,
+      "word": "10010001",
+      "line": 15,
+      "source": "PINS 1, 0, 1"
+    },
+    {
+      "address": 11,
+      "word": "5000000e",
+      "line": 16,
+      "source": "JMP end_bit"
+    },
+    {
+      "address": 12,
+      "word": "6000001a",
+      "line": 18,
+      "source": "DELAY 26"
+    },
+    {
+      "address": 13,
+      "word": "10010001",
+      "line": 19,
+      "source": "PINS 1, 0, 1"
+    },
+    {
+      "address": 14,
+      "word": "51000014",
+      "line": 21,
+      "source": "JMP LOOP, next_bit"
+    },
+    {
+      "address": 15,
+      "word": "56000012",
+      "line": 22,
+      "source": "JMP YLOOP, next_byte"
+    },
+    {
+      "address": 16,
+      "word": "60002ee0",
+      "line": 23,
+      "source": "DELAY 12000"
+    },
+    {
+      "address": 17,
+      "word": "00000000",
+      "line": 24,
+      "source": "HALT"
+    },
+    {
+      "address": 18,
+      "word": "90061a80",
+      "line": 26,
+      "source": "PULL 400000"
+    },
+    {
+      "address": 19,
+      "word": "21000008",
+      "line": 27,
+      "source": "LDI X, 8"
+    },
+    {
+      "address": 20,
+      "word": "b000002c",
+      "line": 29,
+      "source": "WAIT_AT 44"
+    },
+    {
+      "address": 21,
+      "word": "50000005",
+      "line": 30,
+      "source": "JMP bit"
+    }
+  ],
+  "words": 22,
+  "address_width": 8,
+  "owner": 3,
+  "open_drain": 0,
+  "tx_bytes": 6,
+  "rx_bytes": 0,
+  "tx_example": [
+    150,
+    105,
+    0,
+    255,
+    129,
+    66
+  ],
+  "protocol": "WS2812B two GRB pixels",
+  "readback_pin": 1,
+  "padded_words": 256,
+  "clock_hz": 40000000,
+  "status": "generated; consult verification evidence for tested capabilities"
+}

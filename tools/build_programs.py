@@ -394,6 +394,19 @@ HALT
          target_mode_hz=rate, timing_minimum_ticks={"low":low,"high":high,"start":start},
          excludes=["multi-controller arbitration", "10-bit addresses", "multi-byte read", "electrical compliance claim"])
 
+def protocol_extensions():
+    # For these examples the checked-in assembly is the source of truth.
+    for name, owner, open_drain, tx, rx, protocol in (
+        ("onewire_read_byte", 3, 1, [0x33], 2, "1-Wire reset/write/read"),
+        ("ws2812b_tx", 3, 0, [0x96, 0x69, 0x00, 0xff, 0x81, 0x42], 0, "WS2812B two GRB pixels"),
+        ("nec_tx", 7, 0, [0x27, 0x92], 0, "NEC IR envelope and carrier"),
+        ("manchester_tx", 3, 0, [0x96], 0, "Manchester 1 Mbit/s transmit"),
+    ):
+        source = (PROGRAMS / f"{name}.plasm").read_text(encoding="utf-8")
+        emit(name, source, owner=owner, open_drain=open_drain, tx_bytes=len(tx),
+             rx_bytes=rx, tx_example=tx, protocol=protocol, readback_pin=1)
+
+
 def main():
     global PROGRAM_AW
     parser=argparse.ArgumentParser(description=__doc__)
@@ -407,6 +420,7 @@ def main():
     uart_echo_service()
     for mode in range(4): spi(mode)
     for rate in (100_000,400_000): i2c(rate)
+    protocol_extensions()
     source=(PROGRAMS/"i2c_write_100k.plasm").read_text().replace("LDI Y, 3\n", "")
     begin=source.index("byte:\n")
     end=source.index("JMP YLOOP, byte\n")+len("JMP YLOOP, byte\n")

@@ -1,0 +1,33 @@
+; IEEE 802.3 Manchester polarity as documented by Microchip AN2371 sec. 2.2.
+; TX0, pin1 OSR readback. Preload one byte. Idle low, start cell 0, then
+; eight MSB-first data cells. One rises mid-cell; zero falls. 1 Mbit/s.
+PINS 3, 0, 3
+PULL 400000
+LDI X, 8
+PINS 1, 1, 1
+DELAY 16
+PINS 1, 0, 1
+DELAY 8
+OUT MSB, 1
+NOP
+bit:
+MARK
+JMP PINHIGH, 1, one
+PINS 1, 1, 1
+WAIT_AT 22
+PINS 1, 0, 1
+JMP second_half
+one:
+PINS 1, 0, 1
+WAIT_AT 22
+PINS 1, 1, 1
+second_half:
+JMP LOOP, more_bits
+WAIT_AT 20
+PINS 1, 0, 1
+DELAY 40
+HALT
+more_bits:
+WAIT_AT 12
+OUT MSB, 1
+JMP bit
