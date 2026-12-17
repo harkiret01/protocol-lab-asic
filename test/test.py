@@ -1,11 +1,34 @@
 # SPDX-FileCopyrightText: © 2024 Tiny Tapeout
 # SPDX-License-Identifier: Apache-2.0
 
-import cocotb
+import json
 from pathlib import Path
+
+import cocotb
 from cocotb.clock import Clock
 from cocotb.triggers import ClockCycles, Timer
 
+
+async def host_frame(dut, word, bits=64):
+    async def wait8():
+        await ClockCycles(dut.clk, 8)
+        await Timer(1, unit="ns")
+
+    dut.ui_in.value = 0
+    await wait8()
+    result = 0
+    for bit in range(bits):
+        mosi = (word >> (63 - bit % 64)) & 1
+        dut.ui_in.value = mosi << 2
+        await wait8()
+        dut.ui_in.value = (mosi << 2) | 2
+        await wait8()
+        result = ((result << 1) | (int(dut.uo_out.value) & 1)) & ((1 << 64) - 1)
+        dut.ui_in.value = mosi << 2
+    await wait8()
+    dut.ui_in.value = 1
+    await wait8()
+    return result
 
 @cocotb.test()
 async def test_project(dut):
@@ -24,37 +47,16 @@ async def test_project(dut):
     await Timer(1, unit="ns")
     assert int(dut.uio_oe.value) == 0
 
-    async def wait8():
-        await ClockCycles(dut.clk, 8)
-        await Timer(1, unit="ns")
-
-    async def frame(word, bits=64):
-        dut.ui_in.value = 0
-        await wait8()
-        result = 0
-        for bit in range(bits):
-            mosi = (word >> (63 - bit % 64)) & 1
-            dut.ui_in.value = mosi << 2
-            await wait8()
-            dut.ui_in.value = (mosi << 2) | 2
-            await wait8()
-            result = ((result << 1) | (int(dut.uo_out.value) & 1)) & ((1 << 64) - 1)
-            dut.ui_in.value = mosi << 2
-        await wait8()
-        dut.ui_in.value = 1
-        await wait8()
-        return result
-
     async def command(op, engine=0, address=0, data=0, expected=0):
-        await frame((op << 56) | (engine << 48) | (address << 32) | data)
-        response = await frame(0)
+        await host_frame(dut, (op << 56) | (engine << 48) | (address << 32) | data)
+        response = await host_frame(dut, 0)
         assert response >> 56 == 0xA5
         assert (response >> 48) & 255 == expected, f"response={response:016x}"
         return response & 0xFFFFFFFF
 
     assert await command(0) == 0x504C0001
     await command(2, expected=7)
-    await frame((1 << 56) | 0x10010101, bits=63)
+    await host_frame(dut, (1 << 56) | 0x10010101, bits=63)
     assert int(dut.uo_out.value) & 0x80
     await command(2, expected=7)
     await command(9)
@@ -75,7 +77,6 @@ async def test_project(dut):
     # A real protocol program loaded through host pins, with no internal taps.
     # This same test runs against the routed netlist and actual SRAM model.
     words = (Path(__file__).resolve().parents[1] / "programs/uart_transform.hex").read_text().split()
-    import json
     metadata = json.loads((Path(__file__).resolve().parents[1] / "programs/uart_transform.json").read_text())
     for address in range(len(metadata["listing"])):
         await command(1, address=address, data=int(words[address], 16))
@@ -126,3 +127,228 @@ async def test_project(dut):
     dut.rst_n.value = 1
     await ClockCycles(dut.clk, 12)
     await command(2, expected=7)  # SRAM contents survive, validity does not.
+
+
+PROGRAMS = Path(__file__).resolve().parents[1] / "programs"
+SPI_SCLK, SPI_MOSI, SPI_MISO, SPI_CS = (1 << pin for pin in range(4))
+SPI_OUTPUTS = SPI_SCLK | SPI_MOSI | SPI_CS
+SCL, SDA = 1, 2
+I2C_LINES = SCL | SDA
+ENGINE_0_RUNNING = 1 << 1
+
+
+async def host_commands(dut, commands):
+    # A frame shifts out the previous command's response. Drain with PING.
+    words = [(op << 56) | (address << 32) | data for op, address, data in commands]
+    await host_frame(dut, words[0])
+    results = []
+    for previous, word in zip(commands, [*words[1:], 0]):
+        response = await host_frame(dut, word)
+        assert response >> 48 == 0xA500, f"Host command {previous}: {response:016x}"
+        results.append(response & 0xFFFFFFFF)
+    return results
+
+
+async def load_program(dut, program, tx):
+    cocotb.start_soon(Clock(dut.clk, 25, unit="ns").start())
+    dut.ena.value = 1
+    dut.ui_in.value = 1
+    dut.uio_in.value = 0xFF
+    dut.rst_n.value = 0
+    await ClockCycles(dut.clk, 10)
+    await Timer(1, unit="ns")
+    dut.rst_n.value = 1
+    await ClockCycles(dut.clk, 12)
+    await Timer(1, unit="ns")
+
+    metadata = json.loads((PROGRAMS / f"{program}.json").read_text())
+    image = (PROGRAMS / f"{program}.hex").read_text().split()
+    words = [int(word, 16) for word in image[:metadata["words"]]]
+    config = metadata["owner"] | (metadata["open_drain"] << 8)
+    await host_commands(dut, [
+        *((1, address, word) for address, word in enumerate(words)),
+        (3, 0, config),
+        *((7, 0, byte) for byte in tx),
+    ])
+
+
+async def run_program(dut, target, expected_rx):
+    # Start observing before the host commits START. The complete transfer can
+    # fit inside the following host response frame.
+    observer = cocotb.start_soon(target)
+    await host_commands(dut, [(4, 0, 0)])
+    await observer
+    reads = [(6, 0, 0)] + [(8, 0, 0)] * len(expected_rx)
+    status, *rx = await host_commands(dut, reads)
+    assert status >> 8 == len(expected_rx) << 8, f"Fault or incorrect FIFO levels: {status:08x}"
+    assert status & 0x21 == 0, f"Engine still running or host framing error: {status:08x}"
+    received = [word & 0xFF for word in rx]
+    assert received == expected_rx, f"Host RX: expected {expected_rx}, got {received}"
+
+
+async def sample_pins(dut):
+    await ClockCycles(dut.clk, 1)
+    await Timer(1, unit="ns")
+    return int(dut.uio_out.value), int(dut.uio_oe.value)
+
+
+async def spi_target(dut, *, cpol, cpha, reply, expected_mosi):
+    # Start MISO low to make the first transition observable with this reply.
+    bias = (0xFF & ~(SPI_SCLK | SPI_MISO)) | (SPI_SCLK if cpol else 0)
+    dut.uio_in.value = bias
+    saw_idle = selected = complete = False
+    last_sclk, last_mosi = cpol, 0
+    edges = bits = mosi_byte = 0
+
+    for _ in range(2048):
+        out, oe = await sample_pins(dut)
+        if oe == 0:
+            assert not selected, "SPI outputs released before CS deasserted"
+            if complete:
+                return
+            continue
+        assert oe == SPI_OUTPUTS, f"Unexpected SPI enables: {oe:02x}"
+        sclk = bool(out & SPI_SCLK)
+        mosi = bool(out & SPI_MOSI)
+        if out & SPI_CS:
+            assert sclk == cpol, "SPI SCLK must idle at CPOL"
+            saw_idle = True
+            if selected:
+                assert edges == 16 and bits == 8, f"SPI transfer had {edges} edges and {bits} bits"
+                assert mosi_byte == expected_mosi, (
+                    f"SPI MOSI: expected {expected_mosi:02x}, got {mosi_byte:02x}"
+                )
+                selected, complete = False, True
+                dut.uio_in.value = bias
+        elif not selected:
+            assert saw_idle and not complete and sclk == cpol, "Unexpected SPI select"
+            selected = True
+            if not cpha:
+                dut.uio_in.value = bias | (SPI_MISO if reply & 0x80 else 0)
+        elif sclk != last_sclk:
+            edges += 1
+            assert edges <= 16, "Extra SPI clock edge"
+            leading = sclk != cpol
+            if leading != cpha:
+                assert mosi == last_mosi, "SPI MOSI changed on the sampling edge"
+                mosi_byte = (mosi_byte << 1) | mosi
+                bits += 1
+            elif bits < 8:
+                mask = 0x80 >> bits
+                dut.uio_in.value = bias | (SPI_MISO if reply & mask else 0)
+        last_sclk, last_mosi = sclk, mosi
+
+    raise AssertionError("SPI did not complete and release its pins")
+
+
+@cocotb.test()
+async def test_spi_mode0(dut):
+    await load_program(dut, "spi_mode0", [0xA6])
+    target = spi_target(dut, cpol=0, cpha=0, reply=0x96, expected_mosi=0xA6)
+    await run_program(dut, target, [0x96])
+
+
+@cocotb.test()
+async def test_spi_mode3(dut):
+    await load_program(dut, "spi_mode3", [0xA6])
+    target = spi_target(dut, cpol=1, cpha=1, reply=0x96, expected_mosi=0xA6)
+    await run_program(dut, target, [0x96])
+
+
+class I2cTarget:
+    def __init__(self, dut):
+        self.dut = dut
+        self.controller_low = 0
+        self.target_low = 0
+        self.levels = I2C_LINES
+
+    def update_bus(self):
+        self.levels = I2C_LINES & ~(self.controller_low | self.target_low)
+        self.dut.uio_in.value = 0xFC | self.levels
+
+    async def sample(self):
+        out, oe = await sample_pins(self.dut)
+        assert not (out & oe & I2C_LINES), "I2C controller actively drove SDA or SCL high"
+        self.controller_low = oe & ~out & I2C_LINES
+        self.update_bus()
+
+    async def edge(self, expected):
+        for _ in range(2048):
+            previous = self.levels
+            await self.sample()
+            changed = previous ^ self.levels
+            if changed & SCL:
+                event = "rise" if self.levels & SCL else "fall"
+                if event == "rise":
+                    assert not (changed & SDA), "I2C SDA changed with rising SCL"
+            elif changed & SDA and self.levels & SCL:
+                event = "STOP" if self.levels & SDA else "START"
+            else:
+                continue
+            assert event == expected, f"I2C expected {expected}, saw {event}"
+            return bool(self.levels & SDA)
+        raise AssertionError(f"I2C timed out waiting for {expected}")
+
+    def drive_sda(self, bit):
+        assert not (self.levels & SCL), "I2C target must change SDA while SCL is low"
+        self.target_low = 0 if bit else SDA
+        self.update_bus()
+
+    async def receive_byte(self, expected, field):
+        value = 0
+        for _ in range(8):
+            value = (value << 1) | await self.edge("rise")
+            await self.edge("fall")
+        assert value == expected, f"I2C {field}: expected {expected:02x}, got {value:02x}"
+
+        self.drive_sda(0)
+        assert not await self.edge("rise"), "I2C target ACK must be low on ninth clock"
+        assert not (self.controller_low & SDA), "I2C controller held SDA during target ACK"
+        await self.edge("fall")
+        self.drive_sda(1)
+
+    async def send_byte(self, value):
+        for shift in range(7, -1, -1):
+            bit = (value >> shift) & 1
+            self.drive_sda(bit)
+            assert await self.edge("rise") == bit, "I2C read bit was altered on the bus"
+            assert not (self.controller_low & SDA), "I2C controller drove SDA during target data"
+            await self.edge("fall")
+        self.drive_sda(1)
+        assert await self.edge("rise"), "I2C controller must NACK the final read byte"
+        await self.edge("fall")
+
+    async def transaction(self, *, write=None, reply=None):
+        await self.edge("START")
+        await self.edge("fall")
+        await self.receive_byte(0xA0, "address 0x50 + write")
+        await self.receive_byte(0x10, "register")
+        if reply is None:
+            await self.receive_byte(write, "write data")
+        else:
+            assert await self.edge("rise"), "I2C SDA must be high before repeated START"
+            await self.edge("START")
+            await self.edge("fall")
+            await self.receive_byte(0xA1, "address 0x50 + read")
+            await self.send_byte(reply)
+        assert not await self.edge("rise"), "I2C SDA must be low before STOP"
+        await self.edge("STOP")
+        assert int(self.dut.uo_out.value) & ENGINE_0_RUNNING, "I2C STOP must precede HALT"
+        for _ in range(2048):
+            await self.sample()
+            assert self.levels == I2C_LINES, "I2C bus must stay idle after STOP"
+            if not (int(self.dut.uo_out.value) & ENGINE_0_RUNNING):
+                return
+        raise AssertionError("I2C did not HALT")
+
+
+@cocotb.test()
+async def test_i2c_write(dut):
+    await load_program(dut, "i2c_write_400k", [0xA0, 0x10, 0xA5])
+    await run_program(dut, I2cTarget(dut).transaction(write=0xA5), [0])
+
+
+@cocotb.test()
+async def test_i2c_read(dut):
+    await load_program(dut, "i2c_read_400k", [0xA0, 0x10, 0xA1])
+    await run_program(dut, I2cTarget(dut).transaction(reply=0x96), [0x96, 0])
