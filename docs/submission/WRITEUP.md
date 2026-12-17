@@ -142,35 +142,26 @@ Timing is defined at the internal counter and synchronized inputs. An asynchrono
 **Synthesis estimates.** Generic synthesis counts each opaque SRAM as one cell. In a separate Yosys/ABC experiment using the pinned typical IHP library and SRAM macro area, the two-engine design with 256 words per engine mapped to about 0.338 mm². The mapped comparison also held capacity constant at 64 words per engine. At that capacity, switching from flip-flop stores to SRAM reduced mapped area by 42.69%. These estimates use summed mapped cell and macro area before placement and routing.
 <!-- src: physical/ppa_results.md, evidence/ppa/comparison.json, evidence/ppa/two256_sram_mapped/manifest.json -->
 
-**Routed timing.** The earlier candidate reached post-route timing analysis. Its physical diagnostics apply to that checkpoint. Final setup and hold slack belong to the final implementation and corners.
-<!-- src: physical/diagnosis_48033322639.md, docs/review/POWER_REPLAY_REVIEW.md, run 48033322639 -->
-
-**Gate-level simulation.** A separate checkpoint run exercised the post-fill netlist with 614 public-pin checks using functional standard-cell and SRAM models without SDF delay annotation. Final gate-level evidence will use the netlist from the final layout run.
-<!-- src: evidence/checkpoint/README.md, evidence/checkpoint/48048640790/report.json, run 48048640790 -->
-
 ## Physical design status
 
-**PENDING — fill from final GDS run**
-<!-- src: docs/review/POWER_REPLAY_REVIEW.md, .github/workflows/gds.yaml -->
+The official Tiny Tapeout GDS flow, precheck and gate-level test passed on the private mirror, `wandrew002/protocol-lab-asic`. Actions run `50132740761` built `debabd0`, whose build inputs match `signoff-fix` at `4336fe9`. The build used pinned LibreLane `3.1.0.dev8` and OpenROAD `26Q4`. The owner will rerun the official flow on the main repository before submission.
+<!-- src: run 50132740761/physical-provenance/manifest.json, run 50132740761/power/power-connectivity/power-connectivity.json, .github/workflows/gds.yaml, git diff debabd0 4336fe9 (build inputs), https://github.com/harkiret01/protocol-lab-asic/pull/1 -->
 
-| Item | Configured target or final evidence to record |
+| Item | Final build result |
 | --- | --- |
-| Area / tiles | 8 × 4 tile allocation in `info.yaml`. PENDING final layout area and allocation. <!-- src: info.yaml --> |
-| Clock | 25 ns target (40 MHz). PENDING final clock and constraints record. <!-- src: src/config.json, info.yaml --> |
-| Setup slack | PENDING worst setup slack and corner. <!-- src: physical/README.md --> |
-| Hold slack | PENDING worst hold slack and corner. <!-- src: physical/README.md --> |
-| LVS | PENDING comparison of final layout against the reference netlist. <!-- src: physical/README.md --> |
-| Tiny Tapeout precheck | PENDING report for the exact final GDS. <!-- src: .github/workflows/gds.yaml, physical/README.md --> |
-| Gate-level test | PENDING results from the final build netlist and its functional models. <!-- src: .github/workflows/gds.yaml, evidence/checkpoint/README.md --> |
-| Power connectivity | PENDING final routed VPWR and VGND checks, including the SRAM supply terminals. <!-- src: docs/review/POWER_REPLAY_REVIEW.md, physical/variants/ihp_sram/audit_power_core.tcl --> |
+| Area / tiles | 8 × 4 tile allocation. The routed design region measures 1,225,260 µm². Reported utilization is 0.391 overall and 0.337 for standard cells. <!-- src: info.yaml, run 50132740761/GDS_logs/runs/wokwi/final/metrics.json (design__die__area and design__instance__utilization metrics) --> |
+| Clock | Post-route timing closed at 40 MHz in all three corners with a 25 ns clock constraint. <!-- src: info.yaml, run 50132740761/GDS_logs/runs/wokwi/58-openroad-stapostpnr/config.json, per-corner resolved.sdc and summary.rpt --> |
+| Setup slack | Worst slack +7.096 ns at `nom_slow_1p08V_125C`. 0 violations in all three corners. <!-- src: run 50132740761/GDS_logs/runs/wokwi/58-openroad-stapostpnr/summary.rpt, run 50132740761/GDS_logs/runs/wokwi/final/metrics.json --> |
+| Hold slack | Worst slack +0.071 ns at `nom_fast_1p32V_m40C`. 0 violations in all three corners. <!-- src: run 50132740761/GDS_logs/runs/wokwi/58-openroad-stapostpnr/summary.rpt, run 50132740761/GDS_logs/runs/wokwi/final/metrics.json --> |
+| Slew, capacitance, routing DRC and antenna | 0 maximum-slew violations, 0 maximum-capacitance violations, 0 routing DRC errors and 0 antenna violations. <!-- src: run 50132740761/GDS_logs/runs/wokwi/final/metrics.json --> |
+| LVS | 0 errors and 0 net, device or pin differences. Netgen reports a unique match. <!-- src: run 50132740761/GDS_logs/runs/wokwi/final/metrics.json (design__lvs_*), run 50132740761/GDS_logs/runs/wokwi/66-netgen-lvs/reports/lvs.netgen.rpt --> |
+| Tiny Tapeout precheck | All 10 checks passed, including SG13CMOS5L DRC. <!-- src: run 50132740761/precheck_reports/results.md --> |
+| Gate-level test | 1 test passed with 2,774,051 ns of simulated time using functional cell and SRAM models. <!-- src: run 50132740761/gatelevel_test_results/results.xml, test/Makefile --> |
+| Power connectivity | Final-ODB check passed. All VGND shapes were connected (PSM-0040). VPWR had 0 unconnected shapes or instances and only the 34 known SRAM-gap short markers. <!-- src: run 50132740761/power/power-connectivity/power-connectivity.json, https://github.com/harkiret01/protocol-lab-asic/pull/1 (VGND completion message) --> |
+| Silicon measurements | PENDING fabricated-silicon measurements. The results above are pre-silicon. <!-- src: docs/OPERATING_ENVELOPE.md, docs/review/RELEASE_READINESS.md --> |
 
-**SRAM power check — PENDING owner decision.** OpenROAD's power-grid checker, from the version used by LibreLane `3.1.0.dev8` onward, reports 34 shorts where Metal4 power stripes cross an obstruction in the SRAM's LEF abstract. The pinned macro GDS has no Metal4 in those windows, and the same check reported no unconnected shapes. Tiny Tapeout's 256 × 16 SRAM example passed this step on LibreLane `3.1.0.dev4`, whose OpenROAD predates the short check. Two approaches are in progress, and the final text depends on which one produces the submitted GDS:
-
-- A dedicated audit replaces the stock step and excludes only the verified-empty windows. It passed its injected short and disconnection tests on an earlier checkpoint. In the full flow (run 49664578829) it crashed while swapping in its audit copy of the macro, so it is not yet working.
-- The stock step is switched off, as in Tiny Tapeout's ROM example, and connectivity is covered by LVS plus a standalone check. That check fails on any unconnected shape on VPWR or VGND, and on any short outside those windows. It has not yet run on a final layout.
-
-The check reports connectivity only. Quantitative voltage-drop estimation would need a characterized load and power-source model.
-<!-- src: docs/review/SRAM_POWER_FAILURE_REVIEW.md, docs/review/POWER_REPLAY_REVIEW.md, runs 49601805534, 49630313817, 49663841457 and 49664578829 (59-project-auditsrampower log: Signal 11 in dbInst::swapMaster), branches codex/official-signoff d5ca263 and codex/signoff-tools debabd0, LibreLane nix/openroad.nix at 3.1.0.dev4 (OpenROAD dcf36133, 2026-02-17) and 3.1.0.dev8 (26Q4), OpenROAD commit 6cb748e66 "psm: implement the missing checkShort" (2026-08-24), upstream run https://github.com/TinyTapeout/ttihp-cmos5l-sram-example/actions/runs/42110088562, https://github.com/TinyTapeout/tt06-rom256-example/blob/main/src/config.tcl -->
+**SRAM power check.** The build disables `RUN_IRDROP_REPORT`. OpenROAD commit `6cb748e66` added a check for shorts against instance obstructions. It reports 34 false short markers where VPWR Metal4 stripes cross a gap between the SRAM's `VDD!` and `VDDARRAY!` columns. The LEF abstract marks the gap as obstructed, and the macro GDS shows the gap is empty of Metal4. Tiny Tapeout's SRAM example passed the IR-drop step on LibreLane `3.1.0.dev4`, which predates the OpenROAD check. Tiny Tapeout's ROM example disables the same step and relies on LVS. Here the clean LVS and the standalone final-ODB check establish VPWR and VGND connectivity. The standalone check tests for opens independently of shorts and accepts only the known gap markers. The build omits quantitative voltage-drop analysis.
+<!-- src: src/config.json, https://github.com/harkiret01/protocol-lab-asic/pull/1, run 50132740761/GDS_logs/runs/wokwi/final/metrics.json, run 50132740761/power/power-connectivity/power-connectivity.json, physical/power_connectivity_verdict.py -->
 
 ## How we used AI
 
