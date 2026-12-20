@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Proposal-only copy of plmodel.py with the packed symbol sequencer.
+"""Proposal-only copy of plmodel.py with the packed symbol sequencer and opt-in lookahead.
 
 The model accepts already synchronized pins. It does not model analog pads,
 metastability, or host transport. One step is one global clock edge.
@@ -34,12 +34,17 @@ class SymbolStream:
     buffered_word: int | None = None
 
 class Machine:
-    def __init__(self, words, *, aw=DEFAULT_AW, owner=255, open_drain=0, time_base=0, valid=None):
+    def __init__(self, words, *, aw=DEFAULT_AW, owner=255, open_drain=0, time_base=0, valid=None,
+                 extensions=False, lookahead=0):
         validate_aw(aw)
         self.words = list(words)
         if len(self.words)>1<<aw:
             raise AssemblyError("model program exceeds physical instruction store")
+        if lookahead not in (0, 1, 2, 3):
+            raise ValueError("lookahead must be a supported level")
         self.aw = aw
+        self.extensions = extensions
+        self.lookahead = lookahead
         self.owner = owner & 255
         self.open_drain = open_drain & 255
         self.time_base = time_base & MASK
@@ -68,6 +73,13 @@ class Machine:
         self.next_exec = None
         self.last_event = None
         self.clear_symbols()
+        self.clear_fetch()
+
+    def clear_fetch(self):
+        self.read_result = None
+        self.redirect_word = None
+        self.wait_successor = None
+        self.loop_words = [None] * 4
 
     def clear_symbols(self):
         self.symbol_states = [(0, 0, 0)] * 4
@@ -89,20 +101,50 @@ class Machine:
         self.oe = 0
         self.pending = self.staged = None
         self.stream = None
+        self.clear_fetch()
         self.event(15,fault)
 
     def refresh_anchor(self):
         self.anchor = self.time
         self.anchor_expired = False
 
-    def advance(self, target=None):
+    def advance(self, target=None, *, sequential=False, wait_successor=None):
         dest = self.pc+1 if target is None else target
         if not 0 <= dest < 1<<self.aw:
             self.fail(2)
             return
-        self.pc = dest
         self.next_exec = self.cycle+2
+        if self.lookahead and sequential:
+            self.next_exec = self.cycle+1
+        if self.lookahead >= 3 and target is not None and dest <= self.pc:
+            entry = self.loop_words[dest % len(self.loop_words)]
+            if entry is not None and entry[0] == dest:
+                self.redirect_word = entry
+                self.next_exec = self.cycle+1
+        if wait_successor is not None:
+            self.redirect_word = wait_successor
+            self.next_exec = self.cycle+1
+        self.pc = dest
         self.pending = None
+        self.wait_successor = None
+
+    def read(self, address):
+        word = self.words[address] if address in self.valid and address < len(self.words) else None
+        return address, word, None
+
+    def prearm_wait(self):
+        entry = self.read_result
+        if self.lookahead < 2 or self.wait_successor is not None or entry is None:
+            return
+        address, word, _ = entry
+        if address != self.pc + 1 or word is None or address == (1 << self.aw) - 1:
+            return
+        try:
+            decoded = decode(word, self.aw)
+        except AssemblyError:
+            return
+        if decoded["op"] == "PINS" and not decoded["mask"] & ~self.owner:
+            self.wait_successor = address, word, decoded
 
     def drive(self, mask, value, enable):
         if mask & ~self.owner:
@@ -135,7 +177,7 @@ class Machine:
                 staged = self.staged
                 self.staged = None
                 if not self.drive(*staged): return
-        self.advance()
+        self.advance(wait_successor=self.wait_successor if kind == "WAIT" else None)
 
     def step(self, pins=255, *, start=False, stop=False, reset=False, start_pc=0, rx_full=False):
         self.last_event = None
@@ -145,6 +187,7 @@ class Machine:
         elif stop:
             self.running=False; self.oe=0; self.pending=self.staged=None
             self.stream = None
+            self.clear_fetch()
         elif start:
             if self.running:
                 self.fail(10)
@@ -153,6 +196,7 @@ class Machine:
                 self.osr=self.isr=self.x=self.y=0
                 self.pins=self.oe=0; self.pending=self.staged=None
                 self.clear_symbols()
+                self.clear_fetch()
                 self.refresh_anchor(); self.next_exec=self.cycle+2
         elif self.running:
             if ((self.time-self.anchor)&MASK) >= HALF:
@@ -160,6 +204,9 @@ class Machine:
             if self.stream is not None:
                 self.step_symbols()
             elif self.pending:
+                if self.pending["kind"] == "WAIT":
+                    self.prearm_wait()
+                self.read_result = None
                 kind=self.pending["kind"]
                 due=self.time==self.pending["expires"]
                 if kind=="WAIT" and self.wait_matches(pins):
@@ -170,6 +217,18 @@ class Machine:
                     if kind=="WAIT": self.fail(4)
                     elif kind=="PULL": self.fail(6)
                     else: self.complete_wait(pins)
+            elif self.lookahead:
+                executing = self.cycle == self.next_exec
+                next_read = None
+                if not executing:
+                    next_read = self.read(self.pc)
+                elif self.pc < (1 << self.aw) - 1:
+                    next_read = self.read(self.pc + 1)
+                if executing:
+                    self.execute(pins, rx_full)
+                # The request was selected before decode, from registered PC and
+                # phase. This edge's response cannot feed this edge's execute.
+                self.read_result = next_read if self.running else None
             elif self.cycle==self.next_exec:
                 self.execute(pins,rx_full)
         self.cycle += 1
@@ -207,17 +266,34 @@ class Machine:
         stream.next_symbol += self.symbol_period
 
     def execute(self,pins,rx_full):
-        if self.pc not in self.valid or self.pc>=len(self.words):
-            self.fail(2); return
-        try: d=decode(self.words[self.pc],self.aw)
+        if self.lookahead:
+            entry = self.redirect_word if self.redirect_word is not None else self.read_result
+            self.redirect_word = None
+            if entry is None or entry[0] != self.pc:
+                raise AssertionError("execute without a matching SRAM or redirect tag")
+        else:
+            entry = self.read(self.pc)
+        _, word, decoded = entry
+        if word is None:
+            self.fail(2)
+            return
+        if not self.extensions and 0xf3 <= word >> 24 <= 0xf8:
+            self.fail(1)
+            return
+        try:
+            d = decoded if decoded is not None else decode(word, self.aw)
         except AssemblyError:
-            self.fail(1); return
+            self.fail(1)
+            return
         op=d["op"]
         if self.pc==(1<<self.aw)-1 and op not in ("HALT","JMP"):
             self.fail(2); return
+        if self.lookahead >= 3 and op != "JMP":
+            self.loop_words[self.pc % len(self.loop_words)] = self.pc, word, None
         if op=="HALT":
             self.running=False; self.done=True; self.oe=0; self.staged=None
             self.event(5,0)
+            self.clear_fetch()
             return
         if op=="PINS":
             if not self.drive(d["mask"],d["value"],d["enable"]): return
@@ -263,7 +339,11 @@ class Machine:
                 setattr(self,reg,val-1 if take else 0)
             if self.pc==(1<<self.aw)-1 and not take:
                 self.fail(2); return
-            self.advance(d["target"] if take else None)
+            branch_pc = self.pc
+            self.advance(d["target"] if take else None, sequential=not take)
+            if self.lookahead >= 3:
+                # A redirect lookup sees the old entry before this executes.
+                self.loop_words[branch_pc % len(self.loop_words)] = branch_pc, word, None
             return
         elif op in ("DELAY","WAIT","PULL"):
             self.pending={"kind":op,"expires":(self.time+d["ticks"])&MASK}
@@ -290,7 +370,7 @@ class Machine:
             if elapsed==d["ticks"]: self.complete_wait(pins)
             return
         elif op=="SAMPLE": self.isr=pins&255
-        self.advance()
+        self.advance(sequential=True)
 
     def run(self, *, tx=(), pins=None, max_cycles=1_000_000, rx_capacity=8):
         self.tx.extend(tx)

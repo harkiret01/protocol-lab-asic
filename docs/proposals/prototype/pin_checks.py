@@ -128,3 +128,43 @@ def ethernet(trace, *, link_pulses=False):
                     "Ethernet link pulse spacing")
             silence = trailing[0]
     return frame, tail[1][0]-idle_start
+
+
+def usb_handshake(trace, eop_ns):
+    """Independently recover and validate a USB handshake and its turnaround."""
+    driven = [row for row in trace if row[2]]
+    require(bool(driven), "USB handshake absent")
+    sop, first, _ = driven[0]
+    require(first == 1, "USB handshake SOP")
+    require(len(driven) >= 9, "USB handshake too short")
+    period = median(driven[i + 1][0] - driven[i][0] for i in range(6))
+    require(1.4775 <= 1000 / period <= 1.5225, "USB handshake rate")
+    gap = sop - eop_ns
+    require(2 * period <= gap <= 6.5 * period, "USB handshake turnaround")
+    require(trace[-1][1:] == (2, 0) and all(oe == 3 for _, _, oe in driven), "USB handshake OE")
+    end, se0, _ = driven[-2]
+    require(se0 == 0 and driven[-1][1] == 2, "USB handshake EOP")
+    require(1250 <= driven[-1][0] - end <= 1500, "USB handshake SE0 width")
+    require(abs(trace[-1][0] - driven[-1][0] - period) <= 25, "USB handshake J hold")
+    edges = [time for time, _, _ in driven]
+    cells = round((end - sop) / period)
+    require(abs((end - sop) - cells * period) <= 25, "USB handshake bit alignment")
+    previous, ones = 2, 0
+    bits = []
+    for cell in range(cells):
+        line = driven[bisect_right(edges, sop + (cell + 0.5) * period) - 1][1]
+        require(line in (1, 2), "USB handshake line state")
+        bit = int(line == previous)
+        previous = line
+        if ones == 6:
+            require(bit == 0, "USB handshake missing stuffed zero")
+            ones = 0
+        else:
+            bits.append(bit)
+            ones = ones + 1 if bit else 0
+    require(ones != 6, "USB handshake missing final stuffed zero")
+    require(len(bits) == 16, "USB handshake unexpected bit after PID")
+    sync = sum(b << n for n, b in enumerate(bits[:8]))
+    pid = sum(b << n for n, b in enumerate(bits[8:]))
+    require(sync == 0x80 and pid in (0xd2, 0x5a), "USB bad handshake SYNC or PID")
+    return pid, gap, period
