@@ -527,7 +527,7 @@ module pl_engine #(
                         // After promotion, the next address is sampled one edge later
                         // and buffered on the second edge. A full word lasts at least
                         // 16 edges, so refill is ready before even a divide-by-one wrap.
-                        if (stream_prefetch && stream_read_ready) begin
+                        if (stream_prefetch && stream_read_ready && stream_left == 0) begin
                             stream_buffer <= imem_data_i;
                             stream_buffer_valid <= imem_valid_i;
                             stream_buffered <= 1'b1;
