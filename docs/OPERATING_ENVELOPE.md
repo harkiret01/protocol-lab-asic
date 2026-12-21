@@ -57,3 +57,11 @@ error behavior. New rates, target roles or response windows require programs and
 independent checks. Omitted capabilities include analog line coding, coherent
 asynchronous bus capture, I2C multi-controller arbitration in supplied firmware,
 and unbounded streaming into an unserviced finite queue.
+
+
+With packed symbol TX enabled, each stream adds a single trace record at
+completion. The USB and Ethernet TX examples expose digital line commands on
+the existing GPIO. Board validation covers the transceiver or line driver,
+termination, clock accuracy and actual bus waveform. See the [Core D
+status](proposals/HW_UPGRADE_PROPOSAL.md#low-speed-usb-device) for the separate
+simulation and physical evidence.

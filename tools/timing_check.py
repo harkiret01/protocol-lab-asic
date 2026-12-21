@@ -24,9 +24,10 @@ class State:
     time_hi:int=2
     staged:bool=False
     steps:int=0
+    symbol_period:int=1
 
 def analyze(words, *, aw=DEFAULT_AW, owner=255, tx_ready_max=None, wait_ready_max=None,
-            rx_space=False, l1=False, max_states=50_000, max_steps=10_000):
+            rx_space=False, l1=False, shifter=False, max_states=50_000, max_steps=10_000):
     validate_aw(aw)
     if len(words)>1<<aw:
         return {"status":"error","issues":[{"kind":"error","pc":0,
@@ -38,6 +39,8 @@ def analyze(words, *, aw=DEFAULT_AW, owner=255, tx_ready_max=None, wait_ready_ma
                  "rx_space_at_every_push":rx_space,"pin_ownership_mask":owner}
     if l1:
         assumptions["l1"] = True
+    if shifter:
+        assumptions["shifter"] = True
     def issue(kind,s,message):
         issues.append({"kind":kind,"pc":s.pc,"message":message,"path_steps":s.steps})
     def forward(s,lo=0,hi=0,*,refetch=False,**changes):
@@ -52,7 +55,7 @@ def analyze(words, *, aw=DEFAULT_AW, owner=255, tx_ready_max=None, wait_ready_ma
             issue("unproven",s,"path step limit: possible unbounded control flow"); continue
         if not 0<=s.pc<min(len(words),1<<aw):
             issue("error",s,"path fetches outside loaded program"); continue
-        try: d=decode(words[s.pc],aw)
+        try: d=decode(words[s.pc],aw,shifter=shifter)
         except AssemblyError as exc:
             issue("error",s,str(exc)); continue
         op=d["op"]
@@ -60,9 +63,19 @@ def analyze(words, *, aw=DEFAULT_AW, owner=255, tx_ready_max=None, wait_ready_ma
             exits.append({"cycles_min":s.time_lo,"cycles_max":s.time_hi,"instructions":s.steps+1}); continue
         if s.pc==(1<<aw)-1 and op!="JMP":
             issue("error",s,"noncontrol instruction in last physical word faults before effects"); continue
-        if op in ("PINS","STAGE") and d["mask"] & ~owner or op=="OUT" and not owner&(1<<d["pin"]):
+        if op in ("PINS","STAGE","SYMCFG") and d["mask"] & ~owner or op=="OUT" and not owner&(1<<d["pin"]):
             issue("error",s,"program writes a pin outside its configured ownership"); continue
-        if op=="LDI":
+        if op=="SYMDIV":
+            pending.append(forward(s,symbol_period=d["ticks"]))
+        elif op=="SYMOUT":
+            resume = s.pc + 1 + (d["count"] + 15) // 16
+            if resume >= 1 << aw:
+                issue("error",s,"symbol stream resume falls outside physical store"); continue
+            if resume >= len(words):
+                issue("error",s,"symbol stream data or resume instruction is unloaded"); continue
+            duration = 2 + d["count"] * s.symbol_period
+            pending.append(replace(forward(s,duration,duration,refetch=True),pc=resume))
+        elif op=="LDI":
             changes={1:{"x":d["value"]},2:{"isr":d["value"]},3:{"y":d["value"]}}.get(d["reg"],{})
             pending.append(forward(s,**changes))
         elif op=="JMP":
@@ -136,10 +149,11 @@ def main():
     p.add_argument("--owner",type=lambda s:int(s,0),default=255)
     p.add_argument("--tx-ready-max",type=int);p.add_argument("--wait-ready-max",type=int)
     p.add_argument("--l1",action="store_true",help="analyze opt-in L1 cadence")
+    p.add_argument("--shifter",action="store_true",help="analyze opt-in symbol playback")
     p.add_argument("--rx-space",action="store_true");p.add_argument("--output",type=Path)
     a=p.parse_args()
     words=read_hex(a.program) if a.program.suffix==".hex" else assemble(a.program.read_text(),a.aw)[0]
-    report=analyze(words,aw=a.aw,owner=a.owner,tx_ready_max=a.tx_ready_max,wait_ready_max=a.wait_ready_max,rx_space=a.rx_space,l1=a.l1)
+    report=analyze(words,aw=a.aw,owner=a.owner,tx_ready_max=a.tx_ready_max,wait_ready_max=a.wait_ready_max,rx_space=a.rx_space,l1=a.l1,shifter=a.shifter)
     text=json.dumps(report,indent=2)+"\n"
     if a.output: a.output.write_text(text)
     print(text,end="")

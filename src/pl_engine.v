@@ -3,7 +3,8 @@
 `default_nettype none
 module pl_engine #(
     parameter integer IMEM_AW = 6,
-    parameter L1_SUPPORTED = 1'b0
+    parameter L1_SUPPORTED = 1'b0,
+    parameter SHIFTER_SUPPORTED = 1'b0
 ) (
     input  wire clk,
     input  wire rst_n,
@@ -13,6 +14,7 @@ module pl_engine #(
     input  wire [7:0] owner_i,
     input  wire [7:0] open_drain_i,
     input  wire l1_i,
+    input  wire shifter_i,
     input  wire [23:0] time_i,
     input  wire [7:0] pins_i,
     output wire [IMEM_AW-1:0] imem_addr_o,
@@ -36,10 +38,18 @@ module pl_engine #(
     output reg [23:0] event_time_o
 );
     localparam [2:0] IDLE=0, FETCH=1, EXEC=2, DELAYING=3,
-                     WAITING_PIN=4, WAITING_TX=5, SCHEDULED=6;
+                     WAITING_PIN=4, WAITING_TX=5, SCHEDULED=6, STREAM=7;
     reg [2:0] state;
     reg [IMEM_AW-1:0] pc;
-    reg l1;
+    reg l1, shifter;
+    reg [23:0] symbol_states [0:3];
+    reg [15:0] symbol_period, stream_wait;
+    reg [11:0] stream_remaining;
+    reg [3:0] stream_left;
+    reg [31:0] stream_shift, stream_buffer;
+    reg [IMEM_AW-1:0] stream_addr, stream_resume;
+    reg stream_first, stream_read_ready, stream_buffered, stream_buffer_valid;
+    integer symbol_index;
     reg [IMEM_AW-1:0] read_tag;
     reg read_eligible;
     reg [7:0] osr, isr, loop_count, loop_count_y;
@@ -62,10 +72,19 @@ module pl_engine #(
     wire [23:0] target_distance = target - time_i;
     wire [23:0] anchor_age = time_i - anchor;
     wire osr_bit = imem_data_i[27] ? osr[7] : osr[0];
-    wire [7:0] updated_pins = (pins_o & ~mask) |
-                                      (value & ~open_drain & mask);
-    wire [7:0] committed_pins = (pins_o & ~staged_mask) |
-                          (staged_value & ~open_drain & staged_mask);
+    localparam integer RESUME_WIDTH = IMEM_AW < 9 ? 10 : IMEM_AW + 1;
+    wire [8:0] stream_words = {1'b0,imem_data_i[11:4]} + {8'b0,|imem_data_i[3:0]};
+    wire [RESUME_WIDTH-1:0] resume_sum = {{(RESUME_WIDTH-IMEM_AW){1'b0}},pc} +
+        {{(RESUME_WIDTH-9){1'b0}},stream_words} + 1'b1;
+    wire [1:0] symbol_config_index = imem_data_i[25:24] - 2'd3;
+    wire [31:0] stream_word = stream_left != 0 ? stream_shift :
+                               stream_first ? imem_data_i : stream_buffer;
+    wire [23:0] stream_symbol = symbol_states[stream_word[1:0]];
+    wire stream_word_ready = stream_left != 0 ||
+                             (stream_first ? stream_read_ready : stream_buffered);
+    wire stream_word_valid = stream_left != 0 ||
+                             (stream_first ? imem_valid_i : stream_buffer_valid);
+    wire stream_prefetch = !stream_first && !stream_buffered && stream_addr != stream_resume;
     wire current_wait_pin = pins_i[wait_pin];
     reg instruction_legal;
     reg wait_match;
@@ -79,7 +98,8 @@ module pl_engine #(
     // sample the same address on the same edge while the engine owns the port.
     wire [IMEM_AW-1:0] next_pc = pc + 1'b1;
     wire sequential_request = l1 && state == EXEC && !(&pc);
-    assign imem_addr_o = sequential_request ? next_pc : pc;
+    assign imem_addr_o = shifter && state == STREAM ? stream_addr :
+                         sequential_request ? next_pc : pc;
     assign pc_o = pc;
     assign running_o = (state != IDLE);
     assign rx_data_o = isr;
@@ -120,6 +140,11 @@ module pl_engine #(
                 case (imem_data_i[27:24])
                     0,1: instruction_legal = (imem_data_i[23:0] == 0);
                     2: instruction_legal = (imem_data_i[23:8] == 0);
+                    3,4,5,6: instruction_legal = shifter && !((value | enables) & ~mask);
+                    7: instruction_legal = shifter && imem_data_i[23:16] == 0 &&
+                                           imem_data_i[15:0] != 0;
+                    8: instruction_legal = shifter && imem_data_i[23:12] == 0 &&
+                                           imem_data_i[11:0] != 0;
                     default: instruction_legal = 1'b0;
                 endcase
             end
@@ -186,14 +211,32 @@ module pl_engine #(
         end
     endtask
 
+    task commit_pins;
+        input [7:0] pin_mask, pin_value, pin_enable;
+        input trace_pin;
+        reg [7:0] new_pins;
+        begin
+            new_pins = (pins_o & ~pin_mask) | (pin_value & ~open_drain & pin_mask);
+            pins_o <= new_pins;
+            oe_o <= (oe_o & ~pin_mask) |
+                    (pin_enable & ~(open_drain & pin_value) & pin_mask);
+            if (trace_pin) emit_event(4'h1,new_pins);
+        end
+    endtask
+
     task commit_staged;
         begin
-            pins_o <= committed_pins;
-            oe_o <= (oe_o & ~staged_mask) |
-                (staged_oe & ~(open_drain & staged_value) & staged_mask);
+            commit_pins(staged_mask, staged_value, staged_oe, 1'b1);
             staged_valid <= 1'b0;
             scheduled_commit <= 1'b0;
-            emit_event(4'h1,committed_pins);
+        end
+    endtask
+
+    task init_symbols;
+        begin
+            for (symbol_index = 0; symbol_index < 4; symbol_index = symbol_index + 1)
+                symbol_states[symbol_index] <= 0;
+            symbol_period <= 16'd1;
         end
     endtask
 
@@ -202,6 +245,19 @@ module pl_engine #(
             state <= IDLE;
             pc <= 0;
             l1 <= 0;
+            shifter <= 0;
+            init_symbols;
+            stream_wait <= 0;
+            stream_remaining <= 0;
+            stream_left <= 0;
+            stream_shift <= 0;
+            stream_buffer <= 0;
+            stream_addr <= 0;
+            stream_resume <= 0;
+            stream_first <= 0;
+            stream_read_ready <= 0;
+            stream_buffered <= 0;
+            stream_buffer_valid <= 0;
             read_tag <= 0;
             read_eligible <= 0;
             osr <= 0;
@@ -254,6 +310,8 @@ module pl_engine #(
                     owner <= owner_i;
                     open_drain <= open_drain_i;
                     l1 <= L1_SUPPORTED && l1_i;
+                    shifter <= SHIFTER_SUPPORTED && shifter_i;
+                    init_symbols;
                     anchor <= time_i;
                     anchor_valid <= 1'b1;
                     pins_o <= 0;
@@ -291,10 +349,7 @@ module pl_engine #(
                                 4'h1: begin
                                     if (|(mask & ~owner)) fail(8'd3);
                                     else begin
-                                        pins_o <= updated_pins;
-                                        oe_o <= (oe_o & ~mask) |
-                                            (enables & ~(open_drain & value) & mask);
-                                        emit_event(4'h1,updated_pins);
+                                        commit_pins(mask, value, enables, 1'b1);
                                         advance(1'b1);
                                     end
                                 end
@@ -405,11 +460,38 @@ module pl_engine #(
                                 4'he: begin isr <= pins_i; advance(1'b1); end
                                 4'hf: begin
                                     case (imem_data_i[27:24])
-                                        1: osr <= isr;
-                                        2: isr <= isr ^ imem_data_i[7:0];
-                                        default: begin end
+                                        3,4,5,6: begin
+                                            if (|(mask & ~owner)) begin // Symbol ownership check.
+                                                fail(8'd3);
+                                            end else begin
+                                                symbol_states[symbol_config_index] <= {mask,value,enables};
+                                                advance(1'b1);
+                                            end
+                                        end
+                                        8: begin
+                                            if (|resume_sum[RESUME_WIDTH-1:IMEM_AW]) fail(8'd2);
+                                            else begin
+                                                stream_addr <= next_pc;
+                                                stream_resume <= resume_sum[IMEM_AW-1:0];
+                                                stream_remaining <= imem_data_i[11:0];
+                                                stream_left <= 0;
+                                                stream_wait <= 16'd1;
+                                                stream_first <= 1'b1;
+                                                stream_read_ready <= 1'b0;
+                                                stream_buffered <= 1'b0;
+                                                state <= STREAM;
+                                            end
+                                        end
+                                        default: begin
+                                            case (imem_data_i[27:24])
+                                                1: osr <= isr;
+                                                2: isr <= isr ^ imem_data_i[7:0];
+                                                7: symbol_period <= imem_data_i[15:0];
+                                                default: begin end
+                                            endcase
+                                            advance(1'b1);
+                                        end
                                     endcase
-                                    advance(1'b1);
                                 end
                                 default: fail(8'd1);
                             endcase
@@ -440,6 +522,40 @@ module pl_engine #(
                             advance(1'b0);
                         end
                     end
+                    STREAM: if (shifter) begin
+                        stream_read_ready <= 1'b1;
+                        // After promotion, the next address is sampled one edge later
+                        // and buffered on the second edge. A full word lasts at least
+                        // 16 edges, so refill is ready before even a divide-by-one wrap.
+                        if (stream_prefetch && stream_read_ready) begin
+                            stream_buffer <= imem_data_i;
+                            stream_buffer_valid <= imem_valid_i;
+                            stream_buffered <= 1'b1;
+                        end
+                        if (stream_wait > 1) stream_wait <= stream_wait - 1'b1;
+                        else if (stream_remaining == 0) begin
+                            emit_event(4'h1,pins_o);
+                            pc <= stream_resume;
+                            state <= FETCH;
+                        end else if (stream_word_ready) begin
+                            if (!stream_word_valid) fail(8'd2);
+                            else begin
+                                commit_pins(stream_symbol[23:16], stream_symbol[15:8],
+                                            stream_symbol[7:0], 1'b0);
+                                stream_shift <= stream_word >> 2;
+                                stream_remaining <= stream_remaining - 1'b1;
+                                stream_wait <= symbol_period;
+                                if (stream_left == 0) begin
+                                    stream_left <= 4'd15;
+                                    stream_addr <= stream_addr + 1'b1;
+                                    stream_first <= 1'b0;
+                                    stream_read_ready <= 1'b0;
+                                    stream_buffered <= 1'b0;
+                                end else stream_left <= stream_left - 1'b1;
+                            end
+                        end
+                    end
+                    else fail(8'd1);
                     default: fail(8'd1);
                 endcase
             end

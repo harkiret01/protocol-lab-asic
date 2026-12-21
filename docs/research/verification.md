@@ -25,3 +25,13 @@ Native Icarus simulation is the first execution path. Python's standard library 
 ## Attribution
 
 Verification code written for this project is original. The Tiny Tapeout harness retains its Apache-2.0 attribution. The links above cite reviewed ideas and standards; they are not redistributed paper copies or incorporated source code.
+
+## Packed symbol TX
+
+The ILA transition comparison includes pin values, enables and the completion
+event on each edge. The USB and Ethernet monitors decode captured external
+pins using the proposal's protocol checks. Those checks derive CRC residues
+from the received bits independently of firmware generation. Following the
+mutation method above, the shifter tests exercise an added divider tick,
+refill deferred to the word boundary, and missing symbol ownership checks.
+Gate-level and physical evidence use the separate chip workflow.

@@ -34,6 +34,13 @@ jobs:
           # make will return success even if the tests fail, so check results.xml for failed tests
           python -m cocotb_tools.check_results results.xml
 
+      - name: Run the original L1-only host contract
+        working-directory: test
+        run: |
+          mkdir -p output
+          make L1_COMPAT_TEST=yes COCOTB_RESULTS_FILE=output/l1-compat.xml
+          python -m cocotb_tools.check_results output/l1-compat.xml
+
       - name: Test Summary
         uses: test-summary/action@v2.6
         with:

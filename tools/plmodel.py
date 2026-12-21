@@ -21,8 +21,18 @@ class Event:
     pins: int
     oe: int
 
+@dataclass
+class SymbolStream:
+    remaining: int
+    address: int
+    resume_pc: int
+    next_symbol: int
+    shift: int = 0
+    left: int = 0
+
+
 class Machine:
-    def __init__(self, words, *, aw=DEFAULT_AW, owner=255, open_drain=0, time_base=0, valid=None, l1=False):
+    def __init__(self, words, *, aw=DEFAULT_AW, owner=255, open_drain=0, time_base=0, valid=None, l1=False, shifter=False):
         validate_aw(aw)
         self.words = list(words)
         if len(self.words)>1<<aw:
@@ -38,6 +48,7 @@ class Machine:
         self.events = []
         self.reset()
         self.l1_config = bool(l1)
+        self.shifter_config = bool(shifter)
 
     @property
     def time(self):
@@ -55,9 +66,16 @@ class Machine:
         self.staged = None
         self.pending = None
         self.l1_config = self.l1 = False
+        self.shifter_config = self.shifter = False
+        self.init_symbols()
         self.read_result = None
         self.next_exec = None
         self.last_event = None
+
+    def init_symbols(self):
+        self.symbol_states = [(0, 0, 0)] * 4
+        self.symbol_period = 1
+        self.stream = None
 
     def event(self, kind, data):
         self.last_event = Event(self.cycle,self.time,kind,data&255,self.pins,self.oe)
@@ -72,7 +90,7 @@ class Machine:
         self.fault = fault
         self.running = False
         self.oe = 0
-        self.pending = self.staged = None
+        self.pending = self.staged = self.stream = None
         self.read_result = None
         self.event(15,fault)
 
@@ -93,7 +111,7 @@ class Machine:
         word = self.words[address] if address in self.valid and address < len(self.words) else None
         return address, word
 
-    def drive(self, mask, value, enable):
+    def drive(self, mask, value, enable, *, trace=True):
         if mask & ~self.owner:
             self.fail(3)
             return False
@@ -101,8 +119,32 @@ class Machine:
         enables = enable & ~(value & self.open_drain)
         self.pins = (self.pins & ~mask) | (physical & mask)
         self.oe = (self.oe & ~mask) | (enables & mask)
-        self.event(1,self.pins)
+        if trace:
+            self.event(1,self.pins)
         return True
+
+    def step_symbols(self):
+        stream = self.stream
+        if self.cycle != stream.next_symbol:
+            return
+        if not stream.remaining:
+            self.stream = None
+            self.event(1, self.pins)
+            self.advance(stream.resume_pc)
+            return
+        if not stream.left:
+            _, word = self.read(stream.address)
+            if word is None:
+                self.fail(2)
+                return
+            stream.shift = word
+            stream.address += 1
+            stream.left = 16
+        if self.drive(*self.symbol_states[stream.shift & 3], trace=False):
+            stream.shift >>= 2
+            stream.left -= 1
+            stream.remaining -= 1
+            stream.next_symbol += self.symbol_period
 
     def wait_matches(self,pins):
         p = self.pending
@@ -132,7 +174,7 @@ class Machine:
         if reset:
             self.reset()
         elif stop:
-            self.running=False; self.oe=0; self.pending=self.staged=None
+            self.running=False; self.oe=0; self.pending=self.staged=self.stream=None
             self.read_result=None
         elif start:
             if self.running:
@@ -140,13 +182,17 @@ class Machine:
             else:
                 self.running=True; self.fault=0; self.pc=start_pc
                 self.l1=self.l1_config; self.read_result=None
+                self.shifter=self.shifter_config
+                self.init_symbols()
                 self.osr=self.isr=self.x=self.y=0
                 self.pins=self.oe=0; self.pending=self.staged=None
                 self.refresh_anchor(); self.next_exec=self.cycle+2
         elif self.running:
             if ((self.time-self.anchor)&MASK) >= HALF:
                 self.anchor_expired=True
-            if self.pending:
+            if self.stream:
+                self.step_symbols()
+            elif self.pending:
                 kind=self.pending["kind"]
                 due=self.time==self.pending["expires"]
                 if kind=="WAIT" and self.wait_matches(pins):
@@ -175,7 +221,7 @@ class Machine:
         response = self.read_result if self.l1 else self.read(self.pc)
         if response is None or response[0] != self.pc or response[1] is None:
             self.fail(2); return
-        try: d=decode(response[1],self.aw)
+        try: d=decode(response[1],self.aw,shifter=self.shifter)
         except AssemblyError:
             self.fail(1); return
         op=d["op"]
@@ -187,6 +233,21 @@ class Machine:
             return
         if op=="PINS":
             if not self.drive(d["mask"],d["value"],d["enable"]): return
+        elif op=="SYMCFG":
+            if d["mask"] & ~self.owner:
+                self.fail(3)
+                return
+            self.symbol_states[d["index"]] = d["mask"], d["value"], d["enable"]
+        elif op=="SYMDIV":
+            self.symbol_period = d["ticks"]
+        elif op=="SYMOUT":
+            resume = self.pc + 1 + (d["count"] + 15) // 16
+            if resume >= 1 << self.aw:
+                self.fail(2)
+                return
+            self.stream = SymbolStream(d["count"], self.pc + 1, resume, self.cycle + 2)
+            self.read_result = None
+            return
         elif op=="LDI":
             setattr(self,("osr","x","isr","y")[d["reg"]],d["value"])
         elif op=="MOV":

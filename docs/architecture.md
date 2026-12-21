@@ -4,7 +4,7 @@ Status: implementation contract, not a claim of ASIC sign-off. The top contains 
 
 ## Engine boundary
 
-`pl_engine #(IMEM_AW=6, L1_SUPPORTED=0)` has the following ports. All inputs and handshakes are synchronous to `clk`; `pins_i` must already be synchronized by the top level.
+`pl_engine #(IMEM_AW=6, L1_SUPPORTED=0, SHIFTER_SUPPORTED=0)` has the following ports. All inputs and handshakes are synchronous to `clk`; `pins_i` must already be synchronized by the top level.
 
 | Direction | Port | Meaning |
 |---|---|---|
@@ -13,6 +13,7 @@ Status: implementation contract, not a claim of ASIC sign-off. The top contains 
 | in | `start_pc_i[IMEM_AW-1:0]` | Initial word address |
 | in | `owner_i[7:0]`, `open_drain_i[7:0]` | Snapshotted on accepted start; top level rejects overlapping owners |
 | in | `l1_i` | Fetch-cadence configuration, sampled at accepted START when the engine is elaborated with L1 support |
+| in | `shifter_i` | Symbol TX configuration, sampled at accepted START when the engine is elaborated with shifter support |
 | in | `time_i[23:0]` | Shared counter, increments by exactly one every clock, including waits |
 | in | `pins_i[7:0]` | Sampled protocol pins |
 | out | `pc_o[IMEM_AW-1:0]` | Architectural PC, including for host status |
@@ -67,9 +68,23 @@ There are separate 8-bit output and input shift registers (OSR/ISR), two 8-bit l
 
 LOOP branches and decrements the selected counter when it is greater than one; otherwise it clears that counter and falls through. Loading X=8 before a loop body therefore executes the body exactly eight times. Y has identical semantics for outer loops. The pin field in JMP must be zero except for conditions2/3. JMP conditions7..15 are illegal.
 
-Opcode F suboperations 3..15 and any nonzero reserved fields are illegal. MOV and XOR use the same fetch cadence as NOP, emit no trace event of their own, and obey the same final-physical-address pre-execution fault rule. They enable a program to receive data, transform or compare it using XOR plus the existing ISR-zero branch, and return data without host intervention. They add no flags, general ALU, implicit FIFO access, or pin side effects.
+Opcode F suboperations 9..15 and any nonzero reserved fields are illegal. Suboperations 3..8 require the lane's shifter mode. MOV and XOR use the same fetch cadence as NOP, emit no trace event of their own, and obey the same final-physical-address pre-execution fault rule. They enable a program to receive data, transform or compare it using XOR plus the existing ISR-zero branch, and return data without host intervention. They add no flags, general ALU, implicit FIFO access, or pin side effects.
 
 PINS/STAGE must not include bits outside the snapshotted ownership mask, even when their enable is zero. OUT likewise requires ownership. On an open-drain pin a requested high is converted to output value zero with OE zero; a requested low is output value zero with the requested OE. Unmasked pins retain their state. Top-level merging must not introduce priority between conflicting owners: overlap is rejected before start.
+
+### Packed symbol TX
+
+| High byte | Instruction | Fields and effects |
+|---|---|---|
+| F3–F6 | `SYMCFG index, mask, value, enable` | One entry per high byte, for indexes 0–3. The three low bytes carry mask, value and enable. Value and enable must be subsets of mask. An unowned mask faults with code 3. |
+| F7 | `SYMDIV ticks` | Ticks occupy bits [15:0] and must be positive. Bits [23:16] are reserved. |
+| F8 | `SYMOUT count` | Count occupies bits [11:0] and must be positive. Bits [23:12] are reserved. Following words store 16 two-bit symbols each, least-significant first. The last word's unused symbols are ignored. |
+
+Accepted START clears all symbol entries to zero masks and sets the divider to one. A symbol applies its selected entry through the same pin and OE rules as PINS. Both L1 settings support the same playback rate. With the shifter disabled, F3–F8 fault with code 1.
+
+**D** For a SYMOUT executing at edge E, the first symbol drives at E+2. The SRAM response for the next word is buffered while the current word plays, so even with divider one the word boundary uses the normal symbol spacing. The resume address is `pc + 1 + ceil(count/16)`. An out-of-store resume faults with code 2 before playback. An unloaded data word faults with code 2 on the edge when its first symbol would drive. The stream holds the store port until completion, then clears response eligibility and enters FETCH. At E+2+`count × ticks` the final symbol's hold completes. The resume instruction executes two edges later.
+
+The entire stream emits one kind-1 trace event at completion, with the final physical pins and OE and the physical pin byte as event data. Symbol transitions emit no intermediate events. STOP and reset abort immediately. An engine START during playback faults with code 10. All aborts release OE, with a trace event only for a fault.
 
 ## Time and failure rules
 

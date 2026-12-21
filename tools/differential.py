@@ -78,6 +78,21 @@ def corpus():
                     pin=0 if bit==0 else 1 if bit==9 else (data[frame]>>(bit-1))&1
                 return stimulus(start=c==0,pins=254|pin)
             cases.append(case(f"{name}_{byte:02x}",(ROOT/"programs"/(name+".plasm")).read_text(),cycles=11000,owner=2,stim=rx))
+    for name, cycles in (("usb_ls_data0_tx", 1600), ("eth10_tx_frame", 2400)):
+        source = (ROOT / "programs" / f"{name}.plasm").read_text()
+        cases.append(case(name, source, cycles=cycles, owner=3, shifter=True))
+    partial = ("SYMCFG 0, 3, 1, 3\nSYMCFG 1, 3, 2, 3\nSYMDIV 1\n"
+               "SYMOUT 17\n.word 0x44444444\n.word 0\nPINS 3, 3, 3\nHALT")
+    cases.append(case("shifter_div1", partial, owner=3, shifter=True))
+    cases.append(case("shifter_open_drain", partial, owner=3, od=1, shifter=True))
+    cases.append(case("shifter_unloaded", partial, owner=3, shifter=True, valid={0,1,2,3,4,6,7}))
+    for action in ("stop", "start", "reset"):
+        def abort(c, action=action):
+            pulses = {"start": c == 0 or c == 50}
+            if c == 23:
+                pulses[action] = True
+            return stimulus(**pulses)
+        cases.append(case(f"shifter_{action}_abort", partial, owner=3, shifter=True, stim=abort))
     for seed in range(24):
         rng=random.Random(seed)
         lines=[]
@@ -107,6 +122,7 @@ def expected(case, *, l1=False):
         if s&(1<<23):m.tx.append((s>>8)&255)
         # This adapter drives stopped-lane mode directly (no host transport).
         m.l1_config = l1
+        m.shifter_config = case.get("shifter", False)
         event=m.step(s>>24,start=bool(s&(1<<21)),stop=bool(s&(1<<20)),reset=bool(s&(1<<19)),
                      start_pc=case.get("start_pc",0),rx_full=bool(s&(1<<22)))
         row={"cycle":c,"time":(case.get("time_base",0)+c)&0xffffff,"pins_in":s>>24,
@@ -167,7 +183,7 @@ def main():
         valid.write_text("".join(f"{int(i in valid_set):x}\n" for i in range(depth)))
         argv=[vvp,str(executables[aw]),f"+PROGRAM={program}",f"+STIMULI={stim}",f"+TRACE={trace}",f"+VALID={valid}",
               f"+CYCLES={len(item['stimuli'])}",f"+TIME_BASE={item.get('time_base',0)}",f"+OWNER={item.get('owner',255)}",
-              f"+OD={item.get('od',0)}",f"+START_PC={item.get('start_pc',0)}",f"+L1={int(l1)}"]
+              f"+OD={item.get('od',0)}",f"+START_PC={item.get('start_pc',0)}",f"+L1={int(l1)}",f"+SHIFTER={int(item.get('shifter', False))}"]
         run=subprocess.run(argv,cwd=ROOT,env=env,capture_output=True,text=True,timeout=60)
         mismatches=[]
         if run.returncode: mismatches.append({"run_error":run.stdout+run.stderr})
@@ -175,7 +191,7 @@ def main():
             actual=list(csv.DictReader(trace.open()))
             predictions=expected(item, l1=l1)
             mismatches = compare_rows(actual, predictions)
-        result={"case":name,"l1":l1,"status":"FAIL" if mismatches else "PASS","cycles":len(item["stimuli"]),"address_width":aw,
+        result={"case":name,"l1":l1,"shifter":item.get("shifter",False),"status":"FAIL" if mismatches else "PASS","cycles":len(item["stimuli"]),"address_width":aw,
                 "program_sha256":digest(program),"stimuli_sha256":digest(stim),"mismatches":mismatches}
         results.append(result);print(result["status"],label)
         if mismatches:print(json.dumps(mismatches,indent=2))
