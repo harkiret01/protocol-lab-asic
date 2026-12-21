@@ -175,7 +175,11 @@ module tt_um_harkiret_protocol_lab #(parameter NUM_ENGINES=2, IMEM_AW=8, paramet
      8'h0e: begin
       if(running[selected] || start_cmd[selected]) response<={8'ha5,8'h01,48'b0};
       else if(address!=0 || payload[31:2]!=0 || (!SHIFTER_SUPPORTED && payload[1])) response<={8'ha5,8'h02,48'b0};
-      else {shifter_config[selected],l1_config[selected]}<=payload[1:0];
+      else begin
+       // Separate writes: Yosys mis-elaborates a concatenated LHS of indexed selects.
+       shifter_config[selected]<=payload[1];
+       l1_config[selected]<=payload[0];
+      end
      end
      default: response<={8'ha5,8'h02,48'b0};
     endcase
