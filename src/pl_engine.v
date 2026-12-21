@@ -84,7 +84,7 @@ module pl_engine #(
     assign running_o = (state != IDLE);
     assign rx_data_o = isr;
 
-    wire response_eligible = !l1 || (read_eligible);
+    wire response_eligible = !l1 || (read_eligible && read_tag == pc);
     wire exec_accept = state == EXEC && response_eligible && imem_valid_i &&
                        instruction_legal && execution_eligible;
     // These are acceptance pulses, not requests: the receiving FIFO samples them
