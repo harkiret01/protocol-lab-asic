@@ -13,6 +13,8 @@ always @(posedge clk) begin
     if (symbol_past_valid) begin
         assert((oe_o & ~owner) == 0);
         if (staged_valid) assert((staged_mask & ~owner) == 0);
+        // An armed staged commit cannot outlive the stage that authorized it.
+        if (state == SCHEDULED && scheduled_commit) assert(staged_valid);
         assert((symbol_states[0][23:16] & ~owner) == 0);
         assert((symbol_states[1][23:16] & ~owner) == 0);
         assert((symbol_states[2][23:16] & ~owner) == 0);

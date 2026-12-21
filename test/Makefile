@@ -55,9 +55,8 @@ SIM_BUILD = sim_build/rtl_l1_compat
 COMPILE_ARGS += -DL1_COMPAT_TEST
 COCOTB_TEST_FILTER ?= test_l1_fetch
 else
-COCOTB_TEST_FILTER ?= ^(?!.*test_l1_fetch)
+COCOTB_TEST_FILTER ?= '^(?!.*test_l1_fetch)'
 endif
-export COCOTB_TEST_FILTER
 
 # include cocotb's make rules to take care of the simulator setup
 include $(shell cocotb-config --makefiles)/Makefile.sim
