@@ -27,7 +27,8 @@ def solve(yosys: str, path: Path, options: str, stem: str) -> tuple[dict, str]:
     vcd = path / f"{stem}.vcd"
     if vcd.exists():
         vcd.unlink()
-    trace = f"-show-ports -show state -show pc -show proof_previous_addr -show proof_fetch_authorized"
+    trace = ("-show-ports -show state -show pc -show proof_previous_addr "
+             "-show proof_fetch_authorized -show proof_compare_valid")
     command = (
         f'script {proof.relative_to(ROOT)}; '
         f'sat -set-assumes -set-def-inputs -set-init-def -timeout 40 {options} '
@@ -121,8 +122,9 @@ def main() -> int:
             "All later input values, including reset, transfer controls, instruction data and time, are unrestricted binary values.",
         ],
         "statement": {
-            "fetch_address": "For every pair of consecutive samples, imem_addr_o may differ only "
-                             "if the earlier sample had running_o || (rst_n && !stop_i && start_i && !running_o).",
+            "fetch_address": "For every pair of consecutive samples after the initial reset edge, "
+                             "imem_addr_o may differ only if the earlier sample had "
+                             "running_o || (rst_n && !stop_i && start_i && !running_o).",
         },
         "limitations": [
             "This preflight covers only the fetch-address rule. It does not check invalid EXEC, "
