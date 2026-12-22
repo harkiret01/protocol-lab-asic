@@ -3,6 +3,24 @@ on: [push, workflow_dispatch]
 permissions:
   contents: read
 jobs:
+  formal-engine:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Install Yosys
+        run: sudo apt-get update && sudo apt-get install -y yosys
+      - name: Run the engine property and mutation gate
+        run: python3 verification/run.py --suite formal-engine
+      - name: Preserve the engine proof, witnesses and provenance
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: formal-engine
+          path: build/formal-engine/
+          if-no-files-found: error
   independent-checks:
     runs-on: ubuntu-26.04
     timeout-minutes: 45

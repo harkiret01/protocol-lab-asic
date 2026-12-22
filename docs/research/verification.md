@@ -28,6 +28,12 @@ Native Icarus simulation is the first execution path. Python's standard library 
 - The RFUZZ coverage and replay approach led to separate reachability queries and saved traces. A reachable authorized address change shows that the rule exercises a real transition. A one-line RTL mutation would test whether the assertion rejects an unauthorized transition after initialization. A failure of the real implementation takes precedence over a mutant result. [RFUZZ paper](https://people.eecs.berkeley.edu/~ksen/papers/rfuzz.pdf)
 - Exercise reset twice to challenge the checker. The first edge establishes initialized state, so a comparison involving its arbitrary pre-edge address is spurious. A later reset while idle with a nonzero address is inside the contract. Keep that trace if the literal rule fails. [Yosys SAT command reference](https://yosys.readthedocs.io/projects/yosys/en/latest/cmd/sat.html)
 
+## Running the engine gate
+
+Run `python3 verification/run.py --suite formal-engine` with Yosys on PATH. The suite runs independently of the RTL simulation suites. Run `python3 verification/formal_engine.py --rtl path/to/src` to check a different engine. The runner enables all capabilities declared by the engine and leaves the per-START feature controls free. CI records the original RTL and harness hashes, solver version, induction depth or bounded horizon, and named cover and mutation outcomes under `build/formal-engine/`.
+
+The optional baseline top checks run with `--check-top` and also need Icarus for the SPI replay. They replace the completed transaction and store responses with free inputs in the formal copy and leave the transaction decoder and ownership logic intact. The replay exercises the unmodified top through SPI to test whether a stopped engine's latched owner can remain stale during a pin handoff.
+
 ## Attribution
 
 Verification code written for this project is original. The Tiny Tapeout harness retains its Apache-2.0 attribution. The links above cite reviewed ideas and standards; they are not redistributed paper copies or incorporated source code.

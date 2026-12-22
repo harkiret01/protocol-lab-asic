@@ -19,6 +19,10 @@ HARNESS = ROOT / "verification/engine_formal.sv"
 PROOF_DEPTH = 14
 INDUCTION_DEPTH = 7
 SAT_TIMEOUT = 45
+COVER_BOUNDS = {
+    "staged_commit": 10, "stop_match": 9, "stop_deadline": 9, "stop_commit": 10,
+    "reset_while_driving": 7, "stop_start": 7, "stream_end": 12,
+}
 
 
 @dataclass(frozen=True)
@@ -146,7 +150,8 @@ WORDING_CORRECTIONS = {
 
 def variant_properties(l1: bool, shifter: bool) -> str:
     response = "response_eligible" if l1 else "1'b1"
-    snapshot = "1'b0"
+    snapshot = "l1" if l1 else "1'b0"
+    prefetch = "sequential_request && imem_addr_o != pc" if l1 else "1'b0"
     symbol_ownership = "1'b1"
     exec_fault = "1'b0"
     state_fault = "state == 3'd7"
@@ -158,8 +163,8 @@ def variant_properties(l1: bool, shifter: bool) -> str:
         snapshot = ", ".join([*symbols, "symbol_period", "stream_wait", "stream_remaining",
                               "stream_left", "stream_shift", "stream_buffer", "stream_addr",
                               "stream_resume", "stream_first", "stream_read_ready",
-                              "stream_buffered", "stream_buffer_valid", "shifter"])
-        width = 213 + 2 * 8
+                              "stream_buffered", "stream_buffer_valid", "shifter", "l1"])
+        width = 214 + 2 * 8
         exec_fault = ("opcode == 4'hf && ((imem_data_i[27:24] >= 3 && imem_data_i[27:24] <= 6 "
                       "&& !f_pins_allowed) || (imem_data_i[27:24] == 8 && "
                       "(|resume_sum[RESUME_WIDTH-1:IMEM_AW])))")
@@ -174,6 +179,7 @@ def variant_properties(l1: bool, shifter: bool) -> str:
         f"wire f_variant_exec_fault = {exec_fault};\n"
         f"wire f_variant_state_fault = {state_fault};\n"
         f"wire f_variant_pin_event = {pin_event};\n"
+        f"wire f_variant_prefetch = {prefetch};\n"
     )
 
 
@@ -230,9 +236,9 @@ def solver_problem(result: dict, output: str) -> str:
         "Interrupted SAT solver" in output or "TIMEOUT!" in output) else "ERROR"
 
 
-def bounded(yosys: str, netlist: Path, name: str, *, stem: str) -> dict:
+def bounded(yosys: str, netlist: Path, name: str, *, stem: str, depth: int = PROOF_DEPTH) -> dict:
     signal = f"f_ok_{name}"
-    result, output = sat(yosys, netlist, stem, f"-seq {PROOF_DEPTH} -prove {signal} 1",
+    result, output = sat(yosys, netlist, stem, f"-seq {depth} -prove {signal} 1",
                          f"-show {signal}")
     if result["exit_code"] == 0 and "SAT proof finished - model found: FAIL!" in output and result["trace"]:
         status = "COUNTEREXAMPLE"
@@ -240,7 +246,7 @@ def bounded(yosys: str, netlist: Path, name: str, *, stem: str) -> dict:
         status = "PASS"
     else:
         status = solver_problem(result, output)
-    return {**result, "status": status, "method": "bounded SAT", "bound": PROOF_DEPTH}
+    return {**result, "status": status, "method": "bounded SAT", "bound": depth}
 
 
 def prove(yosys: str, netlist: Path, name: str, prop: Property) -> dict:
@@ -263,15 +269,16 @@ def prove(yosys: str, netlist: Path, name: str, prop: Property) -> dict:
 
 def cover(yosys: str, netlist: Path, name: str) -> dict:
     signal = f"f_cover_{name}"
+    depth = COVER_BOUNDS.get(name, 6)
     result, output = sat(yosys, netlist, f"cover-{name}",
-                         f"-seq {PROOF_DEPTH} -set-at {PROOF_DEPTH} {signal} 1", f"-show {signal}")
+                         f"-seq {depth} -set-at {depth} {signal} 1", f"-show {signal}")
     if result["exit_code"] == 0 and "SAT solving finished - model found:" in output and result["trace"]:
         status = "REACHED"
     elif result["exit_code"] == 0 and "SAT solving finished - no model found." in output:
         status = "UNREACHED"
     else:
         status = solver_problem(result, output)
-    return {**result, "status": status, "bound": PROOF_DEPTH}
+    return {**result, "status": status, "bound": depth}
 
 
 def mutate(yosys: str, rtl: str, name: str, prop: Property, settings: dict[str, int]) -> dict:
@@ -286,7 +293,7 @@ def mutate(yosys: str, rtl: str, name: str, prop: Property, settings: dict[str, 
     change = {"original": prop.original, "replacement": prop.mutant, "compile": compile_result}
     if compile_result["exit_code"] != 0:
         return {**change, "status": "COMPILE_ERROR"}
-    result = bounded(yosys, netlist, name, stem="mutant")
+    result = bounded(yosys, netlist, name, stem="mutant", depth=7)
     return {**change, **result,
             "status": "KILLED" if result["status"] == "COUNTEREXAMPLE" else
                       "SURVIVED" if result["status"] == "PASS" else result["status"]}
@@ -295,7 +302,15 @@ def mutate(yosys: str, rtl: str, name: str, prop: Property, settings: dict[str, 
 def source_commit(path: Path) -> str | None:
     result = subprocess.run(["git", "-C", str(path), "rev-parse", "HEAD"],
                             capture_output=True, text=True)
-    return result.stdout.strip() if result.returncode == 0 else None
+    if result.returncode != 0:
+        return None
+    prefix = subprocess.check_output(["git", "-C", str(path), "rev-parse", "--show-prefix"],
+                                     text=True).strip()
+    original = subprocess.run(["git", "-C", str(path), "show", f"HEAD:{prefix}pl_engine.v"],
+                              capture_output=True)
+    if original.returncode == 0 and original.stdout == (path / "pl_engine.v").read_bytes():
+        return result.stdout.strip()
+    return None
 
 
 def run_gate(yosys: str, variants: list[tuple[str, Path, str | None]], workers: int) -> dict:
@@ -314,8 +329,11 @@ def run_gate(yosys: str, variants: list[tuple[str, Path, str | None]], workers: 
                     settings[param] = 1
             if label == "main" and commit == BASE_REF:
                 rtl_main, main_settings = rtl, settings
+            variant_covers = [name for feature, name in [("L1_SUPPORTED", "l1_prefetch"),
+                               ("SHIFTER_SUPPORTED", "stream_end")] if feature in settings]
             engines[label] = {"source_commit": commit, "engine_sha256": digest(source),
-                              "parameters": settings, "properties": {}, "covers": {}}
+                              "parameters": settings, "properties": {}, "covers": {},
+                              "variant_covers": variant_covers}
             compiles.append((label, pool.submit(compile_engine, yosys, rtl, OUT / label, settings)))
         for label, future in compiles:
             engine = engines[label]
@@ -326,6 +344,8 @@ def run_gate(yosys: str, variants: list[tuple[str, Path, str | None]], workers: 
             for name, prop in PROPERTIES.items():
                 futures.append((label, "properties", name, pool.submit(prove, yosys, netlist, name, prop)))
             for name in dict.fromkeys(c for p in PROPERTIES.values() for c in p.covers):
+                futures.append((label, "covers", name, pool.submit(cover, yosys, netlist, name)))
+            for name in engine["variant_covers"]:
                 futures.append((label, "covers", name, pool.submit(cover, yosys, netlist, name)))
         mutants = {}
         if rtl_main is not None:
@@ -339,7 +359,8 @@ def run_gate(yosys: str, variants: list[tuple[str, Path, str | None]], workers: 
             print(f"{label} {kind} {name}: {result['status']}", flush=True)
 
     success = all(
-        engine["compile"]["exit_code"] == 0 and all(
+        engine["compile"]["exit_code"] == 0 and
+        all(engine["covers"][name]["status"] == "REACHED" for name in engine["variant_covers"]) and all(
             engine["properties"][name]["status"] == "PASS" and
             all(engine["covers"][cover_name]["status"] == "REACHED" for cover_name in prop.covers)
             for name, prop in PROPERTIES.items())

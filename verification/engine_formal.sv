@@ -64,10 +64,10 @@ end
 (* keep *) wire f_ok_open_drain_value = !f_initialized || (pins_o & open_drain) == 0;
 (* keep *) wire f_ok_reset_release = !f_initialized || !f_reset || (!running_o && oe_o == 0);
 (* keep *) wire f_ok_stop_release = !f_initialized || !f_stop || (!running_o && oe_o == 0);
-(* keep *) wire f_ok_fifo_tx_ready = !f_initialized || !tx_pop_o || tx_valid_i;
-(* keep *) wire f_ok_fifo_rx_space = !f_initialized || !rx_push_o || !rx_full_i;
-(* keep *) wire f_ok_fifo_exclusive = !f_initialized || !(tx_pop_o && rx_push_o);
-(* keep *) wire f_ok_fifo_inhibited = !f_initialized || f_normal || (!tx_pop_o && !rx_push_o);
+(* keep *) wire f_ok_fifo_tx_ready = !tx_pop_o || tx_valid_i;
+(* keep *) wire f_ok_fifo_rx_space = !rx_push_o || !rx_full_i;
+(* keep *) wire f_ok_fifo_exclusive = !(tx_pop_o && rx_push_o);
+(* keep *) wire f_ok_fifo_inhibited = f_normal || (!tx_pop_o && !rx_push_o);
 (* keep *) wire f_ok_fetch_address = !f_two_samples || f_fetch_allowed || imem_addr_o == f_addr;
 (* keep *) wire f_ok_fetch_reset = !f_initialized || !f_reset || imem_addr_o == 0;
 (* keep *) wire f_ok_invalid_exec = !f_two_samples || !f_bad_fetch ||
@@ -149,3 +149,5 @@ end
 (* keep *) wire f_cover_trace_fault = f_two_samples && event_valid_o && event_kind_o == 15;
 (* keep *) wire f_cover_trace_time = f_two_samples && event_valid_o && f_prev_time != 0 &&
     f_prev_time != time_i;
+(* keep *) wire f_cover_l1_prefetch = f_initialized && f_variant_prefetch;
+(* keep *) wire f_cover_stream_end = f_two_samples && f_prev_causes[0] && event_valid_o;
