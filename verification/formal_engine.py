@@ -226,14 +226,17 @@ SHOW = ("-show-ports -show state -show pc -show owner -show open_drain "
 def sat(yosys: str, netlist: Path, stem: str, options: str, signals: str = "",
         show: str = SHOW) -> tuple[dict, str]:
     base = netlist.parent / stem
-    script = (f"read_rtlil {relative(netlist)}; sat -set-assumes -set-def-inputs "
-              f"-set-init-def -timeout {SAT_TIMEOUT} {options} {show} {signals}")
+    # SAT defaults to binary values. Unlike -set-init-zero, it leaves each
+    # uninitialized register free until the mandatory reset edge.
+    script = (f"read_rtlil {relative(netlist)}; sat -set-assumes "
+              f"-timeout {SAT_TIMEOUT} {options} {show} {signals}")
     return yosys_call(yosys, script, base.with_suffix(".log"), base.with_suffix(".vcd"))
 
 
 def solver_problem(result: dict, output: str) -> str:
-    return "TIMEOUT" if result["exit_code"] is None or "timeout" in output.lower() and (
-        "Interrupted SAT solver" in output or "TIMEOUT!" in output) else "ERROR"
+    timed_out = (result["exit_code"] is None or "Interrupted SAT solver" in output or
+                 "TIMEOUT!" in output)
+    return "TIMEOUT" if timed_out else "ERROR"
 
 
 def bounded(yosys: str, netlist: Path, name: str, *, stem: str, depth: int = PROOF_DEPTH) -> dict:
@@ -411,6 +414,7 @@ def main() -> int:
             "All inputs are arbitrary binary values on subsequent rising edges, including time_i, "
             "instruction words/validity, reset, START/STOP and supported feature selection.",
         ],
+        "solver_semantics": "Binary SAT with unconstrained initial RTL state and explicit reset.",
         "properties": {name: {"statement": prop.statement, "covers": list(prop.covers)}
                        for name, prop in PROPERTIES.items()},
         "wording_corrections": WORDING_CORRECTIONS,
