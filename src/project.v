@@ -27,6 +27,7 @@ module tt_um_harkiret_protocol_lab #(parameter NUM_ENGINES=2, IMEM_AW=8) (
   .mosi_i(ui_in[2]),.response_i(response),.miso_o(host_miso),
   .command_valid_o(command_valid),.command_o(command),.frame_error_o(frame_error));
  reg [1:0] start_cmd,stop_cmd,write_cmd,invalidate_cmd,flush_cmd,tx_push,rx_pop,trace_pop;
+ reg [1:0] l1_config;
  reg [7:0] owners[0:1],open_drains[0:1];
  reg [IMEM_AW-1:0] write_addr,host_read_addr;
  reg [31:0] write_data;
@@ -39,7 +40,7 @@ module tt_um_harkiret_protocol_lab #(parameter NUM_ENGINES=2, IMEM_AW=8) (
  wire [1:0] trace_empty,trace_full,imem_valid,event_valid;
  wire [7:0] faults[0:1],pin_values[0:1],pin_enables[0:1],tx_data[0:1],rx_byte[0:1];
  wire [31:0] rx_data[0:1],imem_data[0:1];
- wire [IMEM_AW-1:0] imem_addr[0:1];
+ wire [IMEM_AW-1:0] imem_addr[0:1], pc[0:1];
  wire [3:0] tx_level[0:1],rx_level[0:1],event_kind[0:1];
  wire [2:0] trace_level[0:1];
  wire [7:0] event_data[0:1];
@@ -52,10 +53,10 @@ module tt_um_harkiret_protocol_lab #(parameter NUM_ENGINES=2, IMEM_AW=8) (
    pl_store #(.AW(IMEM_AW)) store(.clk(clk),.rst_n(core_rst_n),
     .invalidate_i(invalidate_cmd[g]),.addr_i(store_addr),.data_o(imem_data[g]),
     .valid_o(imem_valid[g]),.write_i(write_cmd[g]),.write_addr_i(write_addr),.write_data_i(write_data));
-   pl_engine #(.IMEM_AW(IMEM_AW)) engine(.clk(clk),.rst_n(core_rst_n),
+   pl_engine #(.IMEM_AW(IMEM_AW),.L1_SUPPORTED(1)) engine(.clk(clk),.rst_n(core_rst_n),
     .start_i(start_cmd[g]),.stop_i(stop_cmd[g]),.start_pc_i({IMEM_AW{1'b0}}),
-    .owner_i(owners[g]),.open_drain_i(open_drains[g]),.time_i(cycle_count),.pins_i(pin_sync),
-    .imem_addr_o(imem_addr[g]),.imem_data_i(imem_data[g]),.imem_valid_i(imem_valid[g]),
+    .owner_i(owners[g]),.open_drain_i(open_drains[g]),.l1_i(l1_config[g]),.time_i(cycle_count),.pins_i(pin_sync),
+    .imem_addr_o(imem_addr[g]),.pc_o(pc[g]),.imem_data_i(imem_data[g]),.imem_valid_i(imem_valid[g]),
     .tx_valid_i(!tx_empty[g]),.tx_data_i(tx_data[g]),.tx_pop_o(tx_pop[g]),
     .rx_full_i(rx_full[g]),.rx_push_o(rx_push[g]),.rx_data_o(rx_byte[g]),
     .pins_o(pin_values[g]),.oe_o(pin_enables[g]),.running_o(running[g]),
@@ -78,7 +79,7 @@ module tt_um_harkiret_protocol_lab #(parameter NUM_ENGINES=2, IMEM_AW=8) (
    assign tx_empty[g]=1; assign tx_full[g]=0; assign tx_pop[g]=0; assign tx_level[g]=0;
    assign rx_empty[g]=1; assign rx_full[g]=0; assign rx_push[g]=0;
    assign rx_byte[g]=0; assign rx_data[g]=0; assign rx_level[g]=0;
-   assign imem_data[g]=0; assign imem_valid[g]=0; assign imem_addr[g]=0;
+   assign imem_data[g]=0; assign imem_valid[g]=0; assign imem_addr[g]=0; assign pc[g]=0;
    assign event_valid[g]=0; assign event_kind[g]=0; assign event_data[g]=0;
    assign event_time[g]=0; assign trace_data[g]=0; assign trace_empty[g]=1;
    assign trace_full[g]=0; assign trace_level[g]=0;
@@ -95,7 +96,7 @@ module tt_um_harkiret_protocol_lab #(parameter NUM_ENGINES=2, IMEM_AW=8) (
  integer k;
  always @(posedge clk) begin
   if(!core_rst_n) begin
-   start_cmd<=0;stop_cmd<=0;write_cmd<=0;invalidate_cmd<=0;flush_cmd<=0;
+   start_cmd<=0;stop_cmd<=0;write_cmd<=0;invalidate_cmd<=0;flush_cmd<=0;l1_config<=0;
    tx_push<=0;rx_pop<=0;trace_pop<=0;write_addr<=0;host_read_addr<=0;write_data<=0;tx_byte<=0;
    read_pending<=0;read_engine<=0;host_error<=0;response<=64'ha5000000504c0001;
    trace_overflow<=0;trace_snapshot_valid<=0;
@@ -141,8 +142,10 @@ module tt_um_harkiret_protocol_lab #(parameter NUM_ENGINES=2, IMEM_AW=8) (
           2'b0,host_error,trace_overflow[selected],trace_full[selected],tx_full[selected],!rx_empty[selected],running[selected]};
       1: response<={8'ha5,8'h00,16'b0,8'b0,cycle_count};
       2: response<={8'ha5,8'h00,16'b0,16'b0,open_drains[selected],owners[selected]};
-      3: response<={8'ha5,8'h00,16'b0,{(32-IMEM_AW){1'b0}},imem_addr[selected]};
+      3: response<={8'ha5,8'h00,16'b0,{(32-IMEM_AW){1'b0}},pc[selected]};
       4: response<={8'ha5,8'h00,16'b0,29'b0,trace_level[selected]};
+      5: response<={8'ha5,8'h00,16'b0,32'h00000001}; // Capabilities.
+      6: response<={8'ha5,8'h00,16'b0,31'b0,l1_config[selected]};
       default: response<={8'ha5,8'h02,48'b0};
      endcase
      8'h07: begin
@@ -168,6 +171,11 @@ module tt_um_harkiret_protocol_lab #(parameter NUM_ENGINES=2, IMEM_AW=8) (
      end
      8'h0d: begin
       if(running[selected] || start_cmd[selected]) response<={8'ha5,8'h01,48'b0};else invalidate_cmd[selected]<=1;
+     end
+     8'h0e: begin
+      if(running[selected] || start_cmd[selected]) response<={8'ha5,8'h01,48'b0};
+      else if(address!=0 || payload[31:1]!=0) response<={8'ha5,8'h02,48'b0};
+      else l1_config[selected]<=payload[0];
      end
      default: response<={8'ha5,8'h02,48'b0};
     endcase

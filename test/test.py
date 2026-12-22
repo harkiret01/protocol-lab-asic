@@ -352,3 +352,116 @@ async def test_i2c_write(dut):
 async def test_i2c_read(dut):
     await load_program(dut, "i2c_read_400k", [0xA0, 0x10, 0xA1])
     await run_program(dut, I2cTarget(dut).transaction(reply=0x96), [0x96, 0])
+
+
+@cocotb.test()
+async def test_l1_fetch(dut):
+    """Exercise the L1 host contract and observe cadence at the external pins."""
+    cocotb.start_soon(Clock(dut.clk, 25, unit="ns").start())
+    dut.ena.value = 1
+    dut.ui_in.value = 1
+    dut.uio_in.value = 0xff
+    dut.rst_n.value = 0
+    await ClockCycles(dut.clk, 10)
+    dut.rst_n.value = 1
+    await ClockCycles(dut.clk, 12)
+    await Timer(1, unit="ns")
+
+    async def command(op, address=0, data=0, *, lane=0, status=0):
+        await host_frame(dut, (op << 56) | (lane << 48) | (address << 32) | data)
+        response = await host_frame(dut, 0)
+        assert response >> 48 == 0xa500 | status, f"L1 host response {response:016x}"
+        return response & 0xffffffff
+
+    async def load(words):
+        await host_commands(dut, [(13, 0, 0), (10, 0, 0),
+                                  *((1, addr, word) for addr, word in words.items())])
+
+    async def observe_run():
+        cycle = None
+        transitions = []
+        previous = None
+        for _ in range(1400):
+            out, oe = await sample_pins(dut)
+            if int(dut.uo_out.value) & ENGINE_0_RUNNING:
+                cycle = 0 if cycle is None else cycle + 1
+                if oe and out != previous:
+                    transitions.append((cycle, out))
+                    previous = out
+            elif cycle is not None:
+                assert oe == 0
+                return cycle + 2, transitions  # Count START and the terminal edge.
+        raise AssertionError("L1 run did not terminate")
+
+    async def run(*, fault=0):
+        observer = cocotb.start_soon(observe_run())
+        await command(4)
+        counts = await observer
+        status = await command(6)
+        assert status >> 24 == fault
+        assert (status >> 16) & 255 == 0, "A speculative PUSH reached RX"
+        return counts
+
+    high, low, halt, push = 0x10010101, 0x10010001, 0, 0x80000000
+    assert await command(6, address=5) & 1
+    assert await command(6, address=6) == 0
+    await command(0x0e, data=2, status=2)
+    await command(0x0e, address=1, data=1, status=2)
+    await command(3, data=1)
+    await load(dict(enumerate([high, low] * 16 + [halt])))
+    legacy_cycles, legacy_edges = await run()
+    assert legacy_edges == [(2 + 2*i, 1 - i % 2) for i in range(32)]
+    await command(0x0e, data=1)
+    assert await command(6, address=6) == 1
+    assert await command(6, address=6, lane=1) == 0
+    l1_cycles, l1_edges = await run()
+    assert l1_edges == [(2 + i, 1 - i % 2) for i in range(32)]
+    assert (legacy_cycles, l1_cycles) == (67, 35)
+    dut._log.info("M RTL straight-line benchmark: START through HALT %d -> %d clocks, pin spacing 2 -> 1 clocks",
+                  legacy_cycles, l1_cycles)
+
+    # JMP NONZERO falls through with ISR reset. JMP to word 5 skips PUSH.
+    await load(dict(enumerate([high, 0x55000005, low, 0x50000005, push, high, halt])))
+    assert (await run())[1] == [(2, 1), (4, 0), (7, 1)]
+
+    # DELAY 3, an immediately high WAIT on pin 1, and a scheduled WAIT_AT.
+    await load(dict(enumerate([high, 0x60000003, low, 0x74800010, high, 0xb0000004, low, halt])))
+    assert (await run())[1] == [(2, 1), (8, 0), (11, 1), (15, 0)]
+
+    # Invalid speculative words fault only when the architectural path needs them.
+    await load({0: high, 1: 0x50000003, 3: low, 4: halt})
+    assert (await run())[1] == [(2, 1), (5, 0)]
+    await load({0: high})
+    assert await run(fault=2) == (4, [(2, 1)])
+
+    # An empty PULL times out, and the prefetched PUSH must never retire.
+    await load({0: high, 1: 0x90000008, 2: push})
+    assert await run(fault=6) == (12, [(2, 1)])
+
+    # Last-slot PUSH faults before any effects, with either mode.
+    await load({0: 0x500000ff, 255: push})
+    assert await run(fault=2) == (5, [])
+    await command(0x0e)
+    assert await run(fault=2) == (5, [])
+    await command(0x0e, data=1)
+
+    # STOP during a blocked PULL, then reload and obtain a fresh instruction.
+    await load({0: high, 1: 0x907fffff, 2: push})
+    await command(4)
+    assert int(dut.uo_out.value) & ENGINE_0_RUNNING
+    await command(0x0e, status=1)
+    await command(4, status=1)
+    await command(1, data=0, status=1)
+    await command(13, status=1)
+    await command(5)
+    assert not (int(dut.uo_out.value) & ENGINE_0_RUNNING)
+    assert int(dut.uio_oe.value) == 0
+    await load({0: high, 1: halt, 2: push})
+    assert await run() == (4, [(2, 1)])
+
+    dut.rst_n.value = 0
+    await ClockCycles(dut.clk, 4)
+    dut.rst_n.value = 1
+    await ClockCycles(dut.clk, 12)
+    await Timer(1, unit="ns")
+    assert await command(6, address=6) == 0
