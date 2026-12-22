@@ -5,7 +5,7 @@ project:
   discord:      ""      # Your discord username, for communication and automatically assigning you a Tapeout role (optional)
   description:  "Two programmable timed I/O engines with explicit failure behavior"
   language:     "Verilog" # other examples include SystemVerilog, Amaranth, VHDL, etc
-  clock_hz:     40000000 # Target until post-route timing has passed
+  clock_hz:     40000000 # Timing closed at 25 ns in all corners (post-route STA)
 
   # How many tiles your design occupies? A single tile is about 202x155 uM.
   tiles: "8x4"          # Competition allocation

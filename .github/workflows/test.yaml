@@ -50,3 +50,5 @@ jobs:
             test/results.xml
             test/output/*
             build/verification/*.json
+            build/verification/firmware/report.json
+            build/verification/firmware/*.csv

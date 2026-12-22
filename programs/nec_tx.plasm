@@ -1,0 +1,151 @@
+; Renesas AN-CM-418 sec. 3 and Infineon AN2023-03 sec. 1.3.1 standard NEC.
+; Pin0 active-high envelope, pin2 active-high 37.987 kHz carrier, pin1 OSR readback.
+; Preload [address, command]. Firmware builds and sends their inverses.
+; 40 MHz: 9-ms leader mark, 4.5-ms space, 562.5-us marks, 562.5/1687.5-us spaces.
+; 351 high plus 702 low clocks per carrier cycle. Two cycles per leader loop.
+PINS 7, 0, 7
+LDI X, 170
+leader:
+PINS 5, 5, 5
+DELAY 347
+PINS 4, 0, 4
+DELAY 698
+PINS 5, 5, 5
+DELAY 347
+PINS 4, 0, 4
+DELAY 696
+JMP LOOP, leader
+PINS 5, 5, 5
+DELAY 347
+PINS 4, 0, 4
+DELAY 698
+PINS 5, 5, 5
+DELAY 347
+PINS 4, 0, 4
+DELAY 572
+PINS 5, 0, 5
+DELAY 179988
+
+; Address, LSB first.
+PULL 400000
+LDI Y, 8
+address_bit:
+OUT LSB, 1
+LDI X, 21
+address_carrier:
+PINS 5, 5, 5
+DELAY 347
+PINS 4, 0, 4
+DELAY 696
+JMP LOOP, address_carrier
+PINS 5, 5, 5
+DELAY 347
+PINS 4, 0, 4
+IN LSB, 1
+DELAY 30
+PINS 5, 0, 5
+MARK
+JMP PINHIGH, 1, address_one
+WAIT_AT 22488
+JMP address_end
+address_one:
+WAIT_AT 67490
+address_end:
+JMP YLOOP, address_bit
+
+; Address inverse, LSB first.
+XOR ISR, 255
+MOV OSR, ISR
+LDI Y, 8
+address_inverse_bit:
+OUT LSB, 1
+LDI X, 21
+address_inverse_carrier:
+PINS 5, 5, 5
+DELAY 347
+PINS 4, 0, 4
+DELAY 696
+JMP LOOP, address_inverse_carrier
+PINS 5, 5, 5
+DELAY 347
+PINS 4, 0, 4
+DELAY 32
+PINS 5, 0, 5
+MARK
+JMP PINHIGH, 1, address_inverse_one
+WAIT_AT 22488
+JMP address_inverse_end
+address_inverse_one:
+WAIT_AT 67490
+address_inverse_end:
+JMP YLOOP, address_inverse_bit
+
+; Command, LSB first.
+PULL 400000
+LDI Y, 8
+command_bit:
+OUT LSB, 1
+LDI X, 21
+command_carrier:
+PINS 5, 5, 5
+DELAY 347
+PINS 4, 0, 4
+DELAY 696
+JMP LOOP, command_carrier
+PINS 5, 5, 5
+DELAY 347
+PINS 4, 0, 4
+IN LSB, 1
+DELAY 30
+PINS 5, 0, 5
+MARK
+JMP PINHIGH, 1, command_one
+WAIT_AT 22488
+JMP command_end
+command_one:
+WAIT_AT 67490
+command_end:
+JMP YLOOP, command_bit
+
+; Command inverse, LSB first.
+XOR ISR, 255
+MOV OSR, ISR
+LDI Y, 8
+command_inverse_bit:
+OUT LSB, 1
+LDI X, 21
+command_inverse_carrier:
+PINS 5, 5, 5
+DELAY 347
+PINS 4, 0, 4
+DELAY 696
+JMP LOOP, command_inverse_carrier
+PINS 5, 5, 5
+DELAY 347
+PINS 4, 0, 4
+DELAY 32
+PINS 5, 0, 5
+MARK
+JMP PINHIGH, 1, command_inverse_one
+WAIT_AT 22488
+JMP command_inverse_end
+command_inverse_one:
+WAIT_AT 67490
+command_inverse_end:
+JMP YLOOP, command_inverse_bit
+
+; Final mark and driven idle. No repeat frame.
+LDI X, 21
+stop_carrier:
+PINS 5, 5, 5
+DELAY 347
+PINS 4, 0, 4
+DELAY 696
+JMP LOOP, stop_carrier
+PINS 5, 5, 5
+DELAY 347
+PINS 4, 0, 4
+DELAY 32
+PINS 5, 0, 5
+DELAY 40000
+HALT
