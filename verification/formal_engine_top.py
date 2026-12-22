@@ -2,6 +2,7 @@
 """Optional baseline top-level composition checks and external-pin SPI replay."""
 from concurrent.futures import ThreadPoolExecutor
 import os
+from pathlib import Path
 import re
 import shutil
 

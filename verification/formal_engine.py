@@ -428,6 +428,7 @@ def main() -> int:
             "No physical, analog, asynchronous signal timing or silicon properties are established.",
         ],
     }
+    evidence = OUT / "report.json"
     yosys = shutil.which("yosys")
     if yosys is None:
         report.update(status="BLOCKED", reason="yosys unavailable on PATH")
@@ -439,12 +440,15 @@ def main() -> int:
             if args.check_top:
                 from formal_engine_top import run_top
                 report["engine_status"] = report["status"]
+                # Retain completed engine evidence even if the optional
+                # top-level diagnostic exits before producing its own result.
+                report["status"] = "INCOMPLETE"
+                evidence.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
                 report["top"] = run_top(yosys, args.jobs)
-                if report["top"]["status"] != "PASS":
-                    report["status"] = "FAIL"
+                report["status"] = (report["engine_status"] if report["top"]["status"] == "PASS"
+                                    else "FAIL")
         else:
             report.update(status="BLOCKED", reason="could not identify yosys")
-    evidence = OUT / "report.json"
     evidence.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(f"{report['status']} {relative(evidence)}")
     return 0 if report["status"] == "PASS" else 1
