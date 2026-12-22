@@ -360,6 +360,8 @@ def main() -> int:
     parser.add_argument("--rtl", type=Path, default=ROOT / "src")
     parser.add_argument("--source-ref", help="Exact Git object used for a separately extracted --rtl")
     parser.add_argument("--variants", type=Path, help="Directory containing fetched l1/src and shifter/src")
+    parser.add_argument("--check-top", action="store_true",
+                        help="Also run baseline top-level proofs and external-pin SPI replay")
     parser.add_argument("--jobs", type=int, default=min(8, os.cpu_count() or 1))
     args = parser.parse_args()
     if not 1 <= args.jobs <= (os.cpu_count() or 1):
@@ -409,6 +411,12 @@ def main() -> int:
         report["tool"] = version["stdout"].strip()
         if version["exit_code"] == 0 and report["tool"]:
             report.update(run_gate(yosys, variants, args.jobs))
+            if args.check_top:
+                from formal_engine_top import run_top
+                report["engine_status"] = report["status"]
+                report["top"] = run_top(yosys, args.jobs)
+                if report["top"]["status"] != "PASS":
+                    report["status"] = "FAIL"
         else:
             report.update(status="BLOCKED", reason="could not identify yosys")
     evidence = OUT / "report.json"
