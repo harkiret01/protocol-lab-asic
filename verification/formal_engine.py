@@ -1,135 +1,404 @@
 #!/usr/bin/env python3
-"""Run the fetch-address contract preflight on unmodified engine RTL."""
+"""Check named protocol-engine contracts, reachability and mutation sensitivity."""
 from __future__ import annotations
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
 import json
 import os
 from pathlib import Path
 import re
 import shutil
+import subprocess
 
 from run import ROOT, digest, execute
 
-OUT = ROOT / "build" / "formal-engine"
-PROPERTIES = ROOT / "verification" / "engine_formal.sv"
-BOUND = 6
-COUNTEREXAMPLE = "SAT proof finished - model found: FAIL!"
-WITNESS = "SAT solving finished - model found:"
-PROVEN = "Induction step proven: SUCCESS!"
+OUT = ROOT / "build/formal-engine"
+HARNESS = ROOT / "verification/engine_formal.sv"
+PROOF_DEPTH = 14
+INDUCTION_DEPTH = 7
+SAT_TIMEOUT = 45
 
 
-def solve(yosys: str, path: Path, options: str, stem: str) -> tuple[dict, str]:
-    """Keep the SAT inputs, complete log and any model in the artifact."""
-    proof = path / "engine.ys"
-    log = path / f"{stem}.log"
-    vcd = path / f"{stem}.vcd"
-    if vcd.exists():
-        vcd.unlink()
-    trace = ("-show-ports -show state -show pc -show proof_previous_addr "
-             "-show proof_fetch_authorized -show proof_compare_valid")
-    command = (
-        f'script {proof.relative_to(ROOT)}; '
-        f'sat -set-assumes -set-def-inputs -set-init-def -timeout 40 {options} '
-        f'{trace} -dump_vcd {vcd.relative_to(ROOT)}'
+@dataclass(frozen=True)
+class Property:
+    statement: str
+    covers: tuple[str, ...]
+    original: str
+    mutant: str
+    helpers: tuple[str, ...] = ()
+
+
+PROPERTIES = {
+    "ownership": Property(
+        "(oe_o & ~owner) == 0",
+        ("owned_drive", "staged_commit"),
+        "if (|(mask & ~owner)) fail(8'd3);",
+        "if (1'b0) fail(8'd3);",
+        ("f_aux_owner",),
+    ),
+    "open_drain": Property(
+        "(oe_o & open_drain & pins_o) == 0",
+        ("open_drain_low", "open_drain_release"),
+        "pins_o <= updated_pins;",
+        "pins_o <= updated_pins | (open_drain & mask);",
+        ("f_ok_open_drain_value",),
+    ),
+    "open_drain_value": Property(
+        "(pins_o & open_drain) == 0, even when the pin is released",
+        ("open_drain_release",),
+        "pins_o <= updated_pins;",
+        "pins_o <= updated_pins | (open_drain & mask & value);",
+    ),
+    "reset_release": Property(
+        "previous !rst_n implies !running_o && oe_o == 0",
+        ("reset_while_driving",),
+        "            pins_o <= 0;\n            oe_o <= 0;",
+        "            pins_o <= 0;\n            oe_o <= oe_o;",
+    ),
+    "stop_release": Property(
+        "previous stop_i implies !running_o && oe_o == 0, including simultaneous START, "
+        "WAIT match, DELAY deadline or staged commit",
+        ("stop_start", "stop_match", "stop_deadline", "stop_commit"),
+        "            if (stop_i) begin\n                state <= IDLE;\n                oe_o <= 0;",
+        "            if (stop_i) begin\n                state <= IDLE;\n                oe_o <= oe_o;",
+    ),
+    "fifo_tx_ready": Property(
+        "tx_pop_o implies tx_valid_i on the consuming edge",
+        ("pull",),
+        "assign tx_pop_o = rst_n && !stop_i && !start_i && tx_valid_i &&",
+        "assign tx_pop_o = rst_n && !stop_i && !start_i &&",
+    ),
+    "fifo_rx_space": Property(
+        "rx_push_o implies !rx_full_i on the consuming edge",
+        ("push",),
+        "assign rx_push_o = rst_n && !stop_i && !start_i && !rx_full_i &&",
+        "assign rx_push_o = rst_n && !stop_i && !start_i &&",
+    ),
+    "fifo_exclusive": Property(
+        "!(tx_pop_o && rx_push_o)",
+        ("pull", "push"),
+        "assign rx_push_o = rst_n && !stop_i && !start_i && !rx_full_i &&",
+        "assign rx_push_o = tx_pop_o || (rst_n && !stop_i && !start_i && !rx_full_i) &&",
+    ),
+    "fifo_inhibited": Property(
+        "!rst_n || stop_i || start_i implies !tx_pop_o && !rx_push_o",
+        ("inhibited_pull",),
+        "assign tx_pop_o = rst_n && !stop_i && !start_i && tx_valid_i &&",
+        "assign tx_pop_o = tx_valid_i &&",
+    ),
+    "fetch_address": Property(
+        "A changed imem_addr_o implies previous !rst_n || running_o || accepted START",
+        ("start_addr", "running_addr"),
+        "                    IDLE: begin end",
+        "                    IDLE: pc <= pc + 1'b1;",
+    ),
+    "fetch_reset": Property(
+        "previous !rst_n implies imem_addr_o == 0",
+        ("reset_addr",),
+        "            pc <= 0;",
+        "            pc <= 1;",
+    ),
+    "invalid_exec": Property(
+        "EXEC with !imem_valid_i outside RESET/STOP/START samples no FIFO pulse, then faults "
+        "with code 2, goes idle with OE zero and done low, and preserves pin values, PC, "
+        "shifters, loop counters, owner, open-drain, anchor and deadline values, staged "
+        "payload, wait selection/history and symbol/stream state",
+        ("invalid_load",),
+        "if (!imem_valid_i) begin\n                            fail(8'd2);",
+        "if (!imem_valid_i) begin\n                            fail(8'd2); osr <= imem_data_i[7:0];",
+    ),
+    "trace": Property(
+        "The previous edge has zero or one decoded cause. event_valid_o iff it has one. "
+        "The event kind equals that cause's kind (pins, WAIT, RX, TX, HALT or FAULT)",
+        ("trace_pins", "trace_wait", "trace_rx", "trace_tx", "trace_halt", "trace_fault"),
+        "            event_valid_o <= 1'b1;",
+        "            event_valid_o <= 1'b0;",
+        ("f_aux_wait_pc",),
+    ),
+    "trace_time": Property(
+        "A decoded cause on the previous edge produces a valid event with event_time_o "
+        "equal to that edge's time_i",
+        ("trace_time",),
+        "            event_time_o <= time_i;",
+        "            event_time_o <= 0;",
+    ),
+}
+
+# Paths inside the uploaded artifact are relative to its root.
+WORDING_CORRECTIONS = {
+    "fetch_address": {
+        "original": "A changed imem_addr_o implies previous running_o or accepted START",
+        "reason": "The synchronous reset branch takes priority and clears PC. Amendment 1 "
+                  "permits that edge and separately requires the resulting address to be zero.",
+        "run_id": "51158935013",
+        "witnesses": {
+            "main": {"trace": "main/fetch-address.vcd", "edge_sample": 5, "addr_before": 16},
+            "l1": {"trace": "l1/fetch-address.vcd", "edge_sample": 5, "addr_before": 38},
+            "shifter": {"trace": "shifter/fetch-address.vcd", "edge_sample": 5, "addr_before": 1},
+        },
+        "trace_summary": "At sample 5 the engine is idle with rst_n low and a nonzero address. "
+                         "At sample 6 the address is zero. START was not accepted on that edge.",
+    },
+}
+
+
+def variant_properties(l1: bool, shifter: bool) -> str:
+    response = "response_eligible" if l1 else "1'b1"
+    snapshot = "1'b0"
+    symbol_ownership = "1'b1"
+    exec_fault = "1'b0"
+    state_fault = "state == 3'd7"
+    pin_event = "1'b0"
+    width = 1
+    if shifter:
+        symbols = [f"symbol_states[{i}]" for i in range(4)]
+        symbol_ownership = " && ".join(f"({s}[23:16] & ~owner) == 0" for s in symbols)
+        snapshot = ", ".join([*symbols, "symbol_period", "stream_wait", "stream_remaining",
+                              "stream_left", "stream_shift", "stream_buffer", "stream_addr",
+                              "stream_resume", "stream_first", "stream_read_ready",
+                              "stream_buffered", "stream_buffer_valid", "shifter"])
+        width = 213 + 2 * 8
+        exec_fault = ("opcode == 4'hf && ((imem_data_i[27:24] >= 3 && imem_data_i[27:24] <= 6 "
+                      "&& !f_pins_allowed) || (imem_data_i[27:24] == 8 && "
+                      "(|resume_sum[RESUME_WIDTH-1:IMEM_AW])))")
+        state_fault = ("state == STREAM && (!shifter || (stream_wait <= 1 && "
+                       "stream_remaining != 0 && stream_word_ready && !stream_word_valid))")
+        pin_event = "state == STREAM && shifter && stream_wait <= 1 && stream_remaining == 0"
+    return (
+        f"localparam F_VARIANT_WIDTH = {width};\n"
+        f"wire [F_VARIANT_WIDTH-1:0] f_variant_state = {{{snapshot}}};\n"
+        f"wire f_response = {response};\n"
+        f"wire f_symbol_ownership = {symbol_ownership};\n"
+        f"wire f_variant_exec_fault = {exec_fault};\n"
+        f"wire f_variant_state_fault = {state_fault};\n"
+        f"wire f_variant_pin_event = {pin_event};\n"
     )
-    result = execute([yosys, "-p", command], os.environ.copy(), 60)
-    output = result.pop("stdout")
-    log.write_text(output + result.pop("stderr"), encoding="utf-8")
+
+
+def relative(path: Path) -> str:
+    return path.relative_to(ROOT).as_posix()
+
+
+def yosys_call(yosys: str, script: str, log: Path, trace: Path | None = None) -> tuple[dict, str]:
+    if trace is not None:
+        if trace.exists():
+            trace.unlink()
+        script += f" -dump_vcd {relative(trace)}"
+    result = execute([yosys, "-p", script], os.environ.copy(), SAT_TIMEOUT + 15)
+    output = result["stdout"]
+    log.write_text(output + result["stderr"], encoding="utf-8")
     return {
         "exit_code": result["exit_code"],
-        "log": str(log.relative_to(OUT)),
-        "trace": str(vcd.relative_to(OUT)) if vcd.is_file() else None,
+        "log": log.relative_to(OUT).as_posix(),
+        "trace": trace.relative_to(OUT).as_posix() if trace and trace.is_file() else None,
     }, output
 
 
-def prove_variant(yosys: str, label: str, rtl_dir: Path, source_ref: str | None) -> dict:
-    source = rtl_dir / "pl_engine.v"
-    rtl = source.read_text(encoding="utf-8")
+def compile_engine(yosys: str, rtl: str, directory: Path, settings: dict[str, int]) -> tuple[Path, dict]:
+    directory.mkdir(parents=True, exist_ok=True)
     if len(re.findall(r"^endmodule\s*$", rtl, flags=re.MULTILINE)) != 1:
-        raise ValueError(f"{label}: expected exactly one engine module")
-    path = OUT / label
-    path.mkdir(parents=True, exist_ok=True)
-    instrumented = path / "pl_engine.v"
-    instrumented.write_text(rtl.replace("endmodule", PROPERTIES.read_text(encoding="utf-8")
-                                        + "\nendmodule", 1), encoding="utf-8")
+        raise ValueError("expected exactly one engine module")
+    source = directory / "pl_engine.v"
+    include = variant_properties("L1_SUPPORTED" in settings, "SHIFTER_SUPPORTED" in settings)
+    source.write_text(rtl.replace("endmodule", include + HARNESS.read_text() + "\nendmodule", 1))
+    netlist = directory / "engine.il"
+    params = " ".join(f"-set {name} {value}" for name, value in settings.items())
+    prep = (f"read_verilog -sv -formal {relative(source)}; chparam {params} pl_engine; "
+            "prep -top pl_engine -flatten; memory_map; opt; async2sync; chformal -lower; "
+            f"opt; write_rtlil {relative(netlist)}")
+    result, _ = yosys_call(yosys, prep, directory / "compile.log")
+    return netlist, result
 
-    parameters = ["IMEM_AW"]
-    if re.search(r"\binput\s+wire\s+l1_i\b", rtl):
-        parameters.append("L1_SUPPORTED")
-    if re.search(r"\binput\s+wire\s+shifter_i\b", rtl):
-        parameters.append("SHIFTER_SUPPORTED")
-    settings = " ".join(f"-set {name} {8 if name == 'IMEM_AW' else 1}" for name in parameters)
-    (path / "engine.ys").write_text(
-        f'read_verilog -formal -sv {instrumented.relative_to(ROOT)}\n'
-        f"chparam {settings} pl_engine\n"
-        "prep -top pl_engine -flatten\n"
-        "memory_map; opt; async2sync; chformal -lower; opt\n",
-        encoding="utf-8",
-    )
 
-    check, output = solve(yosys, path, f"-seq {BOUND} -prove-asserts", "fetch-address")
-    check.update(method="bounded SAT falsification", bound=BOUND)
-    if check["exit_code"] == 0 and COUNTEREXAMPLE in output and check["trace"]:
-        check["status"] = "COUNTEREXAMPLE"
-    elif check["exit_code"] == 0 and "SAT proof finished - no model found: SUCCESS!" in output:
-        check["status"] = "PASS"
-        induction, output = solve(yosys, path, "-tempinduct -seq 2 -maxsteps 6 -prove-asserts",
-                                  "fetch-address-induction")
-        k = re.findall(r"\[induction step (\d+)\]", output)
-        if induction["exit_code"] == 0 and PROVEN in output and k:
-            check.update(method="k-induction", bound=None, induction_depth=int(k[-1]))
-        check["induction"] = induction
+SHOW = ("-show-ports -show state -show pc -show owner -show open_drain "
+        "-show staged_valid -show staged_mask -show staged_oe -show f_prev_causes "
+        "-show f_fetch_allowed -show f_addr -show f_reset -show f_stop -show f_bad_fetch")
+
+
+def sat(yosys: str, netlist: Path, stem: str, options: str, signals: str = "",
+        show: str = SHOW) -> tuple[dict, str]:
+    base = netlist.parent / stem
+    script = (f"read_rtlil {relative(netlist)}; sat -set-assumes -set-def-inputs "
+              f"-set-init-def -timeout {SAT_TIMEOUT} {options} {show} {signals}")
+    return yosys_call(yosys, script, base.with_suffix(".log"), base.with_suffix(".vcd"))
+
+
+def solver_problem(result: dict, output: str) -> str:
+    return "TIMEOUT" if result["exit_code"] is None or "timeout" in output.lower() and (
+        "Interrupted SAT solver" in output or "TIMEOUT!" in output) else "ERROR"
+
+
+def bounded(yosys: str, netlist: Path, name: str, *, stem: str) -> dict:
+    signal = f"f_ok_{name}"
+    result, output = sat(yosys, netlist, stem, f"-seq {PROOF_DEPTH} -prove {signal} 1",
+                         f"-show {signal}")
+    if result["exit_code"] == 0 and "SAT proof finished - model found: FAIL!" in output and result["trace"]:
+        status = "COUNTEREXAMPLE"
+    elif result["exit_code"] == 0 and "SAT proof finished - no model found: SUCCESS!" in output:
+        status = "PASS"
     else:
-        check["status"] = "TIMEOUT" if check["exit_code"] is None else "ERROR"
+        status = solver_problem(result, output)
+    return {**result, "status": status, "method": "bounded SAT", "bound": PROOF_DEPTH}
 
-    cover, output = solve(yosys, path, f"-seq {BOUND} -set-at {BOUND} proof_cover_fetch 1",
-                          "fetch-address-cover")
-    cover.update(bound=BOUND, status="REACHED" if cover["exit_code"] == 0 and WITNESS in output
-                 and cover["trace"] else "UNCONFIRMED")
-    print(f"{label}: {check['status']} fetch_address, cover {cover['status']}", flush=True)
-    return {
-        "source_commit": source_ref,
-        "engine_sha256": digest(source),
-        "parameters": {name: 8 if name == "IMEM_AW" else 1 for name in parameters},
-        "properties": {"fetch_address": {**check, "cover": cover, "mutant": "not run"}},
-    }
+
+def prove(yosys: str, netlist: Path, name: str, prop: Property) -> dict:
+    signal = f"f_ok_{name}"
+    goals = " ".join(f"-prove {s} 1" for s in (signal, *prop.helpers))
+    induction, output = sat(yosys, netlist, f"{name}-induction",
+                            f"-tempinduct -seq 3 -maxsteps {INDUCTION_DEPTH} {goals}", f"-show {signal}")
+    steps = re.findall(r"\[induction step (\d+)\]", output)
+    if induction["exit_code"] == 0 and "Induction step proven: SUCCESS!" in output and steps:
+        return {**induction, "status": "PASS", "method": "k-induction", "bound": None,
+                "induction_depth": int(steps[-1]), "joint_goals": list(prop.helpers)}
+    # A bounded call excludes helper goals and distinguishes a reachable named
+    # failure from a failed induction step or a failing auxiliary invariant.
+    result = bounded(yosys, netlist, name, stem=f"{name}-bounded")
+    result["induction_attempt"] = induction
+    if result["status"] == "PASS" and solver_problem(induction, output) == "TIMEOUT":
+        result["status"] = "TIMEOUT"
+    return result
+
+
+def cover(yosys: str, netlist: Path, name: str) -> dict:
+    signal = f"f_cover_{name}"
+    result, output = sat(yosys, netlist, f"cover-{name}",
+                         f"-seq {PROOF_DEPTH} -set-at {PROOF_DEPTH} {signal} 1", f"-show {signal}")
+    if result["exit_code"] == 0 and "SAT solving finished - model found:" in output and result["trace"]:
+        status = "REACHED"
+    elif result["exit_code"] == 0 and "SAT solving finished - no model found." in output:
+        status = "UNREACHED"
+    else:
+        status = solver_problem(result, output)
+    return {**result, "status": status, "bound": PROOF_DEPTH}
+
+
+def mutate(yosys: str, rtl: str, name: str, prop: Property, settings: dict[str, int]) -> dict:
+    # PINS and STAGE share the guard text. The first occurrence is PINS.
+    if prop.original not in rtl or (name != "ownership" and rtl.count(prop.original) != 1):
+        raise ValueError(f"{name}: missing or ambiguous mutation site")
+    candidate = rtl.replace(prop.original, prop.mutant, 1)
+    if sum(a != b for a, b in zip(rtl.splitlines(), candidate.splitlines())) != 1:
+        raise ValueError(f"{name}: mutation must affect one source line")
+    directory = OUT / "mutants" / name
+    netlist, compile_result = compile_engine(yosys, candidate, directory, settings)
+    change = {"original": prop.original, "replacement": prop.mutant, "compile": compile_result}
+    if compile_result["exit_code"] != 0:
+        return {**change, "status": "COMPILE_ERROR"}
+    result = bounded(yosys, netlist, name, stem="mutant")
+    return {**change, **result,
+            "status": "KILLED" if result["status"] == "COUNTEREXAMPLE" else
+                      "SURVIVED" if result["status"] == "PASS" else result["status"]}
+
+
+def source_commit(path: Path) -> str | None:
+    result = subprocess.run(["git", "-C", str(path), "rev-parse", "HEAD"],
+                            capture_output=True, text=True)
+    return result.stdout.strip() if result.returncode == 0 else None
+
+
+def run_gate(yosys: str, variants: list[tuple[str, Path, str | None]], workers: int) -> dict:
+    engines = {}
+    futures = []
+    rtl_main = None
+    main_settings = None
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        compiles = []
+        for label, directory, commit in variants:
+            source = directory / "pl_engine.v"
+            rtl = source.read_text(encoding="utf-8")
+            settings = {"IMEM_AW": 8}
+            for port, param in [("l1_i", "L1_SUPPORTED"), ("shifter_i", "SHIFTER_SUPPORTED")]:
+                if re.search(rf"\binput\s+wire\s+{port}\b", rtl):
+                    settings[param] = 1
+            if label == "main" and commit == BASE_REF:
+                rtl_main, main_settings = rtl, settings
+            engines[label] = {"source_commit": commit, "engine_sha256": digest(source),
+                              "parameters": settings, "properties": {}, "covers": {}}
+            compiles.append((label, pool.submit(compile_engine, yosys, rtl, OUT / label, settings)))
+        for label, future in compiles:
+            engine = engines[label]
+            netlist, result = future.result()
+            engine["compile"] = result
+            if result["exit_code"] != 0:
+                continue
+            for name, prop in PROPERTIES.items():
+                futures.append((label, "properties", name, pool.submit(prove, yosys, netlist, name, prop)))
+            for name in dict.fromkeys(c for p in PROPERTIES.values() for c in p.covers):
+                futures.append((label, "covers", name, pool.submit(cover, yosys, netlist, name)))
+        mutants = {}
+        if rtl_main is not None:
+            for name, prop in PROPERTIES.items():
+                futures.append(("main", "mutants", name, pool.submit(mutate, yosys, rtl_main, name,
+                                                                     prop, main_settings)))
+        for label, kind, name, future in futures:
+            result = future.result()
+            target = mutants if kind == "mutants" else engines[label][kind]
+            target[name] = result
+            print(f"{label} {kind} {name}: {result['status']}", flush=True)
+
+    success = all(
+        engine["compile"]["exit_code"] == 0 and all(
+            engine["properties"][name]["status"] == "PASS" and
+            all(engine["covers"][cover_name]["status"] == "REACHED" for cover_name in prop.covers)
+            for name, prop in PROPERTIES.items())
+        for engine in engines.values()
+    )
+    if rtl_main is not None:
+        success &= all(mutant["status"] == "KILLED" for mutant in mutants.values())
+    return {"status": "PASS" if success else "FAIL", "engines": engines, "mutants_main": mutants}
+
+
+BASE_REF = "828c64097a76b2416274274498f24808e721e8e5"
+L1_REF = "4c0c592df204f20bea4cf650b2dd5e19ef6160b1"
+SHIFTER_REF = "fe49b106f8ae259b9296ff688b288d7523b65297"
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rtl", type=Path, default=ROOT / "src")
-    parser.add_argument("--target", action="append", nargs=3, metavar=("LABEL", "RTL_DIR", "COMMIT"),
-                        help="Check additional pinned RTL variants in the same artifact")
+    parser.add_argument("--source-ref", help="Exact Git object used for a separately extracted --rtl")
+    parser.add_argument("--variants", type=Path, help="Directory containing fetched l1/src and shifter/src")
+    parser.add_argument("--jobs", type=int, default=min(8, os.cpu_count() or 1))
     args = parser.parse_args()
+    if not 1 <= args.jobs <= (os.cpu_count() or 1):
+        parser.error("--jobs must be within the available CPU count")
     OUT.mkdir(parents=True, exist_ok=True)
-    main_ref = os.environ.get("ENGINE_MAIN_SOURCE_COMMIT")
-    variants = [("main", args.rtl, main_ref)]
-    for label, source_dir, commit in args.target or []:
-        if not re.fullmatch(r"[a-zA-Z0-9_-]+", label) or any(label == item[0] for item in variants):
-            parser.error(f"invalid or duplicate target label {label!r}")
-        variants.append((label, Path(source_dir), commit))
+    commit = args.source_ref or source_commit(args.rtl)
+    # When the gate is on top of the original main RTL, preserve the exact
+    # hardware source identity even after adding verification-only commits.
+    if args.source_ref is None:
+        legacy = subprocess.run(["git", "show", f"{BASE_REF}:src/pl_engine.v"],
+                                cwd=ROOT, capture_output=True)
+        if legacy.returncode == 0 and (args.rtl / "pl_engine.v").read_bytes() == legacy.stdout:
+            commit = BASE_REF
+    variants = [("main" if commit == BASE_REF else "rtl", args.rtl, commit)]
+    if args.variants is not None:
+        variants.extend([("l1", args.variants / "l1/src", L1_REF),
+                         ("shifter", args.variants / "shifter/src", SHIFTER_REF)])
 
     report = {
         "run_id": os.environ.get("GITHUB_RUN_ID"),
         "run_attempt": os.environ.get("GITHUB_RUN_ATTEMPT"),
         "workflow_commit": os.environ.get("GITHUB_SHA"),
-        "harness_sha256": {str(p.relative_to(ROOT)): digest(p)
-                           for p in [PROPERTIES, Path(__file__).resolve()]},
+        "harness_sha256": {relative(p): digest(p) for p in [HARNESS, Path(__file__).resolve()]},
         "assumptions": [
-            "The first modelled rising edge samples reset low.",
-            "All later input values, including reset, transfer controls, instruction data and time, are unrestricted binary values.",
+            "The first rising edge samples rst_n low. No pre-reset pin or register values are assumed.",
+            "All inputs are arbitrary binary values on subsequent rising edges, including time_i, "
+            "instruction words/validity, reset, START/STOP and supported feature selection.",
         ],
-        "statement": {
-            "fetch_address": "For every pair of consecutive samples after the initial reset edge, "
-                             "imem_addr_o may differ only if the earlier sample had "
-                             "running_o || (rst_n && !stop_i && start_i && !running_o).",
-        },
+        "properties": {name: {"statement": prop.statement, "covers": list(prop.covers)}
+                       for name, prop in PROPERTIES.items()},
+        "wording_corrections": WORDING_CORRECTIONS,
         "limitations": [
-            "This preflight covers only the fetch-address rule. It does not check invalid EXEC, "
-            "ownership, open-drain, reset release, STOP, FIFO, trace or top-level integration.",
-            "No physical, asynchronous, analog or pad behavior is modelled.",
+            "IMEM_AW=8 only. The engine interface is the boundary for the mandatory gate.",
+            "Trace uses RTL decode and condition predicates to independently map causes to the kind "
+            "and time. It does not establish full ISA decode correctness or event payload correctness.",
+            "Fault bookkeeping (staged cancellation, sticky anchor expiry and L1 read tags) and "
+            "the fault trace are allowed on invalid EXEC. Full instruction semantics, FIFO data order, "
+            "memory response consistency and progress/liveness are outside the gate.",
+            "No physical, analog, asynchronous signal timing or silicon properties are established.",
         ],
     }
     yosys = shutil.which("yosys")
@@ -139,19 +408,12 @@ def main() -> int:
         version = execute([yosys, "-V"], os.environ.copy(), 15)
         report["tool"] = version["stdout"].strip()
         if version["exit_code"] == 0 and report["tool"]:
-            with ThreadPoolExecutor(max_workers=min(os.cpu_count() or 1, len(variants))) as pool:
-                jobs = {label: pool.submit(prove_variant, yosys, label, directory, commit)
-                        for label, directory, commit in variants}
-                report["engines"] = {label: future.result() for label, future in jobs.items()}
-            checks = [v["properties"]["fetch_address"] for v in report["engines"].values()]
-            report["status"] = "PASS" if all(c["status"] == "PASS" and c["cover"]["status"] == "REACHED"
-                                             for c in checks) else "FAIL"
+            report.update(run_gate(yosys, variants, args.jobs))
         else:
             report.update(status="BLOCKED", reason="could not identify yosys")
-
     evidence = OUT / "report.json"
     evidence.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    print(f"{report['status']} {evidence.relative_to(ROOT)}")
+    print(f"{report['status']} {relative(evidence)}")
     return 0 if report["status"] == "PASS" else 1
 
 
