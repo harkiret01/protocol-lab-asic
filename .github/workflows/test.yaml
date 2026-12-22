@@ -28,6 +28,7 @@ jobs:
           python physical/fetch_sram_views.py --models-only
           python -m unittest discover -s tools -p test_toolchain.py -v
           python verification/run.py --suite all
+          python verification/i2c_device.py --output build/verification/i2c-device.json
           cd test
           make clean
           make
