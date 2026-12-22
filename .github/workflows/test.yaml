@@ -93,7 +93,6 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: tt_submission
-          path: tt_submission
           run-id: ${{ inputs.gds_run }}
           github-token: ${{ github.token }}
       - name: Read the PDK version
