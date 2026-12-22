@@ -76,6 +76,9 @@ short after every bit, and eleven broken devices must be rejected. With the
 firmware controllers the device drives SDA at most 18 clocks (450 ns) after SCL
 falls, where fast mode allows 900 ns.
 
+The two-engine test, `test_i2c_controller_and_device`, passes in RTL simulation
+and on the netlist of the signed-off layout.
+
 Limits: 7-bit addressing, no clock stretching, and one controller. START or
 STOP is not detected while the device itself is sending. Rise times and pull-up
 values need board measurements.
