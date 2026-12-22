@@ -403,9 +403,11 @@ async def test_l1_fetch(dut):
         return counts
 
     high, low, halt, push = 0x10010101, 0x10010001, 0, 0x80000000
-    assert await command(6, address=5) & 1
+    capabilities = await command(6, address=5)
+    assert capabilities & 1
     assert await command(6, address=6) == 0
-    await command(0x0e, data=2, status=2)
+    # Bit 1 enables the symbol shifter where it exists, so probe a reserved bit.
+    await command(0x0e, data=4 if capabilities & 2 else 2, status=2)
     await command(0x0e, address=1, data=1, status=2)
     await command(3, data=1)
     await load(dict(enumerate([high, low] * 16 + [halt])))

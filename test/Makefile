@@ -47,15 +47,12 @@ TOPLEVEL = tb
 # List test modules to run, separated by commas and without the .py suffix:
 COCOTB_TEST_MODULES = test
 
-# The historical L1 host test treats bit 1 as reserved. Preserve the fixture
-# under the original capability profile and run Core D against the default RTL
-# and the GDS gate netlist.
+# The default run covers every test. L1_COMPAT_TEST=yes additionally checks the
+# L1 host contract with the symbol shifter compiled out.
 ifeq ($(L1_COMPAT_TEST),yes)
 SIM_BUILD = sim_build/rtl_l1_compat
 COMPILE_ARGS += -DL1_COMPAT_TEST
 COCOTB_TEST_FILTER ?= test_l1_fetch
-else
-COCOTB_TEST_FILTER ?= '^(?!.*test_l1_fetch)'
 endif
 
 # include cocotb's make rules to take care of the simulator setup
