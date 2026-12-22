@@ -1,5 +1,12 @@
 name: test
-on: [push, workflow_dispatch]
+on:
+  push:
+  workflow_dispatch:
+    inputs:
+      gds_run:
+        description: "Optional: finished gds run ID whose netlist the gate-level tests should replay"
+        required: false
+        type: string
 jobs:
   test:
     runs-on: ubuntu-26.04
@@ -28,6 +35,7 @@ jobs:
           python physical/fetch_sram_views.py --models-only
           python -m unittest discover -s tools -p test_toolchain.py -v
           python verification/run.py --suite all
+          python verification/i2c_device.py --output build/verification/i2c-device.json
           cd test
           make clean
           make
@@ -52,3 +60,70 @@ jobs:
             build/verification/*.json
             build/verification/firmware/report.json
             build/verification/firmware/*.csv
+
+  # Rerun the gate-level tests on a finished build after a test-only change.
+  gate-level-replay:
+    if: github.event_name == 'workflow_dispatch' && inputs.gds_run != ''
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+      actions: read
+    env:
+      GDS_RUN: ${{ inputs.gds_run }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Require the build to match this commit's hardware
+        shell: bash
+        run: |
+          [[ "$GDS_RUN" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GDS_RUN" > source-run.json
+          jq -e '.path == ".github/workflows/gds.yaml" and .status == "completed"' source-run.json
+          sha=$(jq -r .head_sha source-run.json)
+          echo "Netlist from gds run $GDS_RUN, commit $sha"
+          git diff --exit-code "$sha" HEAD -- src info.yaml .github/workflows/gds.yaml
+      - uses: actions/download-artifact@v8
+        with:
+          name: tt_submission
+          run-id: ${{ inputs.gds_run }}
+          github-token: ${{ github.token }}
+      - name: Read the PDK version
+        shell: bash
+        run: |
+          {
+            echo "PDK=$(jq -r .PDK tt_submission/pdk.json)"
+            echo "PDK_VERSION=$(jq -r .PDK_VERSION tt_submission/pdk.json)"
+            echo "PDK_ROOT=/home/runner/pdk"
+          } >> "$GITHUB_ENV"
+          sha256sum tt_submission/*.v
+      - uses: TinyTapeout/ciel-action@v1
+        with:
+          pdk_name: ${{ env.PDK }}
+          pdk_version: ${{ env.PDK_VERSION }}
+          pdk_root: ${{ env.PDK_ROOT }}
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - name: Install the simulator
+        shell: bash
+        run: |
+          pip install -r test/requirements.txt
+          wget -q https://github.com/TinyTapeout/iverilog/releases/download/v13.0/iverilog_13.0-1_amd64.deb
+          sudo apt-get update -y
+          sudo apt-get install -y ./iverilog_13.0-1_amd64.deb
+      - name: Run the gate-level tests
+        shell: bash
+        run: |
+          cp tt_submission/*.v test/gate_level_netlist.v
+          cd test
+          make clean
+          GATES=yes make
+          python -m cocotb_tools.check_results results.xml
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: gate-level-replay
+          path: test/results.xml
+          retention-days: 7

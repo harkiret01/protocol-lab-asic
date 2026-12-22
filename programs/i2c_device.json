@@ -1,0 +1,565 @@
+{
+  "symbols": {
+    "SCL": 0,
+    "SDA": 2,
+    "idle": 0,
+    "armed": 2,
+    "start": 5,
+    "address_low": 6,
+    "address_high": 7,
+    "address_zero": 10,
+    "address_one": 14,
+    "address_next": 18,
+    "write": 24,
+    "write_ack_high": 25,
+    "write_ack_low": 26,
+    "register_low": 29,
+    "register_high": 30,
+    "register_zero": 33,
+    "register_one": 37,
+    "register_next": 41,
+    "register_ack_high": 45,
+    "register_ack_low": 46,
+    "data_low": 49,
+    "data_high": 50,
+    "data_zero": 53,
+    "data_one": 57,
+    "data_next": 61,
+    "data_ack_high": 64,
+    "data_ack_low": 65,
+    "read": 68,
+    "read_ack_high": 69,
+    "read_ack_low": 70,
+    "read_byte": 72,
+    "read_bit": 73,
+    "read_high": 74,
+    "read_low": 76,
+    "reply_high": 80,
+    "reply_low": 82
+  },
+  "listing": [
+    {
+      "address": 0,
+      "word": "52400000",
+      "line": 11,
+      "source": "JMP PINLOW, SDA, idle"
+    },
+    {
+      "address": 1,
+      "word": "52000000",
+      "line": 12,
+      "source": "JMP PINLOW, SCL, idle"
+    },
+    {
+      "address": 2,
+      "word": "52000000",
+      "line": 14,
+      "source": "JMP PINLOW, SCL, idle"
+    },
+    {
+      "address": 3,
+      "word": "53400002",
+      "line": 15,
+      "source": "JMP PINHIGH, SDA, armed"
+    },
+    {
+      "address": 4,
+      "word": "52000000",
+      "line": 16,
+      "source": "JMP PINLOW, SCL, idle"
+    },
+    {
+      "address": 5,
+      "word": "21000008",
+      "line": 18,
+      "source": "LDI X, 8"
+    },
+    {
+      "address": 6,
+      "word": "53000006",
+      "line": 20,
+      "source": "JMP PINHIGH, SCL, address_low"
+    },
+    {
+      "address": 7,
+      "word": "52000007",
+      "line": 22,
+      "source": "JMP PINLOW, SCL, address_high"
+    },
+    {
+      "address": 8,
+      "word": "48000002",
+      "line": 23,
+      "source": "IN MSB, SDA"
+    },
+    {
+      "address": 9,
+      "word": "5340000e",
+      "line": 24,
+      "source": "JMP PINHIGH, SDA, address_one"
+    },
+    {
+      "address": 10,
+      "word": "52000012",
+      "line": 26,
+      "source": "JMP PINLOW, SCL, address_next"
+    },
+    {
+      "address": 11,
+      "word": "5240000a",
+      "line": 27,
+      "source": "JMP PINLOW, SDA, address_zero"
+    },
+    {
+      "address": 12,
+      "word": "52000012",
+      "line": 28,
+      "source": "JMP PINLOW, SCL, address_next"
+    },
+    {
+      "address": 13,
+      "word": "50000000",
+      "line": 29,
+      "source": "JMP idle"
+    },
+    {
+      "address": 14,
+      "word": "52000012",
+      "line": 31,
+      "source": "JMP PINLOW, SCL, address_next"
+    },
+    {
+      "address": 15,
+      "word": "5340000e",
+      "line": 32,
+      "source": "JMP PINHIGH, SDA, address_one"
+    },
+    {
+      "address": 16,
+      "word": "52000012",
+      "line": 33,
+      "source": "JMP PINLOW, SCL, address_next"
+    },
+    {
+      "address": 17,
+      "word": "50000005",
+      "line": 34,
+      "source": "JMP start"
+    },
+    {
+      "address": 18,
+      "word": "51000007",
+      "line": 36,
+      "source": "JMP LOOP, address_high"
+    },
+    {
+      "address": 19,
+      "word": "f20000a0",
+      "line": 37,
+      "source": "XOR ISR, 0xa0"
+    },
+    {
+      "address": 20,
+      "word": "54000018",
+      "line": 38,
+      "source": "JMP ZERO, write"
+    },
+    {
+      "address": 21,
+      "word": "f2000001",
+      "line": 39,
+      "source": "XOR ISR, 1"
+    },
+    {
+      "address": 22,
+      "word": "54000044",
+      "line": 40,
+      "source": "JMP ZERO, read"
+    },
+    {
+      "address": 23,
+      "word": "50000000",
+      "line": 41,
+      "source": "JMP idle"
+    },
+    {
+      "address": 24,
+      "word": "10040004",
+      "line": 43,
+      "source": "PINS 4, 0, 4"
+    },
+    {
+      "address": 25,
+      "word": "52000019",
+      "line": 45,
+      "source": "JMP PINLOW, SCL, write_ack_high"
+    },
+    {
+      "address": 26,
+      "word": "5300001a",
+      "line": 47,
+      "source": "JMP PINHIGH, SCL, write_ack_low"
+    },
+    {
+      "address": 27,
+      "word": "10040404",
+      "line": 48,
+      "source": "PINS 4, 4, 4"
+    },
+    {
+      "address": 28,
+      "word": "21000008",
+      "line": 49,
+      "source": "LDI X, 8"
+    },
+    {
+      "address": 29,
+      "word": "5300001d",
+      "line": 51,
+      "source": "JMP PINHIGH, SCL, register_low"
+    },
+    {
+      "address": 30,
+      "word": "5200001e",
+      "line": 53,
+      "source": "JMP PINLOW, SCL, register_high"
+    },
+    {
+      "address": 31,
+      "word": "48000002",
+      "line": 54,
+      "source": "IN MSB, SDA"
+    },
+    {
+      "address": 32,
+      "word": "53400025",
+      "line": 55,
+      "source": "JMP PINHIGH, SDA, register_one"
+    },
+    {
+      "address": 33,
+      "word": "52000029",
+      "line": 57,
+      "source": "JMP PINLOW, SCL, register_next"
+    },
+    {
+      "address": 34,
+      "word": "52400021",
+      "line": 58,
+      "source": "JMP PINLOW, SDA, register_zero"
+    },
+    {
+      "address": 35,
+      "word": "52000029",
+      "line": 59,
+      "source": "JMP PINLOW, SCL, register_next"
+    },
+    {
+      "address": 36,
+      "word": "50000000",
+      "line": 60,
+      "source": "JMP idle"
+    },
+    {
+      "address": 37,
+      "word": "52000029",
+      "line": 62,
+      "source": "JMP PINLOW, SCL, register_next"
+    },
+    {
+      "address": 38,
+      "word": "53400025",
+      "line": 63,
+      "source": "JMP PINHIGH, SDA, register_one"
+    },
+    {
+      "address": 39,
+      "word": "52000029",
+      "line": 64,
+      "source": "JMP PINLOW, SCL, register_next"
+    },
+    {
+      "address": 40,
+      "word": "50000005",
+      "line": 65,
+      "source": "JMP start"
+    },
+    {
+      "address": 41,
+      "word": "5100001e",
+      "line": 67,
+      "source": "JMP LOOP, register_high"
+    },
+    {
+      "address": 42,
+      "word": "f2000010",
+      "line": 68,
+      "source": "XOR ISR, 0x10"
+    },
+    {
+      "address": 43,
+      "word": "55000000",
+      "line": 69,
+      "source": "JMP NONZERO, idle"
+    },
+    {
+      "address": 44,
+      "word": "10040004",
+      "line": 70,
+      "source": "PINS 4, 0, 4"
+    },
+    {
+      "address": 45,
+      "word": "5200002d",
+      "line": 72,
+      "source": "JMP PINLOW, SCL, register_ack_high"
+    },
+    {
+      "address": 46,
+      "word": "5300002e",
+      "line": 74,
+      "source": "JMP PINHIGH, SCL, register_ack_low"
+    },
+    {
+      "address": 47,
+      "word": "10040404",
+      "line": 75,
+      "source": "PINS 4, 4, 4"
+    },
+    {
+      "address": 48,
+      "word": "21000008",
+      "line": 76,
+      "source": "LDI X, 8"
+    },
+    {
+      "address": 49,
+      "word": "53000031",
+      "line": 78,
+      "source": "JMP PINHIGH, SCL, data_low"
+    },
+    {
+      "address": 50,
+      "word": "52000032",
+      "line": 80,
+      "source": "JMP PINLOW, SCL, data_high"
+    },
+    {
+      "address": 51,
+      "word": "48000002",
+      "line": 81,
+      "source": "IN MSB, SDA"
+    },
+    {
+      "address": 52,
+      "word": "53400039",
+      "line": 82,
+      "source": "JMP PINHIGH, SDA, data_one"
+    },
+    {
+      "address": 53,
+      "word": "5200003d",
+      "line": 84,
+      "source": "JMP PINLOW, SCL, data_next"
+    },
+    {
+      "address": 54,
+      "word": "52400035",
+      "line": 85,
+      "source": "JMP PINLOW, SDA, data_zero"
+    },
+    {
+      "address": 55,
+      "word": "5200003d",
+      "line": 86,
+      "source": "JMP PINLOW, SCL, data_next"
+    },
+    {
+      "address": 56,
+      "word": "50000000",
+      "line": 87,
+      "source": "JMP idle"
+    },
+    {
+      "address": 57,
+      "word": "5200003d",
+      "line": 89,
+      "source": "JMP PINLOW, SCL, data_next"
+    },
+    {
+      "address": 58,
+      "word": "53400039",
+      "line": 90,
+      "source": "JMP PINHIGH, SDA, data_one"
+    },
+    {
+      "address": 59,
+      "word": "5200003d",
+      "line": 91,
+      "source": "JMP PINLOW, SCL, data_next"
+    },
+    {
+      "address": 60,
+      "word": "50000005",
+      "line": 92,
+      "source": "JMP start"
+    },
+    {
+      "address": 61,
+      "word": "51000032",
+      "line": 94,
+      "source": "JMP LOOP, data_high"
+    },
+    {
+      "address": 62,
+      "word": "f1000000",
+      "line": 95,
+      "source": "MOV OSR, ISR"
+    },
+    {
+      "address": 63,
+      "word": "10040004",
+      "line": 96,
+      "source": "PINS 4, 0, 4"
+    },
+    {
+      "address": 64,
+      "word": "52000040",
+      "line": 98,
+      "source": "JMP PINLOW, SCL, data_ack_high"
+    },
+    {
+      "address": 65,
+      "word": "53000041",
+      "line": 100,
+      "source": "JMP PINHIGH, SCL, data_ack_low"
+    },
+    {
+      "address": 66,
+      "word": "10040404",
+      "line": 101,
+      "source": "PINS 4, 4, 4"
+    },
+    {
+      "address": 67,
+      "word": "50000000",
+      "line": 102,
+      "source": "JMP idle"
+    },
+    {
+      "address": 68,
+      "word": "10040004",
+      "line": 104,
+      "source": "PINS 4, 0, 4"
+    },
+    {
+      "address": 69,
+      "word": "52000045",
+      "line": 106,
+      "source": "JMP PINLOW, SCL, read_ack_high"
+    },
+    {
+      "address": 70,
+      "word": "53000046",
+      "line": 108,
+      "source": "JMP PINHIGH, SCL, read_ack_low"
+    },
+    {
+      "address": 71,
+      "word": "10040404",
+      "line": 109,
+      "source": "PINS 4, 4, 4"
+    },
+    {
+      "address": 72,
+      "word": "21000008",
+      "line": 112,
+      "source": "LDI X, 8"
+    },
+    {
+      "address": 73,
+      "word": "38000002",
+      "line": 114,
+      "source": "OUT MSB, SDA"
+    },
+    {
+      "address": 74,
+      "word": "5200004a",
+      "line": 116,
+      "source": "JMP PINLOW, SCL, read_high"
+    },
+    {
+      "address": 75,
+      "word": "48000002",
+      "line": 117,
+      "source": "IN MSB, SDA"
+    },
+    {
+      "address": 76,
+      "word": "5300004c",
+      "line": 119,
+      "source": "JMP PINHIGH, SCL, read_low"
+    },
+    {
+      "address": 77,
+      "word": "51000049",
+      "line": 120,
+      "source": "JMP LOOP, read_bit"
+    },
+    {
+      "address": 78,
+      "word": "f1000000",
+      "line": 121,
+      "source": "MOV OSR, ISR"
+    },
+    {
+      "address": 79,
+      "word": "10040404",
+      "line": 122,
+      "source": "PINS 4, 4, 4"
+    },
+    {
+      "address": 80,
+      "word": "52000050",
+      "line": 124,
+      "source": "JMP PINLOW, SCL, reply_high"
+    },
+    {
+      "address": 81,
+      "word": "53400000",
+      "line": 125,
+      "source": "JMP PINHIGH, SDA, idle"
+    },
+    {
+      "address": 82,
+      "word": "53000052",
+      "line": 127,
+      "source": "JMP PINHIGH, SCL, reply_low"
+    },
+    {
+      "address": 83,
+      "word": "50000048",
+      "line": 128,
+      "source": "JMP read_byte"
+    }
+  ],
+  "words": 84,
+  "address_width": 8,
+  "owner": 4,
+  "open_drain": 4,
+  "tx_bytes": 0,
+  "rx_bytes": 0,
+  "protocol": "I2C device, one stored byte at address 0x50 register 0x10",
+  "intentional_unbounded_control_flow": true,
+  "result": "runs until host STOP; no FIFO data",
+  "excludes": [
+    "10-bit addresses",
+    "clock stretching",
+    "multiple controllers",
+    "START or STOP while the device is sending",
+    "electrical compliance claim"
+  ],
+  "padded_words": 256,
+  "clock_hz": 40000000,
+  "status": "generated; consult verification evidence for tested capabilities"
+}
