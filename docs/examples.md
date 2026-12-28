@@ -43,6 +43,46 @@ After HALT, STOP or fault, driven pins are released. UART TX and SPI CS need ext
 
 The generic Y counter was introduced because X was already consumed by the eight-bit loop. The generated X-only unrolled comparison contains 67 words; the X/Y version contains 37, saving 30 words and fitting the original 64-word budget. The X-only source and count are in programs/baselines; that historical capacity comparison is retained explicitly, and both now fit the final 256-word store. The corresponding synthesis ablation is tracked by the architecture/physical team. This is a workload-driven generic feature rather than an I2C opcode.
 
+## I2C device, and both sides of a bus on one chip
+
+`i2c_device` (84 words) makes an engine the *device* on an I2C bus: one stored
+byte at address `0x50`, register `0x10`. It runs until host STOP and uses no
+FIFO, so the host takes no part in a transfer.
+
+| Transfer | Response |
+|---|---|
+| `S A0 10 dd P` | Three ACKs. Stores `dd` before ACKing it |
+| `S A0 10 S A1` + read | Returns the stored byte, again for every byte the controller ACKs |
+| `S A1` + read | The same byte without setting the register first |
+| Another address or register | NACK |
+| STOP or repeated START before a write's eighth data bit | Old byte kept, and the next transfer works |
+
+SCL is pin 0, which the program only samples. SDA is pin 2, open-drain (owner
+and open-drain masks 4). Both need external pull-ups.
+
+To run both sides on one chip, load `i2c_device` in lane 1 and START it, then
+run `i2c_write_400k` or `i2c_read_400k` unchanged in lane 0. Join pins 1 and 2
+outside the chip: two lanes cannot own the same pin, so each needs its own SDA.
+
+The engine has no spare byte register for a shadow copy, and sending empties
+the output shifter. The program therefore reads each bit back from the bus as
+it sends it, then restores the byte.
+
+`python verification/i2c_device.py` checks the program in the cycle model. An
+independent wire monitor decodes the bus and checks fast-mode timing against
+NXP UM10204. The controllers are the existing firmware and a randomized
+external one with slow rises and one-clock skew between pins. Writes are cut
+short after every bit, and eleven broken devices must be rejected. With the
+firmware controllers the device drives SDA at most 18 clocks (450 ns) after SCL
+falls, where fast mode allows 900 ns.
+
+The two-engine test, `test_i2c_controller_and_device`, passes in RTL simulation
+and on the netlist of the signed-off layout.
+
+Limits: 7-bit addressing, no clock stretching, and one controller. START or
+STOP is not detected while the device itself is sending. Rise times and pull-up
+values need board measurements.
+
 ## Firmware extensions at 40 MHz
 
 Preload the listed TX FIFO bytes before START. The engine reads its own pin 1
