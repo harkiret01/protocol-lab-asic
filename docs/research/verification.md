@@ -32,7 +32,7 @@ Native Icarus simulation is the first execution path. Python's standard library 
 
 Run `python3 verification/run.py --suite formal-engine` with Yosys on PATH. The suite runs independently of the RTL simulation suites. Run `python3 verification/formal_engine.py --rtl path/to/src` to check a different engine. The runner enables all capabilities declared by the engine and leaves the per-START feature controls free. CI records the original RTL and harness hashes, solver version, induction depth or bounded horizon, and named cover and mutation outcomes under `build/formal-engine/`.
 
-The optional baseline top checks run with `--check-top` and also need Icarus for the SPI replay. They replace the completed transaction and store responses with free inputs in the formal copy and leave the transaction decoder and ownership logic intact. The replay exercises the unmodified top through SPI to test whether a stopped engine's latched owner can remain stale during a pin handoff.
+The suite also proves the two-lane top level (`--check-top`): gated pads stay at zero, and the two engines never enable the same pin. This needs Icarus for the SPI replay. The proofs replace the completed transaction and store responses with free inputs in the formal copy and leave the transaction decoder and ownership logic intact. The replay exercises the unmodified top through SPI to show that a stopped engine can keep a stale owner mask after its pin is handed to the other lane. That is harmless: its output enables are zero, START reloads the mask, and the contention proof does not rely on the masks being disjoint.
 
 ## Attribution
 

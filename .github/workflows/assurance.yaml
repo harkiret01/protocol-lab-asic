@@ -10,8 +10,8 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - name: Install Yosys
-        run: sudo apt-get update && sudo apt-get install -y yosys
+      - name: Install Yosys and Icarus
+        run: sudo apt-get update && sudo apt-get install -y yosys iverilog
       - name: Run the engine property and mutation gate
         run: python3 verification/run.py --suite formal-engine
       - name: Preserve the engine proof, witnesses and provenance

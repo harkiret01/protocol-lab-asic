@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Optional baseline top-level composition checks and external-pin SPI replay."""
+"""Two-lane composition checks around the real project.v, and an SPI replay."""
 from concurrent.futures import ThreadPoolExecutor
 import os
 from pathlib import Path
@@ -162,7 +162,7 @@ def replay():
 def run_top(yosys: str, workers: int) -> dict:
     netlist, compilation = prepare(yosys, "rtl")
     report = {
-        "scope": "baseline main, two lanes and IMEM_AW=8",
+        "scope": "project.v of this checkout, two lanes and IMEM_AW=8",
         "sources_sha256": {relative(p): digest(p) for p in [HARNESS, Path(__file__).resolve(),
                                *(RTL_DIR / n for n in ("project.v", "pl_engine.v", "pl_fifo.v"))]},
         "compile": compilation,
@@ -176,7 +176,12 @@ def run_top(yosys: str, workers: int) -> dict:
             "pads": "!pins_enabled implies uio_oe == 0 && uio_out == 0 && uo_out == 0",
             "conditional": "disjoint latched owners imply (lane0_oe & lane1_oe) == 0",
             "contention": "(lane0_oe & lane1_oe) == 0 without assuming disjoint latched owners",
-            "latched": "latched engine owner masks remain disjoint under every host command sequence",
+        },
+        "diagnostic_statements": {
+            "latched": "latched engine owner masks remain disjoint under every host command sequence. "
+                       "Not required: an engine keeps its owner mask after it stops and reloads it on "
+                       "START, so a stopped lane can hold a stale mask while its output enables are "
+                       "zero. The contention proof does not assume this statement.",
         },
     }
     if compilation["exit_code"] != 0:
@@ -191,10 +196,20 @@ def run_top(yosys: str, workers: int) -> dict:
                        for name, mutation in [("pads", "pads"), ("conditional", "ownership"),
                                               ("contention", "ownership")]}
         replay_job = pool.submit(replay)
-        report["checks"] = {name: future.result() for name, future in proof_jobs.items()}
+        report["checks"] = {name: future.result() for name, future in proof_jobs.items()
+                            if name != "latched"}
+        report["diagnostics"] = {"latched": proof_jobs["latched"].result()}
         report["covers"] = {name: future.result() for name, future in cover_jobs.items()}
         report["mutants"] = {name: future.result() for name, future in mutant_jobs.items()}
         report["external_spi_replay"] = replay_job.result()
-    report["status"] = "PASS" if all(p["status"] == "PASS" for p in report["checks"].values()) else "FAIL"
+    # The replay also fails on any cycle in which both lanes enable one pin.
+    passed = (all(p["status"] == "PASS" for p in report["checks"].values()) and
+              all(c["status"] == "REACHED" for c in report["covers"].values()) and
+              all(m["status"] == "KILLED" for m in report["mutants"].values()) and
+              report["external_spi_replay"]["status"] == "REPRODUCED")
+    report["status"] = "PASS" if passed else "FAIL"
+    for kind in ("checks", "covers", "mutants", "diagnostics"):
+        for name, result in report[kind].items():
+            print(f"top {kind} {name}: {result['status']}", flush=True)
     print(f"top: {report['status']}, SPI replay: {report['external_spi_replay']['status']}", flush=True)
     return report

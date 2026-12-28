@@ -46,7 +46,7 @@ def main() -> int:
     if tool_dir.is_dir():
         env["PATH"] = os.pathsep.join([str(tool_dir / "bin"), str(tool_dir / "lib"), env.get("PATH", "")])
     if args.suite == "formal-engine":
-        return subprocess.run([sys.executable, "verification/formal_engine.py"], cwd=ROOT, env=env).returncode
+        return subprocess.run([sys.executable, "verification/formal_engine.py", "--check-top"], cwd=ROOT, env=env).returncode
     iv = shutil.which("iverilog", path=env.get("PATH"))
     vv = shutil.which("vvp", path=env.get("PATH"))
     args.build_dir.mkdir(parents=True, exist_ok=True)

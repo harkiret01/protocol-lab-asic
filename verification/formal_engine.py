@@ -130,6 +130,31 @@ PROPERTIES = {
     ),
 }
 
+# The shifter engine commits every pin update through one task.
+SHARED_COMMIT_MUTANTS = {
+    "open_drain": ("pins_o <= new_pins;", "pins_o <= new_pins | (open_drain & pin_mask);"),
+    "open_drain_value": ("pins_o <= new_pins;",
+                         "pins_o <= new_pins | (open_drain & pin_mask & pin_value);"),
+}
+
+# Further one-line defects on other paths to the same outputs. Each entry names
+# the property that must reject it. "features" lists the capabilities it needs.
+EXTRA_MUTANTS = {
+    "stage_ownership": ("ownership", "if (|(mask & ~owner)) fail(8'd3);",
+                        "if (1'b0) fail(8'd3);", 1, ()),
+    "shift_ownership": ("ownership", "if (!owner[bit_pin]) fail(8'd3);",
+                        "if (1'b0) fail(8'd3);", 0, ()),
+    "symbol_ownership": ("ownership",
+                         "if (|(mask & ~owner)) begin // Symbol ownership check.",
+                         "if (1'b0) begin // Symbol ownership check.", 0, ("SHIFTER_SUPPORTED",)),
+    "shift_open_drain": ("open_drain_value",
+                         "pins_o[bit_pin] <= osr_bit && !open_drain[bit_pin];",
+                         "pins_o[bit_pin] <= osr_bit;", 0, ()),
+    "stop_loses_to_start": ("stop_release", "            if (stop_i) begin",
+                            "            if (stop_i && !start_i) begin", 0, ()),
+}
+EXTRA_DEPTH = 12
+
 # Paths inside the uploaded artifact are relative to its root.
 WORDING_CORRECTIONS = {
     "fetch_address": {
@@ -284,19 +309,47 @@ def cover(yosys: str, netlist: Path, name: str) -> dict:
     return {**result, "status": status, "bound": depth}
 
 
-def mutate(yosys: str, rtl: str, name: str, prop: Property, settings: dict[str, int]) -> dict:
-    # PINS and STAGE share the guard text. The first occurrence is PINS.
-    if prop.original not in rtl or (name != "ownership" and rtl.count(prop.original) != 1):
-        raise ValueError(f"{name}: missing or ambiguous mutation site")
-    candidate = rtl.replace(prop.original, prop.mutant, 1)
+def apply_mutation(rtl: str, name: str, original: str, mutant: str, occurrence: int,
+                   count: int) -> str:
+    if rtl.count(original) != count:
+        raise ValueError(f"{name}: expected {count} mutation sites, found {rtl.count(original)}")
+    pieces = rtl.split(original)
+    candidate = (original.join(pieces[:occurrence + 1]) + mutant +
+                 original.join(pieces[occurrence + 1:]))
     if sum(a != b for a, b in zip(rtl.splitlines(), candidate.splitlines())) != 1:
         raise ValueError(f"{name}: mutation must affect one source line")
-    directory = OUT / "mutants" / name
+    return candidate
+
+
+def mutations(rtl: str, settings: dict[str, int]) -> dict:
+    """Select every one-line defect that applies to this engine, or fail loudly."""
+    selected = {}
+    for name, prop in PROPERTIES.items():
+        original, mutant = prop.original, prop.mutant
+        if original not in rtl and name in SHARED_COMMIT_MUTANTS:
+            original, mutant = SHARED_COMMIT_MUTANTS[name]
+        # PINS and STAGE share the guard text. The first occurrence is PINS.
+        count = 2 if name == "ownership" else 1
+        selected[name] = (name, original, mutant, 7,
+                          apply_mutation(rtl, name, original, mutant, 0, count))
+    for name, (prop, original, mutant, occurrence, features) in EXTRA_MUTANTS.items():
+        if any(feature not in settings for feature in features):
+            continue
+        count = 2 if name == "stage_ownership" else 1
+        selected[name] = (prop, original, mutant, EXTRA_DEPTH,
+                          apply_mutation(rtl, name, original, mutant, occurrence, count))
+    return selected
+
+
+def mutate(yosys: str, label: str, name: str, mutation: tuple, settings: dict[str, int]) -> dict:
+    prop, original, mutant, depth, candidate = mutation
+    directory = OUT / "mutants" / label / name
     netlist, compile_result = compile_engine(yosys, candidate, directory, settings)
-    change = {"original": prop.original, "replacement": prop.mutant, "compile": compile_result}
+    change = {"property": prop, "original": original, "replacement": mutant,
+              "compile": compile_result}
     if compile_result["exit_code"] != 0:
         return {**change, "status": "COMPILE_ERROR"}
-    result = bounded(yosys, netlist, name, stem="mutant", depth=7)
+    result = bounded(yosys, netlist, prop, stem="mutant", depth=depth)
     return {**change, **result,
             "status": "KILLED" if result["status"] == "COUNTEREXAMPLE" else
                       "SURVIVED" if result["status"] == "PASS" else result["status"]}
@@ -319,8 +372,6 @@ def source_commit(path: Path) -> str | None:
 def run_gate(yosys: str, variants: list[tuple[str, Path, str | None]], workers: int) -> dict:
     engines = {}
     futures = []
-    rtl_main = None
-    main_settings = None
     with ThreadPoolExecutor(max_workers=workers) as pool:
         compiles = []
         for label, directory, commit in variants:
@@ -330,15 +381,14 @@ def run_gate(yosys: str, variants: list[tuple[str, Path, str | None]], workers: 
             for port, param in [("l1_i", "L1_SUPPORTED"), ("shifter_i", "SHIFTER_SUPPORTED")]:
                 if re.search(rf"\binput\s+wire\s+{port}\b", rtl):
                     settings[param] = 1
-            if label == "main" and commit == BASE_REF:
-                rtl_main, main_settings = rtl, settings
             variant_covers = [name for feature, name in [("L1_SUPPORTED", "l1_prefetch"),
                                ("SHIFTER_SUPPORTED", "stream_end")] if feature in settings]
             engines[label] = {"source_commit": commit, "engine_sha256": digest(source),
-                              "parameters": settings, "properties": {}, "covers": {},
+                              "parameters": settings, "properties": {}, "covers": {}, "mutants": {},
                               "variant_covers": variant_covers}
-            compiles.append((label, pool.submit(compile_engine, yosys, rtl, OUT / label, settings)))
-        for label, future in compiles:
+            compiles.append((label, mutations(rtl, settings),
+                             pool.submit(compile_engine, yosys, rtl, OUT / label, settings)))
+        for label, defects, future in compiles:
             engine = engines[label]
             netlist, result = future.result()
             engine["compile"] = result
@@ -350,15 +400,12 @@ def run_gate(yosys: str, variants: list[tuple[str, Path, str | None]], workers: 
                 futures.append((label, "covers", name, pool.submit(cover, yosys, netlist, name)))
             for name in engine["variant_covers"]:
                 futures.append((label, "covers", name, pool.submit(cover, yosys, netlist, name)))
-        mutants = {}
-        if rtl_main is not None:
-            for name, prop in PROPERTIES.items():
-                futures.append(("main", "mutants", name, pool.submit(mutate, yosys, rtl_main, name,
-                                                                     prop, main_settings)))
+            for name, mutation in defects.items():
+                futures.append((label, "mutants", name, pool.submit(
+                    mutate, yosys, label, name, mutation, engine["parameters"])))
         for label, kind, name, future in futures:
             result = future.result()
-            target = mutants if kind == "mutants" else engines[label][kind]
-            target[name] = result
+            engines[label][kind][name] = result
             print(f"{label} {kind} {name}: {result['status']}", flush=True)
 
     success = all(
@@ -367,11 +414,10 @@ def run_gate(yosys: str, variants: list[tuple[str, Path, str | None]], workers: 
             engine["properties"][name]["status"] == "PASS" and
             all(engine["covers"][cover_name]["status"] == "REACHED" for cover_name in prop.covers)
             for name, prop in PROPERTIES.items())
+        and all(mutant["status"] == "KILLED" for mutant in engine["mutants"].values())
         for engine in engines.values()
     )
-    if rtl_main is not None:
-        success &= all(mutant["status"] == "KILLED" for mutant in mutants.values())
-    return {"status": "PASS" if success else "FAIL", "engines": engines, "mutants_main": mutants}
+    return {"status": "PASS" if success else "FAIL", "engines": engines}
 
 
 BASE_REF = "828c64097a76b2416274274498f24808e721e8e5"
@@ -385,7 +431,7 @@ def main() -> int:
     parser.add_argument("--source-ref", help="Exact Git object used for a separately extracted --rtl")
     parser.add_argument("--variants", type=Path, help="Directory containing fetched l1/src and shifter/src")
     parser.add_argument("--check-top", action="store_true",
-                        help="Also run baseline top-level proofs and external-pin SPI replay")
+                        help="Also prove the two-lane top level and run its SPI replay")
     parser.add_argument("--jobs", type=int, default=min(8, os.cpu_count() or 1))
     args = parser.parse_args()
     if not 1 <= args.jobs <= (os.cpu_count() or 1):
