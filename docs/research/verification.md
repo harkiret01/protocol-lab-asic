@@ -34,6 +34,8 @@ Run `python3 verification/run.py --suite formal-engine` with Yosys on PATH. The 
 
 The suite also proves the two-lane top level (`--check-top`): gated pads stay at zero, and the two engines never enable the same pin. This needs Icarus for the SPI replay. The proofs replace the completed transaction and store responses with free inputs in the formal copy and leave the transaction decoder and ownership logic intact. The replay exercises the unmodified top through SPI to show that a stopped engine can keep a stale owner mask after its pin is handed to the other lane. That is harmless: its output enables are zero, START reloads the mask, and the contention proof does not rely on the masks being disjoint.
 
+Archived results: [current engine](../../evidence/functional/formal-engine/report.json), [L1, early fetch](../../evidence/functional/formal-engine/report-l1.json) at `4c0c592`, and [the symbol shifter](../../evidence/functional/formal-engine/report-shifter.json) at `fe49b10`. Each one proves 14 engine rules and 3 two-lane rules by induction, reaches every cover, and rejects every one-line defect.
+
 ## Attribution
 
 Verification code written for this project is original. The Tiny Tapeout harness retains its Apache-2.0 attribution. The links above cite reviewed ideas and standards; they are not redistributed paper copies or incorporated source code.
