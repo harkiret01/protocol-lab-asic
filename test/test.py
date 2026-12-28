@@ -352,3 +352,111 @@ async def test_i2c_write(dut):
 async def test_i2c_read(dut):
     await load_program(dut, "i2c_read_400k", [0xA0, 0x10, 0xA1])
     await run_program(dut, I2cTarget(dut).transaction(reply=0x96), [0x96, 0])
+
+
+async def lane_command(dut, op, address=0, data=0, *, lane=0):
+    await host_frame(dut, (op << 56) | (lane << 48) | (address << 32) | data)
+    response = await host_frame(dut, 0)
+    assert response >> 48 == 0xA500, f"Host command {op:02x} lane {lane}: {response:016x}"
+    return response & 0xFFFFFFFF
+
+
+async def load_lane(dut, program, lane, tx=()):
+    metadata = json.loads((PROGRAMS / f"{program}.json").read_text())
+    image = (PROGRAMS / f"{program}.hex").read_text().split()[:metadata["words"]]
+    config = metadata["owner"] | (metadata["open_drain"] << 8)
+    frames = [(1, address, int(word, 16)) for address, word in enumerate(image)]
+    frames += [(3, 0, config), *((7, 0, byte) for byte in tx)]
+    # Each response arrives with the next frame. Finish with a PING.
+    words = [(op << 56) | (lane << 48) | (address << 32) | data for op, address, data in frames]
+    await host_frame(dut, words[0])
+    for word in [*words[1:], 0]:
+        response = await host_frame(dut, word)
+        assert response >> 48 == 0xA500, f"Loading {program}: {response:016x}"
+
+
+async def wired_i2c_bus(dut, frames):
+    """Join SDA pins 1 and 2 with pull-ups and decode the wires.
+
+    Lane 0 is the controller on SCL 0 and SDA 1. Lane 1 is the device on SDA 2.
+    """
+    scl = sda = 1
+    bits, device = [], []
+    last_fall = 0
+    cycle = 0
+    while True:
+        out, oe = await sample_pins(dut)
+        assert not (out & oe & 7), "An I2C line was driven high"
+        low = oe & ~out
+        new_scl, new_sda = int(not low & 1), int(not low & 6)
+        dut.uio_in.value = 0xF8 | new_scl | (6 if new_sda else 0)
+        cycle += 1
+        if scl and new_scl and sda != new_sda:
+            frames.append("P" if new_sda else "S")
+            bits, device = [], []
+        elif new_scl and not scl:
+            assert sda == new_sda, "SDA changed with rising SCL"
+            bits.append(new_sda)
+            device.append(int(bool(low & 4)))
+            if len(bits) == 9:
+                value = sum(bit << (7 - i) for i, bit in enumerate(bits[:8]))
+                frames.append((value, "N" if bits[8] else "A", device[8]))
+                bits, device = [], []
+        elif scl and not new_scl:
+            last_fall = cycle
+        if (low & 4) and not (wired_i2c_bus.last_low & 4):
+            assert cycle - last_fall <= 36, "Device drove SDA later than 900 ns after SCL fell"
+        wired_i2c_bus.last_low = low
+        scl, sda = new_scl, new_sda
+
+
+wired_i2c_bus.last_low = 0
+
+
+@cocotb.test()
+async def test_i2c_controller_and_device(dut):
+    """One engine is the I2C controller and the other is the device."""
+    cocotb.start_soon(Clock(dut.clk, 25, unit="ns").start())
+    dut.ena.value = 1
+    dut.ui_in.value = 1
+    dut.uio_in.value = 0xFF
+    dut.rst_n.value = 0
+    await ClockCycles(dut.clk, 10)
+    dut.rst_n.value = 1
+    await ClockCycles(dut.clk, 12)
+    await Timer(1, unit="ns")
+
+    async def controller(program, tx, replies):
+        await load_lane(dut, program, 0, tx)
+        frames.clear()
+        await lane_command(dut, 4)
+        for _ in range(40):
+            if not (await lane_command(dut, 6)) & 1:
+                break
+        else:
+            raise AssertionError("I2C controller did not HALT")
+        status = await lane_command(dut, 6)
+        assert status >> 24 == 0, f"I2C controller fault {status >> 24}"
+        assert (status >> 16) & 0xFF == replies, f"I2C controller status {status:08x}"
+        return [await lane_command(dut, 8) & 0xFF for _ in range(replies)]
+
+    frames = []
+    await load_lane(dut, "i2c_device", 1)
+    cocotb.start_soon(wired_i2c_bus(dut, frames))
+    await lane_command(dut, 4, lane=1)
+
+    # The third item says whether the device pulled SDA low for the ninth bit.
+    pointer = ["S", (0xA0, "A", 1), (0x10, "A", 1)]
+    assert await controller("i2c_write_400k", [0xA0, 0x10, 0x9C], 1) == [0]
+    assert frames == [*pointer, (0x9C, "A", 1), "P"], f"Write frames: {frames}"
+    for _ in range(2):
+        assert await controller("i2c_read_400k", [0xA0, 0x10, 0xA1], 2) == [0x9C, 0]
+        assert frames == [*pointer, "S", (0xA1, "A", 1), (0x9C, "N", 0), "P"], f"Read frames: {frames}"
+    # Address 0x51 belongs to nobody, so its write must be NACKed.
+    assert await controller("i2c_write_400k", [0xA2, 0x10, 0x00], 1) == [1]
+    assert frames == ["S", (0xA2, "N", 0), "P"], f"Wrong-address frames: {frames}"
+
+    status = await lane_command(dut, 6, lane=1)
+    assert status & 1 and status >> 24 == 0, f"I2C device stopped or faulted: {status:08x}"
+    await lane_command(dut, 5, lane=1)
+    assert not int(dut.uio_oe.value) & 4, "I2C device held SDA after host STOP"
