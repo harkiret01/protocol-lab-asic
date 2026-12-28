@@ -32,7 +32,13 @@ jobs:
       - name: Check the independent protocol monitor catches known defects
         run: python verification/reviewer_heldout.py --self-test
       - name: Run the withheld workload against frozen RTL through external pins
-        run: python verification/reviewer_heldout.py programs/pulse_uart_heldout.hex --timeout 600 --build-dir build/heldout-complete
+        run: |
+          frozen_rtl="$RUNNER_TEMP/rtl-freeze-1"
+          git worktree add --detach "$frozen_rtl" rtl-freeze-1
+          mkdir -p "$frozen_rtl/build/pdk"
+          cp -R build/pdk/sram "$frozen_rtl/build/pdk/"
+          python verification/reviewer_heldout.py programs/pulse_uart_heldout.hex \
+            --root "$frozen_rtl" --timeout 600 --build-dir "$GITHUB_WORKSPACE/build/heldout-complete"
       - name: Preserve scoped evidence including source hashes
         if: always()
         uses: actions/upload-artifact@v7

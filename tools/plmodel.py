@@ -22,7 +22,7 @@ class Event:
     oe: int
 
 class Machine:
-    def __init__(self, words, *, aw=DEFAULT_AW, owner=255, open_drain=0, time_base=0, valid=None):
+    def __init__(self, words, *, aw=DEFAULT_AW, owner=255, open_drain=0, time_base=0, valid=None, l1=False):
         validate_aw(aw)
         self.words = list(words)
         if len(self.words)>1<<aw:
@@ -37,6 +37,7 @@ class Machine:
         self.rx = []
         self.events = []
         self.reset()
+        self.l1_config = bool(l1)
 
     @property
     def time(self):
@@ -53,6 +54,8 @@ class Machine:
         self.anchor_expired = False
         self.staged = None
         self.pending = None
+        self.l1_config = self.l1 = False
+        self.read_result = None
         self.next_exec = None
         self.last_event = None
 
@@ -70,20 +73,25 @@ class Machine:
         self.running = False
         self.oe = 0
         self.pending = self.staged = None
+        self.read_result = None
         self.event(15,fault)
 
     def refresh_anchor(self):
         self.anchor = self.time
         self.anchor_expired = False
 
-    def advance(self, target=None):
+    def advance(self, target=None, *, sequential=False):
         dest = self.pc+1 if target is None else target
         if not 0 <= dest < 1<<self.aw:
             self.fail(2)
             return
         self.pc = dest
-        self.next_exec = self.cycle+2
+        self.next_exec = self.cycle+(1 if self.l1 and sequential else 2)
         self.pending = None
+
+    def read(self, address):
+        word = self.words[address] if address in self.valid and address < len(self.words) else None
+        return address, word
 
     def drive(self, mask, value, enable):
         if mask & ~self.owner:
@@ -125,11 +133,13 @@ class Machine:
             self.reset()
         elif stop:
             self.running=False; self.oe=0; self.pending=self.staged=None
+            self.read_result=None
         elif start:
             if self.running:
                 self.fail(10)
             else:
                 self.running=True; self.fault=0; self.pc=start_pc
+                self.l1=self.l1_config; self.read_result=None
                 self.osr=self.isr=self.x=self.y=0
                 self.pins=self.oe=0; self.pending=self.staged=None
                 self.refresh_anchor(); self.next_exec=self.cycle+2
@@ -147,15 +157,25 @@ class Machine:
                     if kind=="WAIT": self.fail(4)
                     elif kind=="PULL": self.fail(6)
                     else: self.complete_wait(pins)
+            elif self.l1:
+                executing = self.cycle == self.next_exec
+                if executing:
+                    # Sample the successor address before execute can change PC.
+                    successor = self.read(self.pc+1) if self.pc < (1<<self.aw)-1 else None
+                    self.execute(pins,rx_full)
+                    self.read_result = successor if self.running and self.next_exec == self.cycle+1 else None
+                else:
+                    self.read_result = self.read(self.pc)
             elif self.cycle==self.next_exec:
                 self.execute(pins,rx_full)
         self.cycle += 1
         return self.last_event
 
     def execute(self,pins,rx_full):
-        if self.pc not in self.valid or self.pc>=len(self.words):
+        response = self.read_result if self.l1 else self.read(self.pc)
+        if response is None or response[0] != self.pc or response[1] is None:
             self.fail(2); return
-        try: d=decode(self.words[self.pc],self.aw)
+        try: d=decode(response[1],self.aw)
         except AssemblyError:
             self.fail(1); return
         op=d["op"]
@@ -194,7 +214,7 @@ class Machine:
                 setattr(self,reg,val-1 if take else 0)
             if self.pc==(1<<self.aw)-1 and not take:
                 self.fail(2); return
-            self.advance(d["target"] if take else None)
+            self.advance(d["target"] if take else None, sequential=not take)
             return
         elif op in ("DELAY","WAIT","PULL"):
             self.pending={"kind":op,"expires":(self.time+d["ticks"])&MASK}
@@ -221,7 +241,7 @@ class Machine:
             if elapsed==d["ticks"]: self.complete_wait(pins)
             return
         elif op=="SAMPLE": self.isr=pins&255
-        self.advance()
+        self.advance(sequential=True)
 
     def run(self, *, tx=(), pins=None, max_cycles=1_000_000, rx_capacity=8):
         self.tx.extend(tx)

@@ -8,7 +8,7 @@ timing margin are recorded separately.
 |---|---|
 | Program storage | Two independent 256-word stores, 32 bits per word; load only while stopped |
 | Output pins | Eight shared digital pins; each driven pin belongs to at most one engine |
-| Ordinary instruction | Two core cycles, or 50 ns at 40 MHz |
+| Ordinary fall-through | Two core cycles in legacy mode; one core cycle with L1 enabled (50 ns and 25 ns at the configured 40 MHz target) |
 | Waiting instruction | Checks its condition on every core cycle after arming |
 | Time counter | 24 bits; wraps every 419.4304 ms at 40 MHz |
 | Scheduled interval | 1 through 8,388,607 cycles; maximum 209.715175 ms at 40 MHz |

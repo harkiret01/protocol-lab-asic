@@ -14,6 +14,7 @@ from datetime import datetime, timezone
 ROOT = Path(__file__).resolve().parents[1]
 SUITES = {
     "core": ("tb_core", ["src/pl_engine.v", "verification/tb_core.sv"]),
+    "l1": ("tb_l1", ["src/pl_engine.v", "verification/tb_l1.sv"]),
     "core256": ("tb_core", ["src/pl_engine.v", "verification/tb_core.sv"]),
     "fifo": ("tb_fifo", ["src/pl_fifo.v", "verification/tb_fifo.sv"]),
     "protocols": ("tb_protocols", ["src/pl_engine.v", "verification/tb_protocols.sv"]),

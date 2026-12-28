@@ -22,6 +22,10 @@ MUTATIONS = [
     ("wrong_input_pin", "protocols", "src/pl_engine.v", "pins_i[bit_pin]", "pins_i[bit_pin ^ 3'b001]", 2),
     ("open_drain_release_disabled", "protocols", "src/pl_engine.v", "oe_o[bit_pin] <= !(open_drain[bit_pin] && osr_bit);", "oe_o[bit_pin] <= 1'b1;", 1),
     ("clock_stretch_ignored", "protocols", "src/pl_engine.v", "(imem_data_i[27:26] == 1 && pins_i[imem_data_i[25:23]]))", "(imem_data_i[27:26] == 1 && 1'b1))", 1),
+    ("l1_skip_tag", "l1", "src/pl_engine.v", "read_eligible && read_tag == pc", "read_eligible", 1),
+    ("l1_keep_taken", "l1", "src/pl_engine.v",
+     "pc <= imem_data_i[IMEM_AW-1:0];\n                                        state <= FETCH;",
+     "pc <= imem_data_i[IMEM_AW-1:0];\n                                        state <= l1 ? EXEC : FETCH;\n                                        read_eligible <= l1;", 1),
     ("fifo_full_early", "fifo", "src/pl_fifo.v", "assign full_o = (level == DEPTH);", "assign full_o = (level == DEPTH-1);", 1),
     ("fifo_wrong_head", "fifo", "src/pl_fifo.v", "storage[rd_ptr];", "storage[wr_ptr];", 1),
 ]

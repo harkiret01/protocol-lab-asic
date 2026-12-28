@@ -52,6 +52,11 @@ def corpus():
     cases.append(case("stop_cancels","STAGE 1, 1, 1\nCOMMIT_AT 100\nHALT",stim=lambda c:stimulus(start=c==0,stop=c==10)))
     cases.append(case("start_while_running","DELAY 100\nHALT",stim=lambda c:stimulus(start=c in (0,8))))
     cases.append(case("reset_cancels","STAGE 1, 1, 1\nCOMMIT_AT 100\nHALT",stim=lambda c:stimulus(start=c in (0,20),reset=c==10)))
+    cases.append(case("straight_line", "PINS 1, 1, 1\nPINS 1, 0, 1\n" * 16 + "HALT", owner=1))
+    cases.append(case("redirect_over_unloaded", [0x50000002,0,0], valid={0,2}))
+    cases.append(case("immediate_scheduled", "WAIT_AT 2\nWAIT_AT 2\nHALT"))
+    cases.append(case("cancel_exec_restart", "NOP\nPUSH\nHALT", cycles=24,
+                      stim=lambda c:stimulus(start=c in (0,8,11,16),stop=c==3,reset=c==14)))
     for aw in (6,8):
         last=(1<<aw)-1
         for name,word in (("pins",0x10010101),("push",0x80000000),("pull",0x90000005),("stage",0xc0010101),("wait",0x70000005),("mov",0xf1000000),("xor",0xf20000a5),("branch_false",0x51000000),("branch_taken",0x50000000)):
@@ -93,13 +98,15 @@ def corpus():
         cases.append({"name":f"seed_{seed:02d}","words":assemble("\n".join(lines))[0],"stimuli":stim_words,"seed":seed})
     return cases
 
-def expected(case):
+def expected(case, *, l1=False):
     m=Machine(case["words"],owner=case.get("owner",255),open_drain=case.get("od",0),
               time_base=case.get("time_base",0),valid=case.get("valid"),aw=case.get("aw",DEFAULT_AW))
     rows=[]
     for c,s in enumerate(case["stimuli"]):
         m.tx.clear()
         if s&(1<<23):m.tx.append((s>>8)&255)
+        # This adapter drives stopped-lane mode directly (no host transport).
+        m.l1_config = l1
         event=m.step(s>>24,start=bool(s&(1<<21)),stop=bool(s&(1<<20)),reset=bool(s&(1<<19)),
                      start_pc=case.get("start_pc",0),rx_full=bool(s&(1<<22)))
         row={"cycle":c,"time":(case.get("time_base",0)+c)&0xffffff,"pins_in":s>>24,
@@ -147,10 +154,11 @@ def main():
         executables[aw]=a.build_dir/f"trace_aw{aw}.vvp"
         subprocess.run([iv,"-g2012","-s","tb_model_trace",f"-Ptb_model_trace.IMEM_AW={aw}","-o",str(executables[aw]),"src/pl_engine.v","verification/tb_model_trace.sv"],cwd=ROOT,env=env,check=True,capture_output=True,text=True)
     results=[]
-    for item in corpus():
+    cases = [item for item in corpus() if not a.case or item["name"] == a.case]
+    for item, l1 in ((item, mode) for item in cases for mode in (False, True)):
         name=item["name"]
-        if a.case and name!=a.case:continue
-        folder=a.build_dir/name;folder.mkdir(exist_ok=True)
+        label=f"{name}-l{int(l1)}"
+        folder=a.build_dir/label;folder.mkdir(exist_ok=True)
         program=folder/"program.hex";stim=folder/"stimuli.hex";trace=folder/"rtl.csv";valid=folder/"valid.hex"
         aw=item.get("aw",DEFAULT_AW);depth=1<<aw
         program.write_text("".join(f"{w:08x}\n" for w in item["words"]+[0]*(depth-len(item["words"]))))
@@ -159,21 +167,26 @@ def main():
         valid.write_text("".join(f"{int(i in valid_set):x}\n" for i in range(depth)))
         argv=[vvp,str(executables[aw]),f"+PROGRAM={program}",f"+STIMULI={stim}",f"+TRACE={trace}",f"+VALID={valid}",
               f"+CYCLES={len(item['stimuli'])}",f"+TIME_BASE={item.get('time_base',0)}",f"+OWNER={item.get('owner',255)}",
-              f"+OD={item.get('od',0)}",f"+START_PC={item.get('start_pc',0)}"]
+              f"+OD={item.get('od',0)}",f"+START_PC={item.get('start_pc',0)}",f"+L1={int(l1)}"]
         run=subprocess.run(argv,cwd=ROOT,env=env,capture_output=True,text=True,timeout=60)
         mismatches=[]
         if run.returncode: mismatches.append({"run_error":run.stdout+run.stderr})
         else:
             actual=list(csv.DictReader(trace.open()))
-            predictions=expected(item)
+            predictions=expected(item, l1=l1)
             mismatches = compare_rows(actual, predictions)
-        result={"case":name,"status":"FAIL" if mismatches else "PASS","cycles":len(item["stimuli"]),"address_width":aw,
+        result={"case":name,"l1":l1,"status":"FAIL" if mismatches else "PASS","cycles":len(item["stimuli"]),"address_width":aw,
                 "program_sha256":digest(program),"stimuli_sha256":digest(stim),"mismatches":mismatches}
-        results.append(result);print(result["status"],name)
+        results.append(result);print(result["status"],label)
         if mismatches:print(json.dumps(mismatches,indent=2))
     paths=["src/pl_engine.v","verification/tb_model_trace.sv","tools/plmodel.py","tools/plasm.py","tools/differential.py"]
+    versions = {}
+    for tool in (iv, vvp):
+        version = subprocess.run([tool, "-V"], env=env, capture_output=True, text=True, check=True)
+        versions[Path(tool).name] = (version.stdout or version.stderr).splitlines()[0]
     report={"status":"PASS" if results and all(r["status"]=="PASS" for r in results) else "FAIL",
             "evidence_level":"cycle-by-cycle RTL/reference-model differential simulation",
+            "tools": versions,
             "sources_sha256":{s:digest(ROOT/s) for s in paths},"cases":results,
             "cycles_compared":sum(r["cycles"] for r in results),
             "scope":"already-synchronized digital pins; no physical timing, analog, or silicon claims"}
