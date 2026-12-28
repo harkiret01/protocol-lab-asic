@@ -405,6 +405,13 @@ def protocol_extensions():
         source = (PROGRAMS / f"{name}.plasm").read_text(encoding="utf-8")
         emit(name, source, owner=owner, open_drain=open_drain, tx_bytes=len(tx),
              rx_bytes=rx, tx_example=tx, protocol=protocol, readback_pin=1)
+    emit("i2c_device", (PROGRAMS / "i2c_device.plasm").read_text(encoding="utf-8"),
+         owner=4, open_drain=4, tx_bytes=0, rx_bytes=0,
+         protocol="I2C device, one stored byte at address 0x50 register 0x10",
+         intentional_unbounded_control_flow=True,
+         result="runs until host STOP; no FIFO data",
+         excludes=["10-bit addresses", "clock stretching", "multiple controllers",
+                   "START or STOP while the device is sending", "electrical compliance claim"])
 
 
 def main():

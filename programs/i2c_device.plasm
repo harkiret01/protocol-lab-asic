@@ -1,0 +1,128 @@
+; I2C device: one byte of storage at address 0x50, register 0x10.
+; SCL is pin 0, only sampled. SDA is pin 2, open-drain, external pull-ups.
+; Runs until STOP with no host or FIFO use. Every wait is a poll, so a slow or
+; idle controller never faults it.
+; A write is [0xa0, 0x10, data]. A read is 0xa1, with or without first setting
+; the register by a repeated START. Other addresses and registers are NACKed.
+; While receiving, SDA changing with SCL high is START or STOP at any bit.
+.equ SCL 0
+.equ SDA 2
+idle:
+JMP PINLOW, SDA, idle
+JMP PINLOW, SCL, idle
+armed:
+JMP PINLOW, SCL, idle
+JMP PINHIGH, SDA, armed
+JMP PINLOW, SCL, idle
+start:
+LDI X, 8
+address_low:
+JMP PINHIGH, SCL, address_low
+address_high:
+JMP PINLOW, SCL, address_high
+IN MSB, SDA
+JMP PINHIGH, SDA, address_one
+address_zero:
+JMP PINLOW, SCL, address_next
+JMP PINLOW, SDA, address_zero
+JMP PINLOW, SCL, address_next
+JMP idle
+address_one:
+JMP PINLOW, SCL, address_next
+JMP PINHIGH, SDA, address_one
+JMP PINLOW, SCL, address_next
+JMP start
+address_next:
+JMP LOOP, address_high
+XOR ISR, 0xa0
+JMP ZERO, write
+XOR ISR, 1
+JMP ZERO, read
+JMP idle
+write:
+PINS 4, 0, 4
+write_ack_high:
+JMP PINLOW, SCL, write_ack_high
+write_ack_low:
+JMP PINHIGH, SCL, write_ack_low
+PINS 4, 4, 4
+LDI X, 8
+register_low:
+JMP PINHIGH, SCL, register_low
+register_high:
+JMP PINLOW, SCL, register_high
+IN MSB, SDA
+JMP PINHIGH, SDA, register_one
+register_zero:
+JMP PINLOW, SCL, register_next
+JMP PINLOW, SDA, register_zero
+JMP PINLOW, SCL, register_next
+JMP idle
+register_one:
+JMP PINLOW, SCL, register_next
+JMP PINHIGH, SDA, register_one
+JMP PINLOW, SCL, register_next
+JMP start
+register_next:
+JMP LOOP, register_high
+XOR ISR, 0x10
+JMP NONZERO, idle
+PINS 4, 0, 4
+register_ack_high:
+JMP PINLOW, SCL, register_ack_high
+register_ack_low:
+JMP PINHIGH, SCL, register_ack_low
+PINS 4, 4, 4
+LDI X, 8
+data_low:
+JMP PINHIGH, SCL, data_low
+data_high:
+JMP PINLOW, SCL, data_high
+IN MSB, SDA
+JMP PINHIGH, SDA, data_one
+data_zero:
+JMP PINLOW, SCL, data_next
+JMP PINLOW, SDA, data_zero
+JMP PINLOW, SCL, data_next
+JMP idle
+data_one:
+JMP PINLOW, SCL, data_next
+JMP PINHIGH, SDA, data_one
+JMP PINLOW, SCL, data_next
+JMP start
+data_next:
+JMP LOOP, data_high
+MOV OSR, ISR
+PINS 4, 0, 4
+data_ack_high:
+JMP PINLOW, SCL, data_ack_high
+data_ack_low:
+JMP PINHIGH, SCL, data_ack_low
+PINS 4, 4, 4
+JMP idle
+read:
+PINS 4, 0, 4
+read_ack_high:
+JMP PINLOW, SCL, read_ack_high
+read_ack_low:
+JMP PINHIGH, SCL, read_ack_low
+PINS 4, 4, 4
+; Shifting out empties OSR, so read each bit back from the bus and restore it.
+read_byte:
+LDI X, 8
+read_bit:
+OUT MSB, SDA
+read_high:
+JMP PINLOW, SCL, read_high
+IN MSB, SDA
+read_low:
+JMP PINHIGH, SCL, read_low
+JMP LOOP, read_bit
+MOV OSR, ISR
+PINS 4, 4, 4
+reply_high:
+JMP PINLOW, SCL, reply_high
+JMP PINHIGH, SDA, idle
+reply_low:
+JMP PINHIGH, SCL, reply_low
+JMP read_byte

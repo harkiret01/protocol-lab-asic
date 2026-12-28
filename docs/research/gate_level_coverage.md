@@ -13,6 +13,7 @@ host frame helper.
 | `test_spi_mode3` | `spi_mode3.hex` (18 words) | Idle-high SCLK, active-low CS, 16 clock edges, MOSI `A6` sampled on rising trailing edges. The target sets up MISO `96` on falling leading edges. The controller releases its outputs and returns `96` in RX. |
 | `test_i2c_write` | `i2c_write_400k.hex` (37 words) | START, address `50` with write bit, register `10`, data `A5`, target ACK after each byte, STOP, and host RX `[00]`. |
 | `test_i2c_read` | `i2c_read_400k.hex` (64 words) | START, address `50` with write bit, register `10`, repeated START, and address `50` with read bit, with target ACKs. The target sends `96` MSB first. The controller NACKs the only read byte, generates STOP, and returns RX `[96, 00]`. |
+| `test_i2c_controller_and_device` | `i2c_device.hex` (84 words) in lane 1 with `i2c_write_400k.hex`, then `i2c_read_400k.hex`, in lane 0 | The bench joins SDA pins 1 and 2 and decodes the wires. Lane 0 writes `9C`, reads it back twice, and gets a NACK from the unowned address `51`. Every ACK is attributed to the engine that pulled SDA low. The device keeps running without a fault and releases SDA on host STOP. |
 
 The SPI and I²C monitors derive wire expectations from the program manifests
 and protocol references. The non-palindromic response byte `96` makes bit
