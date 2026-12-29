@@ -7,6 +7,7 @@ on:
       - 'src/**'
       - 'programs/**'
       - 'contracts/**'
+      - 'rules/**'
       - 'tools/**'
       - 'verification/**'
       - '.github/workflows/firmware.yaml'
@@ -65,3 +66,29 @@ jobs:
           python verification/usb_36mhz_tx.py
           python verification/usb_ls_nak.py
           python verification/usb_ls_rx.py
+  rules-to-program:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - name: Install Icarus Verilog
+        run: sudo apt-get update && sudo apt-get install -y iverilog
+      - name: Check the rules judge and generator
+        run: |
+          python -m unittest discover -s verification -p test_rules_to_program.py
+          python verification/rules_compatibility.py
+      - name: Run the four published senders on the engine RTL
+        run: |
+          mkdir -p build/rules/rtl
+          iverilog -g2012 -s tb_firmware_protocols -o build/rules/firmware.vvp             src/pl_engine.v verification/tb_firmware_protocols.sv
+          run() { p=$1; shift; python verification/rules_rtl.py "rules/$p.json" "evidence/rules-to-program/$p.json"             --rtl build/rules/firmware.vvp --build-dir build/rules/rtl "$@"; }
+          run uart_tx --vector 00 --vector ff --vector 96 --vector 69
+          run manchester_tx --vector 00 --vector ff --vector 96 --vector 69
+          run ws2812b_tx --vector 000000000000 --vector ffffffffffff --vector 966900ff8142 --vector 6996ff004281
+          run nec_tx --vector 0000 --vector ffff --vector 2792 --vector 92a7
+      - name: Repeat the held-out search and run every proved program on the engine RTL
+        run: |
+          python verification/rules_rtl_batch.py evidence/rules-to-program/heldout-seed-3296532504.jsonl             --rtl build/rules/firmware.vvp --build-dir build/rules/second
