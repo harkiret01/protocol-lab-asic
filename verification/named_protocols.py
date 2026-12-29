@@ -13,6 +13,7 @@ import sys
 
 from firmware_protocols import FIELDS, Machine, Pins, ProtocolError, ROOT, assemble, require
 from differential import compare_rows
+from extra_cases import extra_cases
 import named_can
 import named_jtag
 import named_ps2
@@ -300,6 +301,7 @@ def cases():
     yield from ps2_cases()
     yield from ps2_command_cases()
     yield from spi_cases()
+    yield from extra_cases(Run)
 
 
 def main():
@@ -318,7 +320,8 @@ def main():
         report["vvp"] = (version.stdout or version.stderr).splitlines()[0]
     paths = [Path(__file__), *Path(__file__).parent.glob("named_*.py"),
              ROOT / "verification/tb_named_protocols.sv", ROOT / "verification/firmware_protocols.py",
-             ROOT / "tools/named_programs.py", ROOT / "tools/plmodel.py",
+             ROOT / "tools/named_programs.py", ROOT / "tools/extra_programs.py",
+             ROOT / "verification/extra_cases.py", ROOT / "tools/plmodel.py",
              ROOT / "tools/plasm.py", ROOT / "src/pl_engine.v"]
     report["sources_sha256"] = {str(path.resolve().relative_to(ROOT)): sha256(path.read_bytes()).hexdigest()
                                 for path in paths}

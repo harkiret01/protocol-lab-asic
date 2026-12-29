@@ -453,6 +453,8 @@ def main():
         emit_ps2(emit)
         from named_programs import emit_spi_devices
         emit_spi_devices(emit)
+        from extra_programs import emit_extras
+        emit_extras(emit)
     if PROGRAM_AW >= 7:
         protocol_extensions()
         symbol_tx_programs()

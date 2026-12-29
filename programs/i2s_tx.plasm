@@ -1,0 +1,68 @@
+; I2S SCK0/SD1/WS2. TX FIFO left high/low, right high/low.
+; Prime WS before one dummy clock. Flip WS on the falling edge
+; one SCK before the following word's MSB is sampled.
+PINS 7, 4, 7
+MARK
+STAGE 4, 0, 4
+COMMIT_AT 20
+STAGE 1, 1, 1
+COMMIT_AT 20
+STAGE 1, 0, 1
+COMMIT_AT 20
+PULL 20000
+LDI X, 8
+left_high:
+OUT MSB, 1
+STAGE 1, 1, 1
+COMMIT_AT 20
+STAGE 1, 0, 1
+COMMIT_AT 20
+JMP LOOP, left_high
+PULL 20000
+LDI X, 6
+left_low:
+OUT MSB, 1
+STAGE 1, 1, 1
+COMMIT_AT 20
+STAGE 1, 0, 1
+COMMIT_AT 20
+JMP LOOP, left_low
+OUT MSB, 1
+STAGE 1, 1, 1
+COMMIT_AT 20
+STAGE 5, 4, 5
+COMMIT_AT 20
+OUT MSB, 1
+STAGE 1, 1, 1
+COMMIT_AT 20
+STAGE 1, 0, 1
+COMMIT_AT 20
+PULL 20000
+LDI X, 8
+right_high:
+OUT MSB, 1
+STAGE 1, 1, 1
+COMMIT_AT 20
+STAGE 1, 0, 1
+COMMIT_AT 20
+JMP LOOP, right_high
+PULL 20000
+LDI X, 6
+right_low:
+OUT MSB, 1
+STAGE 1, 1, 1
+COMMIT_AT 20
+STAGE 1, 0, 1
+COMMIT_AT 20
+JMP LOOP, right_low
+OUT MSB, 1
+STAGE 1, 1, 1
+COMMIT_AT 20
+STAGE 5, 0, 5
+COMMIT_AT 20
+OUT MSB, 1
+STAGE 1, 1, 1
+COMMIT_AT 20
+STAGE 1, 0, 1
+COMMIT_AT 20
+HALT

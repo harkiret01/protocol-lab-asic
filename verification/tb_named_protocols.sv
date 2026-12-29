@@ -90,7 +90,6 @@ module tb_named_protocols;
         $display("PASS tb_named_protocols cycles=%0d",cycle+1);
         $finish;
       end
-      @(negedge clk);
       start=0;
     end
     $fatal(1,"firmware watchdog after %0d clocks",limit);
