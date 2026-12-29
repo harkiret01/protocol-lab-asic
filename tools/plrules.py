@@ -38,6 +38,34 @@ def segments(value, label):
         bounds(segment["clocks"], item + ".clocks")
 
 
+def overlap(first, second):
+    def runs(cell):
+        result = []
+        for segment in cell["segments"]:
+            level = segment["level"]
+            lo, hi = segment["clocks"]
+            if result and result[-1][0] == level:
+                _, previous_lo, previous_hi = result.pop()
+                lo, hi = lo + previous_lo, hi + previous_hi
+            result.append((level, lo, hi))
+        return result
+
+    a, b = runs(first), runs(second)
+    if [level for level, _, _ in a] != [level for level, _, _ in b]:
+        return False
+    widths = [(max(lo, other_lo), min(hi, other_hi))
+              for (_, lo, hi), (_, other_lo, other_hi) in zip(a, b)]
+    if any(lo > hi for lo, hi in widths):
+        return False
+    lower = sum(lo for lo, _ in widths)
+    upper = sum(hi for _, hi in widths)
+    for cell in (first, second):
+        if "total" in cell:
+            lower = max(lower, cell["total"][0])
+            upper = min(upper, cell["total"][1])
+    return lower <= upper
+
+
 def validate(rules):
     fields(rules, ("clock_hz", "units", "idle", "launch", "cells", "frame", "quiet"),
            ("leader", "trailer", "reference"), "rules")
@@ -63,9 +91,8 @@ def validate(rules):
             if (sum(s["clocks"][0] for s in cell["segments"]) > high
                     or sum(s["clocks"][1] for s in cell["segments"]) < low):
                 raise ValueError(f"{label}: segment and cell duration ranges do not intersect")
-    if rules["cells"]["0"]["segments"] == rules["cells"]["1"]["segments"] and (
-            rules["cells"]["0"].get("total") == rules["cells"]["1"].get("total")):
-        raise ValueError("cells: identical patterns cannot encode a data bit")
+    if overlap(rules["cells"]["0"], rules["cells"]["1"]):
+        raise ValueError("cells: zero and one allow the same isolated waveform")
     frame = rules["frame"]
     if not isinstance(frame, list) or not frame or len(frame) > 32:
         raise ValueError("frame: expected 1..32 fields")

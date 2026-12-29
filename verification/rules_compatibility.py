@@ -1,10 +1,13 @@
-"""Check the rules recognizer against existing firmware and deliberate defects."""
+"""Check published rules against existing firmware and deliberate defects."""
 
 import argparse
+from copy import deepcopy
+from hashlib import sha256
+import json
 from pathlib import Path
 import sys
 
-from firmware_proof_cases import load, replace_line
+from firmware_proof_cases import PARITY, load, replace_line
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from plasm import assemble
@@ -23,24 +26,62 @@ MUTANTS = {
 }
 
 
+def checked(source, spec, verdict):
+    report = prove(assemble(source)[0], spec)
+    assert report["verdict"] == verdict, report
+    report["program_sha256"] = sha256(source.encode()).hexdigest()
+    return report
+
+
+def compatibility(name):
+    source, old, _, contract_hash = load(name)
+    rules_path = ROOT / "rules" / (name + ".json")
+    rules = read_rules(rules_path)
+    spec = proof_spec(rules, old["owner"], old.get("loopback", 0))
+    spec["max_cycles"] = max(spec["max_cycles"], old["max_cycles"])
+    result = dict(rules_sha256=sha256(rules_path.read_bytes()).hexdigest(),
+                  old_contract_sha256=contract_hash, original=checked(source, spec, "PROVED"),
+                  rejected={}, differences={})
+    for before, after in MUTANTS[name]:
+        defect = checked(replace_line(source, before, after), spec, "FAILED")
+        result["rejected"][f"{before} -> {after}"] = defect
+        print(name, before, "->", after, defect["counterexample"]["obligation"], flush=True)
+
+    changed = dict(rules, launch=[0, 1])
+    result["changed_rules"] = checked(source, dict(spec, rules=changed), "FAILED")
+    if name == "uart_tx":
+        parity = deepcopy(rules)
+        parity["frame"][1]["parity"] = "even"
+        parity_spec = dict(spec, rules=parity, loopback=1)
+        result["parity_fixture"] = checked(PARITY, parity_spec, "PROVED")
+        for before, after in (("JMP PINLOW, 0, even", "JMP even"),
+                              ("XOR ISR, 1", "XOR ISR, 0")):
+            result["rejected"][f"{before} -> {after}"] = checked(
+                replace_line(PARITY, before, after), parity_spec, "FAILED")
+    if name == "nec_tx":
+        carrier_only = replace_line(replace_line(source, "DELAY 347", "DELAY 380"),
+                                    "DELAY 698", "DELAY 665")
+        result["differences"]["overlong carrier high"] = dict(
+            rules=checked(carrier_only, spec, "PROVED"),
+            existing=checked(carrier_only, old, "FAILED"))
+    if name == "ws2812b_tx":
+        prefix, suffix = source.rsplit("DELAY 12000", 1)
+        short = prefix + "DELAY 2001" + suffix
+        result["differences"]["quiet without full final data low phase"] = dict(
+            rules=checked(short, spec, "FAILED"), existing=checked(short, old, "PROVED"))
+    print(f"{name}: {result['original']['paths']} path classes; "
+          f"{len(result['rejected'])} defect rejections; changed launch rejected", flush=True)
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("names", nargs="*", default=list(MUTANTS))
-    for name in parser.parse_args().names:
-        source, old, _, _ = load(name)
-        rules = read_rules(ROOT / "rules" / (name + ".json"))
-        spec = proof_spec(rules, old["owner"], old.get("loopback", 0))
-        spec["max_cycles"] = max(spec["max_cycles"], old["max_cycles"])
-        report = prove(assemble(source)[0], spec)
-        print(name, report, flush=True)
-        assert report["verdict"] == "PROVED", report
-        for before, after in MUTANTS[name]:
-            failed = prove(assemble(replace_line(source, before, after))[0], spec)
-            assert failed["verdict"] == "FAILED", failed
-            print(name, before, "->", after, failed["counterexample"]["obligation"], flush=True)
-        changed = dict(rules, launch=[0, 1])
-        failed = prove(assemble(source)[0], dict(spec, rules=changed))
-        assert failed["verdict"] == "FAILED", failed
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args()
+    report = {name: compatibility(name) for name in args.names}
+    if args.output:
+        args.output.write_text(json.dumps(report, indent=2) + "\n")
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 """Waveform recognizer independent of the assembler and synthesis backend."""
 
-from plproof_bits import equal
+from plproof_bits import Limit, equal
 from plproof_contracts import JUDGES, Judge, Violation, order
 
 
@@ -181,7 +181,11 @@ class RulesJudge(Judge):
         next_rows = {}
         accepted = 0
         enabled = equal(self.bdd, driven, 1)
+        visited = 0
         while work:
+            visited += 1
+            if visited > 16384:
+                raise Limit("waveform segmentation limit")
             group, choice, phase, origin, edge, guard = work.pop()
             if group == len(self.groups):
                 if level == self.rules["idle"]:
@@ -220,3 +224,34 @@ class RulesJudge(Judge):
 
 
 JUDGES["waveform_rules_v1"] = RulesJudge
+
+
+def main():
+    import argparse
+    import json
+    from pathlib import Path
+
+    from plasm import assemble
+    from plprove import prove
+    from plrules import proof_spec, read_rules
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("rules", type=Path)
+    parser.add_argument("program", type=Path)
+    parser.add_argument("--owner", type=lambda text: int(text, 0), default=1)
+    parser.add_argument("--loopback", type=lambda text: int(text, 0), default=0)
+    parser.add_argument("--max-cycles", type=int, help="override clock limit for an existing program")
+    args = parser.parse_args()
+    try:
+        rules = read_rules(args.rules)
+        words = assemble(args.program.read_text())[0]
+        spec = proof_spec(rules, args.owner, args.loopback)
+        report = prove(words, spec, max_cycles=args.max_cycles)
+    except (OSError, ValueError) as error:
+        parser.error(str(error))
+    print(json.dumps(report, indent=2))
+    return 0 if report["verdict"] == "PROVED" else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
