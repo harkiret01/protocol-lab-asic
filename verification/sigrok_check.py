@@ -84,7 +84,7 @@ def annotation_text(stdout):
             yield re.sub(r"-\d+$", "", decoder), payload.strip('"')
 
 
-def discrepancies(case, stdout):
+def discrepancies(case, stdout, stream=None):
     annotations = list(annotation_text(stdout))
     errors = [f"decoder diagnostic: {decoder}: {text}" for decoder, text in annotations
               if DIAGNOSTIC.search(text)]
@@ -92,7 +92,18 @@ def discrepancies(case, stdout):
     payloads = [text for decoder, text in annotations if decoder == terminal]
     if not payloads:
         errors.append(f"no text annotations from {terminal}")
-    for selector, patterns in case.expected:
+    if case.decoder == "modbus":
+        errors.extend(f"UART diagnostic: {text}" for decoder, text in annotations if decoder == "uart")
+    if stream is None:
+        if case.streams:
+            raise ValueError(f"{case.name} requires separate annotation streams")
+        rules = case.expected
+    else:
+        # Every annotation in a selected SPI direction is either its data
+        # or a warning. Reject extra text even when it has no warning keyword.
+        _, patterns = case.expected[stream]
+        rules = ((r".*", patterns),)
+    for selector, patterns in rules:
         actual = [text for text in payloads if re.fullmatch(selector, text, re.I)]
         if len(actual) != len(patterns) or any(
                 not re.fullmatch(pattern, text, re.I) for pattern, text in zip(patterns, actual)):
@@ -100,24 +111,24 @@ def discrepancies(case, stdout):
     return errors
 
 
-def compare_pair(case, good, bad):
+def compare_pair(case, good, bad, stream=None):
     """A failing baseline and a mutant with the same payload both fail the run."""
-    errors = [f"baseline: {problem}" for problem in discrepancies(case, good)]
-    if not discrepancies(case, bad):
+    errors = [f"baseline: {problem}" for problem in discrepancies(case, good, stream)]
+    if not discrepancies(case, bad, stream):
         errors.append("defect: decoder still accepted the expected payload")
     return errors
 
 
-def run_decoder(case, path, binary):
+def run_decoder(case, path, binary, selection="", stream_name=""):
     spec = DECODERS[case.decoder]
     # --loglevel 2 keeps tool warnings and errors on stderr. A nonzero exit or
     # stderr is an execution failure, even on the deliberately damaged input.
     argv = [binary, "-l", "2", "-i", str(path), "-I", "vcd", "-P", case.stack()]
-    if spec.annotations:
-        argv += ["-A", spec.annotations]
+    if selection or spec.annotations:
+        argv += ["-A", selection or spec.annotations]
     result = command(argv, 35)
-    path.with_suffix(".stdout.txt").write_text(result.stdout)
-    path.with_suffix(".stderr.txt").write_text(result.stderr)
+    path.with_suffix(f"{stream_name}.stdout.txt").write_text(result.stdout)
+    path.with_suffix(f"{stream_name}.stderr.txt").write_text(result.stderr)
     return result
 
 
@@ -130,20 +141,36 @@ def check_case(case, trace, build, binary):
         raise ValueError("deliberate defect disappeared at the VCD sampling rate")
     results = {}
     errors = []
-    for label, path in (("baseline", base), ("defect", defect)):
-        run = run_decoder(case, path, binary)
-        results[label] = run
-        if run.returncode or run.stderr.strip():
-            errors.append(f"{label}: sigrok exit {run.returncode} or diagnostic on stderr")
-    if not errors:
-        errors.extend(compare_pair(case, results["baseline"].stdout, results["defect"].stdout))
+    defect_rejected = False
+    for index, selection in enumerate(case.streams or ("",)):
+        stream = index if selection else None
+        stream_name = selection.partition("=")[2].partition(":")[0]
+        suffix = f".{stream_name}" if stream_name else ""
+        runs = {}
+        stream_errors = []
+        for label, path in (("baseline", base), ("defect", defect)):
+            run = run_decoder(case, path, binary, selection, suffix)
+            runs[label] = run
+            results[label + suffix] = run
+            if run.returncode or run.stderr.strip():
+                stream_errors.append(f"{label}: sigrok exit {run.returncode} or diagnostic on stderr")
+        if not stream_errors:
+            stream_errors.extend(f"baseline: {problem}"
+                                 for problem in discrepancies(case, runs["baseline"].stdout, stream))
+            if discrepancies(case, runs["defect"].stdout, stream):
+                defect_rejected = True
+        errors.extend(f"{stream_name}: {error}" if stream_name else error for error in stream_errors)
+    if not errors and not defect_rejected:
+        errors.append("defect: decoder still accepted the expected payload")
     if errors:
         for label, run in results.items():
             print(f"--- {case.name} {label}, raw stdout ---\n{run.stdout}", file=sys.stderr)
             print(f"--- {case.name} {label}, raw stderr ---\n{run.stderr}", file=sys.stderr)
     return {"case": case.name, "program": case.program, "decoder_stack": case.stack(),
+            "annotations": case.streams or DECODERS[case.decoder].annotations,
             "rtl_runner": case.runner, "fixture": case.fixture, "vcd_tick_ps": VCD_TICK_PS,
-            "capture_end_ps": trace.end_ps, "defect_pin_edge": case.freeze, "errors": errors,
+            "capture_end_ps": trace.end_ps, "idle_tail_ns": case.idle_tail_ns,
+            "defect_pin_edge": case.freeze, "errors": errors,
             "vcd_sha256": {p.name: sha256(p.read_bytes()).hexdigest() for p in (base, defect)}}
 
 
@@ -163,7 +190,9 @@ def main():
     if args.list:
         for case in selected:
             print(f"{case.name:26s} {case.program:26s} {case.runner:8s} "
-                  f"{str(case.fixture):<34s} {case.stack()}")
+                  f"{str(case.fixture):<34s} {case.stack()}"
+                  + "".join(f" -A {selection}" for selection in
+                            case.streams or (DECODERS[case.decoder].annotations,) if selection))
         return 0
 
     build = args.build_dir.resolve()

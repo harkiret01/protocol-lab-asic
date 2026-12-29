@@ -43,7 +43,7 @@ jobs:
       - name: Install the existing top-level RTL test dependency
         run: python -m pip install -r test/requirements.txt
       - name: Unit-test VCD output and annotation comparison
-        run: python -m unittest discover -s verification -p test_sigrok_check.py -v
+        run: python -m unittest discover -s verification -p 'test_sigrok*.py' -v
       - name: Decode RTL pin captures and their corruptions
         env:
           CASE_FILTER: ${{ inputs.case }}

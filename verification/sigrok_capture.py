@@ -117,7 +117,8 @@ class Capture:
         # from the actual tri-state nets in tb_named_protocols.
         _, drives = model_samples(fixture, words, False)
         exe = self.compile("tb_named_protocols", ("src/pl_engine.v", "verification/tb_named_protocols.sv"))
-        args = SimpleNamespace(build_dir=self.build, vvp=self.args.vvp, rtl=exe)
+        args = SimpleNamespace(build_dir=self.build, vvp=self.args.vvp, rtl=exe,
+                               idle_tail_ns=case.idle_tail_ns)
         return clock_trace(rtl_samples(fixture, words, drives, False, args), 25_000)
 
     def firmware(self, case):
