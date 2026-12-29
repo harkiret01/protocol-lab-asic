@@ -149,8 +149,8 @@ async def host_commands(dut, commands):
     return results
 
 
-async def load_program(dut, program, tx):
-    cocotb.start_soon(Clock(dut.clk, 25, unit="ns").start())
+async def load_program(dut, program, tx, *, period_ps=25_000):
+    cocotb.start_soon(Clock(dut.clk, period_ps, unit="ps").start())
     dut.ena.value = 1
     dut.ui_in.value = 1
     dut.uio_in.value = 0xFF
@@ -769,3 +769,21 @@ async def test_symbol_lane_independence(dut):
     assert await observer == [(0, 0)] * 6 + [(1, 1)] * 3
     assert await symbol_host(dut, 6, lane=1) == 0
     await symbol_host(dut, 5)
+
+
+@cocotb.test()
+async def test_usb_36mhz_data0_tx(dut):
+    # Even picosecond period for the 1 ps testbench timescale.
+    period_ps = 27_778
+    await load_program(dut, "usb_ls_data0_tx_36mhz", [], period_ps=period_ps)
+    await symbol_host(dut, 0x0e, data=2)
+    samples = await start_symbol_capture(dut, bias=2)
+    trace = [(cycle * period_ps / 1000, pins, oe)
+             for cycle, (pins, oe) in enumerate(samples)
+             if cycle == 0 or samples[cycle] != samples[cycle - 1]]
+    pid, payload, bit_ns, stuffed, se0_ns, j_ns = symbol_decoder().usb(trace)
+    assert (pid, payload, stuffed) == (0xc3, b"\xff\x7e", 3)
+    assert abs(bit_ns - 24 * period_ps / 1000) < 0.001
+    assert abs(se0_ns - 2 * bit_ns) < 0.001
+    assert abs(j_ns - bit_ns) < 0.001
+    assert await symbol_host(dut, 6) == 0
