@@ -1,7 +1,7 @@
 {
   "protocol": "uart_rx",
   "reference": "TIA/EIA asynchronous 8N1 framing and the project receiver status interface",
-  "scope": "Every byte with good or bad stop, all sampled start clocks 32..35 and integer bit lengths 340..354 clocks (about 113–118 kbaud at 40 MHz); 40-clock false starts at each launch and absence of start",
+  "scope": "Every byte with good or bad stop, all start clocks 32..35, every sub-clock phase and real bit length 340..354 clocks under ideal digital quantization (about 113–118 kbaud at 40 MHz); 40-clock false starts at each launch and absence of start",
   "owner": 0, "bias": 1, "peer_byte": true,
   "start": [32, 35], "period": [340, 354], "glitch": 40,
   "result_windows": {"0": [0, 354], "1": [0, 354], "2": [0, 354], "4": [400000, 400004]},

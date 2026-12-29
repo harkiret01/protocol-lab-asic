@@ -1,7 +1,7 @@
 {
   "protocol": "i2c_write",
   "reference": "NXP UM10204 Fast-mode START/STOP, data, acknowledgment and minimum timings at 40 MHz",
-  "scope": "All 112 nonreserved 7-bit addresses and all register bytes; all write data bytes; first NACK at any of three positions or all ACK; shared stretch 0..4 and shared SDA delay 0..3 clocks; stuck SCL and empty TX FIFO",
+  "scope": "All 112 nonreserved 7-bit addresses and all register bytes; all write data bytes; first NACK at any of three positions or all ACK; shared SCL stretch 0..4 clocks and independent target SDA delays 0..3 clocks; stuck SCL and empty TX FIFO",
   "owner": 3,
   "open_drain": 3,
   "bias": 3,

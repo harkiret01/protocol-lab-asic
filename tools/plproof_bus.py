@@ -23,7 +23,8 @@ class SPIPeer(Peer):
         select = cs and not new_cs and not self.phase
         shift = not new_cs and new_clock != clock and new_clock == (self.polarity ^ self.phase)
         if (select or shift) and index < 8:
-            due, next_bit = cycle + self.case["delay"], self.bits[index]
+            due = cycle + self.bdd.choose_clock(f"miso_delay{index}")
+            next_bit = self.bits[index]
             index += 1
             if due == cycle:
                 bit, due = next_bit, None
@@ -118,17 +119,15 @@ class SPIJudge(Judge):
 
 
 def spi_cases(spec):
-    for delay in inclusive(spec["miso_delay"]):
-        yield {"name": "full duplex", "delay": delay}
+    yield {"name": "full duplex"}
 
 
 def i2c_cases(spec):
-    for stretch, delay, nack in product(inclusive(spec["stretch"]), inclusive(spec["sda_delay"]),
-                                         (None, 0, 1, 2)):
+    for stretch, nack in product(inclusive(spec["stretch"]), (None, 0, 1, 2)):
         yield {"name": "ACK all" if nack is None else f"NACK byte {nack + 1}",
-               "nack": nack, "stretch": stretch, "delay": delay}
-    yield {"name": "stuck SCL", "fault": 4, "stretch": 0, "delay": 0}
-    yield {"name": "empty TX FIFO", "fault": 6, "stretch": 0, "delay": 0}
+               "nack": nack, "stretch": stretch}
+    yield {"name": "stuck SCL", "fault": 4, "stretch": 0}
+    yield {"name": "empty TX FIFO", "fault": 6, "stretch": 0}
 
 
 def i2c_tokens(spec, tx, data, case):
@@ -177,9 +176,10 @@ class I2CPeer(Peer):
             index += 1
         if not clock and scl:
             next_sda = self.slots[index] if index < len(self.slots) else 1
-            due = cycle + self.case["delay"]
-            if due == cycle:
-                sda, due = next_sda, None
+            if index < len(self.slots) and key(next_sda) != key(sda):
+                due = cycle + self.bdd.choose_clock(f"sda_delay{index}")
+                if due == cycle:
+                    sda, due = next_sda, None
         bus = clock | ((wire(~oe, 1) & sda) << 1)
         return (clock, master_scl, index, sda, due, next_sda, stretch_end), bus
 
@@ -281,9 +281,13 @@ class I2CJudge(Judge):
             self.require(obs, f"I2C pin 1 master drive slot {sample}", wire(~obs.oe, 1), master_release)
         if changed:
             change = t
-        if obs.push is not None and (self.spec["protocol"] == "i2c_write" or pushed > 0 or
-                                     self.scenario.get("nack") is not None):
-            self.require(obs, "I2C status PUSH before STOP", index == len(self.tokens))
+        if obs.push is not None:
+            read_data = self.spec["protocol"] == "i2c_read" and pushed == 0 and not self.fault and (
+                self.scenario["nack"] is None)
+            if read_data:
+                self.require(obs, "I2C data PUSH before all read bits", index >= len(self.tokens) - 2)
+            else:
+                self.require(obs, "I2C status PUSH before STOP", index == len(self.tokens))
         pushed = self.check_push(obs, pushed, self.expected)
         if obs.stopped:
             self.require(obs, "I2C missing control edge or bit", index == len(self.tokens))

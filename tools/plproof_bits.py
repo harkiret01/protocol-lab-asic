@@ -20,6 +20,7 @@ class BDD:
         self.nodes = [None, None]
         self.unique = {}
         self.variables = []
+        self.timing = {}
         self.condition = 1
         self.max_nodes = max_nodes
         self.apply = lru_cache(maxsize=250_000)(self.apply)
@@ -85,6 +86,26 @@ class BDD:
             index, low, high = self.nodes[node]
             node = high if values[index] else low
         return node
+
+    def declare_window(self, name, bounds, assignment):
+        low, high = bounds
+        if not 0 <= low <= high <= 255:
+            raise ValueError(f"invalid timing window for {name}")
+        nodes = tuple(self.variable(f"{name}[{i}]") for i in range((high - low).bit_length()))
+        encoded = word(self, nodes + (0,) * (8 - len(nodes)))
+        if assignment is not None:
+            encoded = resolved(encoded, assignment)
+        self.timing[name] = low, encoded
+        domain = 0
+        for code in range(high - low + 1):
+            domain = self.apply("|", domain, equal(self, encoded, code))
+        return domain
+
+    def choose_clock(self, name):
+        offset, value = self.timing[name]
+        if not isinstance(value, Word):
+            return offset + value
+        return offset + sum(self.select(node) << index for index, node in enumerate(value.nodes))
 
     def byte(self, name):
         return Word(self, tuple(self.variable(f"{name}[{i}]") for i in range(8)))

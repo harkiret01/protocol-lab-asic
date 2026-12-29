@@ -71,10 +71,11 @@ class SymbolicMachine(Machine):
     def skip(self, cycle):
         # The anchor's sticky expired flag can change during a silent span.
         # Include all skipped clocks, excluding the destination clock.
-        if self.running and self.cycle < cycle:
-            remaining = (self.anchor + HALF - self.time) & MASK
-            if ((self.time - self.anchor) & MASK) >= HALF or remaining < cycle - self.cycle:
-                self.anchor_expired = True
+        if self.cycle < cycle:
+            if self.running:
+                remaining = (self.anchor + HALF - self.time) & MASK
+                if ((self.time - self.anchor) & MASK) >= HALF or remaining < cycle - self.cycle:
+                    self.anchor_expired = True
             self.last_event = None
             self.done = False
         self.cycle = cycle

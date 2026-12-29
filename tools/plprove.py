@@ -99,6 +99,15 @@ def construct(spec, bdd, case, assignment=None):
         assumption = equal(bdd, data, case["data"])
     if case.get("name") == "empty TX FIFO":
         tx = ()
+    if spec["protocol"] == "spi":
+        for index in range(8):
+            domain = bdd.declare_window(f"miso_delay{index}", spec["miso_delay"], assignment)
+            assumption = bdd.apply("&", assumption, domain)
+    if spec["protocol"] in ("i2c_write", "i2c_read") and not case.get("fault"):
+        tokens = plproof_bus.i2c_tokens(spec, tx, data, case)
+        for index in range(len(tokens) - 1):
+            domain = bdd.declare_window(f"sda_delay{index}", spec["sda_delay"], assignment)
+            assumption = bdd.apply("&", assumption, domain)
     if spec.get("assume") is False:
         assumption = 0
     if assignment is not None:
@@ -245,6 +254,8 @@ def prove(words, spec, *, l1=False, shifter=False, max_steps=None, max_cycles=No
             "tx": [resolved(value, assignment) for value in tx],
             "peer": resolved(data, assignment), "cycle": error.cycle,
             "obligation": error.label, "symbolic_observation": observation_report(error, assignment),
+            "peer_timing": {name: offset + resolved(value, assignment)
+                            for name, (offset, value) in bdd.timing.items()},
         }
         concrete = replay(words, spec, case, assignment, error.cycle, l1, shifter)
         result["counterexample"] = witness
