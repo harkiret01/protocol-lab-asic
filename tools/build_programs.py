@@ -466,6 +466,7 @@ def main():
         usb_36mhz()
     if PROGRAM_AW >= 8:
         usb_receive()
+        usb_responder()
 
 
 def usb_36mhz():
@@ -481,6 +482,15 @@ def usb_receive():
          tx_bytes=0, rx_bytes=None, clock_hz=36_000_000, mode=1,
          protocol="USB low-speed streaming raw RX",
          result="pushes PID and body octets, including FCS; HALT on framing failure")
+
+
+def usb_responder():
+    from usb_ls_firmware import responder_program
+
+    emit("usb_ls_nak_36mhz", responder_program(), owner=3, open_drain=0,
+         tx_bytes=0, rx_bytes=None, clock_hz=36_000_000, mode=3,
+         protocol="USB low-speed restricted NAK, address 42 endpoint zero",
+         result="NAK to matching IN or matching OUT followed by ZLP; reports SETUP token only")
 
 
 if __name__ == "__main__": main()
