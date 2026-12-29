@@ -1,0 +1,22 @@
+; 4-bit mode, already initialized. RS0/E1/D4..D7 pins2..5.
+; Tie LCD R/W low. FIFO [Set DDRAM Address command, character byte].
+PINS 63, 0, 63
+LDI Y, 2
+byte:
+PULL 40000
+LDI X, 2
+nibble:
+OUT MSB, 5
+OUT MSB, 4
+OUT MSB, 3
+OUT MSB, 2
+DELAY 40
+PINS 2, 2, 2
+DELAY 40
+PINS 2, 0, 2
+DELAY 40
+JMP LOOP, nibble
+DELAY 2000
+PINS 1, 1, 1
+JMP YLOOP, byte
+HALT

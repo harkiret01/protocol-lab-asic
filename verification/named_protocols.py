@@ -239,6 +239,7 @@ def model_samples(case, words, l1):
     peer = case.peer()
     bus = sync1 = sync2 = case.bias
     rows, drives = [], []
+    previous = None
     for cycle in range(case.limit):
         observed = sync2
         sync1, sync2 = bus, sync1
@@ -252,8 +253,9 @@ def model_samples(case, words, l1):
         sample = (bus, machine.pins, machine.oe, observed, 0,
                   int(event is not None and event.kind == 4), int(push),
                   event.data if push else 0, machine.fault, int(machine.running), int(machine.done))
-        if not rows or any(rows[-1][key] != val for key, val in zip(FIELDS, sample)):
+        if sample != previous:
             rows.append(dict(zip(FIELDS, sample), cycle=cycle))
+            previous = sample
         if not machine.running:
             return rows, drives
     raise RuntimeError(f"{case.name}: model watchdog ({case.limit} clocks)")

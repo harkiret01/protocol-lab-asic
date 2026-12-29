@@ -1,0 +1,14 @@
+; Two positive RC servo pulses on pin0, leading edges 20 ms apart.
+PINS 1, 0, 1
+LDI X, 2
+MARK
+pulse:
+STAGE 1, 1, 1
+COMMIT_AT 100
+STAGE 1, 0, 1
+COMMIT_AT 60000
+JMP LOOP, next
+HALT
+next:
+WAIT_AT 739900
+JMP pulse
