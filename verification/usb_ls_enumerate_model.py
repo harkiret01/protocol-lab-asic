@@ -96,20 +96,20 @@ class PinModel:
         start = self.now
         self.advance(start + 2)
         self.spi_pins(0)
-        self.advance(self.now + 8)
+        # No core command is visible between CS assertion and release.
+        # Replay the stable pin transitions in order, then advance the lanes
+        # across their entire elapsed interval before applying the command.
         result = 0
         for bit in range(63, -1, -1):
             value = (word >> bit & 1) << 2
             self.spi_pins(value)
-            self.advance(self.now + HALF_SPI_CLOCKS)
             self.spi_pins(value | 2)
-            self.advance(self.now + HALF_SPI_CLOCKS)
             result = (result << 1) | (self.spi_tx >> 63 & 1)
             self.spi_pins(value)
-        self.advance(self.now + 8)
+        self.advance(start + FRAME_CLOCKS - 6)
         decoded = self.spi_pins(1)
         self.spi_active = False
-        self.advance(self.now + 1)
+        self.advance(self.now + 2)
         if decoded is not None:
             self.commit(decoded)
         self.advance(start + FRAME_CLOCKS)

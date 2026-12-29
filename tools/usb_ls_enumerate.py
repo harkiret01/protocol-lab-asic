@@ -72,7 +72,7 @@ suffix:
     # The first suffix zero reanchors the grid for the address and CRC.
     source += "    JMP PINLOW, 0, address_edge\n" * 24
     source += "    JMP discard\naddress_edge:\n    MARK\n"
-    source += "    WAIT_AT 4\n"
+    source += "    WAIT_AT 2\n"
     for index in range(2):
         encoded = sum((line & 1) << bit for bit, line in enumerate(expected[index * 8:index * 8 + 8]))
         source += f"""
