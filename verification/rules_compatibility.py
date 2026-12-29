@@ -12,7 +12,7 @@ from firmware_proof_cases import PARITY, load, replace_line
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from plasm import assemble
 from plprove import prove
-from plrules import proof_spec, read_rules
+from plrules import proof_spec, read_rules, validate
 import plrules_judge  # Register the pin-only recognizer.
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -48,7 +48,20 @@ def compatibility(name):
         print(name, before, "->", after, defect["counterexample"]["obligation"], flush=True)
 
     changed = dict(rules, launch=[0, 1])
-    result["changed_rules"] = checked(source, dict(spec, rules=changed), "FAILED")
+    result["changed_launch"] = checked(source, dict(spec, rules=changed), "FAILED")
+    changed = deepcopy(rules)
+    if name in ("uart_tx", "manchester_tx"):
+        period = 348 if name == "uart_tx" else 19
+        for cell in changed["cells"].values():
+            for segment in cell["segments"]:
+                segment["clocks"] = [period, period]
+    elif name == "ws2812b_tx":
+        changed["cells"]["0"]["segments"][0]["clocks"][0] = 17
+    else:
+        changed["cells"]["0"]["segments"][1]["clocks"][0] = 23_000
+    result["changed_timing"] = checked(source, dict(spec, rules=validate(changed)), "FAILED")
+    result["changed_timing"]["rules_sha256"] = sha256(
+        json.dumps(changed, sort_keys=True).encode()).hexdigest()
     if name == "uart_tx":
         parity = deepcopy(rules)
         parity["frame"][1]["parity"] = "even"
@@ -70,7 +83,7 @@ def compatibility(name):
         result["differences"]["quiet without full final data low phase"] = dict(
             rules=checked(short, spec, "FAILED"), existing=checked(short, old, "PROVED"))
     print(f"{name}: {result['original']['paths']} path classes; "
-          f"{len(result['rejected'])} defect rejections; changed launch rejected", flush=True)
+          f"{len(result['rejected'])} defect rejections; two changed rules rejected", flush=True)
     return result
 
 
