@@ -60,6 +60,7 @@ module tb_named_protocols;
     end
   endtask
 
+  integer idle_tail_ns=0;
   reg [7:0] pre_sync, pre_rx;
   reg pre_pop, pre_push;
   reg [52:0] sample, previous;
@@ -71,6 +72,9 @@ module tb_named_protocols;
         || !$value$plusargs("OWNER=%d",owner) || !$value$plusargs("OD=%d",od)
         || !$value$plusargs("BIAS=%d",bias) || !$value$plusargs("TX_COUNT=%d",tx_count))
       $fatal(1,"missing firmware fixture arguments");
+    if ($value$plusargs("IDLE_TAIL_NS=%d",idle_tail_ns)) begin
+      if (idle_tail_ns<0 || idle_tail_ns%25!=0) $fatal(1,"invalid idle observation length");
+    end
     if (phase_ns<1 || phase_ns>24) $fatal(1,"invalid stimulus phase");
     if (limit<=0) $fatal(1,"invalid stimulus length");
     stimulus=$fopen(peer_file,"r");
@@ -103,6 +107,15 @@ module tb_named_protocols;
           cycle,bus,pins,oe,pre_sync,peer_low,pre_pop,pre_push,pre_rx,fault,running,done);
       previous=sample;
       if (!running) begin
+        if (idle_tail_ns!=0) begin
+          if (next_cycle!=-1 || oe!=0 || fault!=0 || !done)
+            $fatal(1,"idle observation requires halted engine and exhausted peer stimulus");
+          #(idle_tail_ns);
+          if (bus!==sample[52:45] || running || oe!=0 || fault!=0 || !done)
+            $fatal(1,"pins or engine changed during idle observation");
+          $fdisplay(trace,"%0d,%0d,%0d,%0d,%0d,%0d,0,0,0,%0d,%0d,%0d",
+            cycle+idle_tail_ns/25,bus,pins,oe,sync2,peer_low,fault,running,done);
+        end
         $fclose(trace);
         $fclose(stimulus);
         $display("PASS tb_named_protocols cycles=%0d",cycle+1);

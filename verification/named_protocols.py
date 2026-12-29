@@ -304,6 +304,9 @@ def rtl_samples(case, words, drives, l1, args):
             f"+PEER={stimulus}", f"+TRACE={trace}", f"+LIMIT={len(drives)}",
             f"+OWNER={case.owner}", f"+OD={case.open_drain}", f"+BIAS={case.bias}",
             f"+TX_COUNT={len(case.tx)}", f"+L1={int(l1)}", f"+PHASE_NS={case.phase_ns}"]
+    idle_tail_ns = getattr(args, "idle_tail_ns", 0)
+    if idle_tail_ns:
+        argv.append(f"+IDLE_TAIL_NS={idle_tail_ns}")
     run = subprocess.run(argv, cwd=ROOT, capture_output=True, text=True, timeout=30)
     if run.returncode or "PASS tb_named_protocols" not in run.stdout:
         raise RuntimeError(f"{case.name}: {run.stdout}{run.stderr}")
