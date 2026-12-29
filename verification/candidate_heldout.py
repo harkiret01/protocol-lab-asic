@@ -13,6 +13,11 @@ import reviewer_heldout as locked
 
 ROOT = locked.ROOT
 MODES = {"both_off": 0, "l1_early_fetch": 1, "shifter_usb_ethernet_send": 2}
+# The withheld program counts clocks at the two-clock cadence, so it runs with
+# L1 (early fetch) off. The L1 result is measured and reported as it is, but
+# only the other two modes can pass or fail the regression.
+REQUIRED_MODES = ("both_off", "shifter_usb_ethernet_send")
+FROZEN_TRACE = ROOT / "evidence/functional/heldout-complete/external_pins.csv"
 CASE_MATRIX = [
     (mode, byte, phase)
     for phase in (3, 11, 19)
@@ -80,6 +85,21 @@ def summarize(cases):
         "timeout_release_observations": len(release_times),
         "cases": rows,
     }
+
+
+def relative_rows(path):
+    """Rows with each case's times measured from its own start."""
+    start = 0.0
+    rows = []
+    for line in path.read_text().splitlines():
+        kind, case, *rest = line.split(",")
+        if kind == "B":
+            start = float(rest[-1])
+            rest[-1] = "0"
+        elif kind in "SRE":
+            rest[0] = f"{float(rest[0]) - start:.3f}"
+        rows.append((kind, case, *rest))
+    return rows
 
 
 def run_logged(command, log, timeout):
@@ -167,9 +187,14 @@ def run_suite(out, timeout, *, negative_only=False):
             else:
                 run["trace_sha256"] = locked.digest(trace)
                 run.update(summarize(locked.read_trace(trace)))
+                # Every pin change, request edge and final status, not just the limits.
+                run["identical_to_rtl_freeze_1"] = relative_rows(trace) == relative_rows(FROZEN_TRACE)
             summary = {key: val for key, val in run.items() if key != "cases"}
             print(name, json.dumps(summary, sort_keys=True), flush=True)
-        statuses = {run["status"] for run in report["modes"].values()}
+        report["required_modes"] = list(modes if negative_only else REQUIRED_MODES)
+        statuses = {report["modes"][name]["status"] for name in report["required_modes"]}
+        if not negative_only and "cases" not in report["modes"]["l1_early_fetch"]:
+            statuses.add(report["modes"]["l1_early_fetch"]["status"])  # It never finished.
         report["status"] = "FAIL" if "FAIL" in statuses else "PENDING" if "PENDING" in statuses else "PASS"
     except (KeyError, OSError, ValueError, subprocess.CalledProcessError) as error:
         report["reason"] = str(error)

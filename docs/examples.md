@@ -118,7 +118,7 @@ contract. Leave L1 (early fetch) off for any program marked unsafe.
 | `spi_mode0` through `spi_mode3` | Yes | Eight patterns per mode passed with a reactive full-duplex peer. |
 | `i2c_write_100k`, `i2c_read_100k`, `i2c_write_400k`, `i2c_read_400k` | Yes | The device with L1 off ACKed writes and returned data on repeated-START reads. Each controller met its clock and data-setup limits. |
 | `i2c_device`, device with L1 on and 400 kHz controllers with L1 off | Yes | Reads and writes passed. Maximum SDA response was 13 clocks after SCL fell. |
-| `i2c_device`, device with L1 on and 400 kHz controllers with L1 on | Yes | Reads and writes passed, with the same 13-clock maximum. The L1-on device also passed checks with a randomized external controller and interrupted writes. Two-lane RTL replay is **PENDING**. |
+| `i2c_device`, device with L1 on and 400 kHz controllers with L1 on | Yes | Reads and writes passed, with the same 13-clock maximum. The L1-on device also passed checks with a randomized external controller and interrupted writes. The two-engine test also passed in whole-chip RTL simulation with L1 on in both engines. |
 | `onewire_read_byte` | Yes | Nominal and boundary presence cases passed. Reset low was 499.975 µs. |
 | `ws2812b_tx` | Yes | Both pixels decoded. Cells measured 1,225 ns and the latch low lasted 300.175 µs. |
 | `nec_tx` | Yes | Both bytes and their complements decoded. Leader and carrier timing stayed within the monitor limits. |
@@ -128,5 +128,11 @@ contract. Leave L1 (early fetch) off for any program marked unsafe.
 
 Run `PYTHONPATH=tools python3 verification/l1_programs.py` to reproduce the
 table, source hashes and first held-out failure trace in
-`build/verification/l1-programs.json`. The whole-chip candidate regression is
-**PENDING** in all three mode configurations.
+`build/verification/l1-programs.json`. The whole-chip regression of the
+withheld program gave the same L1 (early fetch) result and passed all 777 cases
+with both options off and with the Shifter on. Its
+[report](../evidence/functional/heldout-candidate/report.json) lists all three.
+
+“No” is a strict verdict. The UART programs miss an exact clock grid by one
+clock in a 347-clock bit, which is about 0.3% of a bit. Their digital check
+requires the exact grid, so the table does not call them safe.
