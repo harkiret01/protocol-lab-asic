@@ -139,6 +139,7 @@ def jtag_cases():
 def ps2_cases():
     generators = {"host_rx": ps2_host_rx, "host_tx": ps2_host_tx, "keyboard_tx": ps2_keyboard_tx}
     vectors = ((0x00, False, 1), (0xff, False, 1), (0x96, False, 1),
+               (0x1c, False, 1), (0xf4, False, 1),
                (0x1c, True, 1), (0xa5, False, 0))
     for role, generator in generators.items():
         source = generator()
