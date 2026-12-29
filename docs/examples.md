@@ -136,3 +136,5 @@ with both options off and with the Shifter on. Its
 “No” is a strict verdict. The UART programs miss an exact clock grid by one
 clock in a 347-clock bit, which is about 0.3% of a bit. Their digital check
 requires the exact grid, so the table does not call them safe.
+
+The named firmware examples include CAN, SWD, JTAG, PS/2, SPI device and additional signalling protocols. The protocol table lists the pin setup, host preparation and bounded evidence for each example. [Protocol firmware table](protocols.md)

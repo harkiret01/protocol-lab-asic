@@ -64,8 +64,10 @@ class Peer:
         self.start = 32 if role == "rx" else None
         self.arbitration_bit = next((i for i, bit in enumerate(self.expected[1:12], 1)
                                      if bit and self.expected[i-5:i] != [0]*5), None)
-        if scenario == "corrupt":
-            self.expected[-13] = 0  # CRC delimiter
+        if scenario == "corrupt_delimiter":
+            self.expected[-13] = 0
+        elif scenario == "corrupt_crc":
+            self.expected[-14] ^= 1
 
     def __call__(self, cycle, bus, outputs, oe):
         txd = bus & 1
@@ -96,7 +98,7 @@ def check(pins, rate, identifier, payload, role, scenario):
                         if bit and expected[i-5:i] != [0]*5)
             onset = start+loss*period
             oe = pins.edges(0, "oe")
-            require(pins.level(1, onset+period//2) == 0, "CAN arbitration peer")
+            require(pins.level(1, onset+period*3//4) == 0, "CAN arbitration peer")
             require(oe[-1][1] == 0 and onset < oe[-1][0] < onset+period,
                     "CAN arbitration release")
             require(pins.rx() == [2], "CAN arbitration status")
@@ -116,7 +118,7 @@ def check(pins, rate, identifier, payload, role, scenario):
     require(peer_edges and not peer_edges[0][1], "CAN RX SOF")
     start = peer_edges[0][0]
     expected = frame(identifier, payload)
-    if scenario == "corrupt":
+    if scenario.startswith("corrupt_"):
         require(not pins.edges(0) and pins.rx() == [1], "CAN invalid frame was ACKed")
         return {"rejected_frame": True}
     ack_start = start+(len(expected)-12)*period

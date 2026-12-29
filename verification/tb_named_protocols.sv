@@ -10,7 +10,7 @@ module tb_named_protocols;
   tri [7:0] bus;
   wire peer_low=1'b0;
   reg l1=0;
-  reg [15:0] stimulus[0:1048575], drive=0;
+  reg [15:0] drive=0, next_drive;
   reg [7:0] sync1=0, sync2=0;
   reg [23:0] now=0;
   reg [31:0] mem[0:255], data=0;
@@ -48,7 +48,18 @@ module tb_named_protocols;
   end
 
   string program_file, tx_file, peer_file, trace_file;
-  integer cycle, limit, trace, phase_ns;
+  integer cycle, limit, trace, phase_ns, stimulus, next_cycle;
+  task read_peer_change;
+    integer fields;
+    begin
+      fields=$fscanf(stimulus,"%d %h",next_cycle,next_drive);
+      if (fields!=2) begin
+        if (!$feof(stimulus)) $fatal(1,"invalid peer stimulus");
+        next_cycle=-1;
+      end
+    end
+  endtask
+
   reg [7:0] pre_sync, pre_rx;
   reg pre_pop, pre_push;
   reg [52:0] sample, previous;
@@ -61,8 +72,10 @@ module tb_named_protocols;
         || !$value$plusargs("BIAS=%d",bias) || !$value$plusargs("TX_COUNT=%d",tx_count))
       $fatal(1,"missing firmware fixture arguments");
     if (phase_ns<1 || phase_ns>24) $fatal(1,"invalid stimulus phase");
-    if (limit<=0 || limit>1048576) $fatal(1,"invalid stimulus length");
-    $readmemh(peer_file,stimulus,0,limit-1);
+    if (limit<=0) $fatal(1,"invalid stimulus length");
+    stimulus=$fopen(peer_file,"r");
+    if (!stimulus) $fatal(1,"cannot open peer stimulus");
+    read_peer_change();
     $readmemh(program_file,mem);
     $readmemh(tx_file,tx);
     trace=$fopen(trace_file,"w");
@@ -77,7 +90,11 @@ module tb_named_protocols;
       pre_pop=tx_pop;
       pre_push=rx_push;
       pre_rx=rx_push ? rx_data : 8'b0;
-      #(phase_ns) drive=stimulus[cycle];
+      #(phase_ns);
+      if (cycle==next_cycle) begin
+        drive=next_drive;
+        read_peer_change();
+      end
       #0.1;
       if ((^bus)===1'bx) $fatal(1,"pin contention at cycle %0d",cycle);
       sample={bus,pins,oe,pre_sync,peer_low,pre_pop,pre_push,pre_rx,fault,running,done};
@@ -87,6 +104,7 @@ module tb_named_protocols;
       previous=sample;
       if (!running) begin
         $fclose(trace);
+        $fclose(stimulus);
         $display("PASS tb_named_protocols cycles=%0d",cycle+1);
         $finish;
       end

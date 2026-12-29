@@ -1,5 +1,7 @@
 """Generate firmware for fixed hardware. Timing is in 40 MHz clocks."""
 
+from itertools import groupby
+
 CAN_EXAMPLE = (0x123, b"\x00\xff")
 
 
@@ -82,11 +84,17 @@ def can_rx(rate, identifier, payload):
     period, sample = can_timing(rate)
     code = ["; CAN exact-frame receiver. TXD0/RXD1. Status: 0 accepted, 1 mismatch.",
             "PINS 1, 1, 1", "WAIT FALL, 1, 400000"]
-    for index, bit in enumerate(bits):
-        # WAIT saw the already synchronized falling edge. Subsequent sample
-        # instructions see that same synchronizer delay, so it cancels here.
-        code += [f"WAIT_AT {period if index else sample-2}",
-                 f"JMP PIN{'LOW' if bit else 'HIGH'}, 1, mismatch"]
+    # WAIT saw the already synchronized falling edge. Subsequent sample
+    # instructions see that same synchronizer delay, so it cancels here.
+    code += [f"WAIT_AT {sample-2}", "JMP PINHIGH, 1, mismatch"]
+    for run, (bit, group) in enumerate(groupby(bits[1:])):
+        count = sum(1 for _ in group)
+        check = f"JMP PIN{'LOW' if bit else 'HIGH'}, 1, mismatch"
+        if count >= 3:
+            code += [f"LDI X, {count}", f"run_{run}:", f"WAIT_AT {period}", check,
+                     f"JMP LOOP, run_{run}"]
+        else:
+            code += [f"WAIT_AT {period}", check]*count
     # Physical edges precede the synchronized observation by two clocks.
     code += ["STAGE 1, 0, 1", f"COMMIT_AT {period-sample}",
              "STAGE 1, 1, 1", f"COMMIT_AT {period}"]
@@ -348,3 +356,12 @@ def emit_spi_devices(emit):
         emit(f"spi_device_mode{mode}", spi_device(mode), owner=4, open_drain=0,
              tx_bytes=1, rx_bytes=1, protocol=f"SPI device mode {mode}, MSB first",
              tx_example=[0x69])
+
+
+
+def emit_named(emit):
+    emit_can(emit)
+    emit_swd(emit)
+    emit_jtag(emit)
+    emit_ps2(emit)
+    emit_spi_devices(emit)

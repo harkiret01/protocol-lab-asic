@@ -15,96 +15,63 @@ WAIT_AT 320
 JMP PINHIGH, 1, mismatch
 WAIT_AT 320
 JMP PINLOW, 1, mismatch
+LDI X, 3
+run_4:
 WAIT_AT 320
 JMP PINHIGH, 1, mismatch
-WAIT_AT 320
-JMP PINHIGH, 1, mismatch
-WAIT_AT 320
-JMP PINHIGH, 1, mismatch
+JMP LOOP, run_4
 WAIT_AT 320
 JMP PINLOW, 1, mismatch
 WAIT_AT 320
 JMP PINLOW, 1, mismatch
+LDI X, 5
+run_6:
 WAIT_AT 320
 JMP PINHIGH, 1, mismatch
-WAIT_AT 320
-JMP PINHIGH, 1, mismatch
-WAIT_AT 320
-JMP PINHIGH, 1, mismatch
-WAIT_AT 320
-JMP PINHIGH, 1, mismatch
-WAIT_AT 320
-JMP PINHIGH, 1, mismatch
+JMP LOOP, run_6
 WAIT_AT 320
 JMP PINLOW, 1, mismatch
 WAIT_AT 320
 JMP PINLOW, 1, mismatch
+LDI X, 5
+run_8:
 WAIT_AT 320
 JMP PINHIGH, 1, mismatch
-WAIT_AT 320
-JMP PINHIGH, 1, mismatch
-WAIT_AT 320
-JMP PINHIGH, 1, mismatch
-WAIT_AT 320
-JMP PINHIGH, 1, mismatch
-WAIT_AT 320
-JMP PINHIGH, 1, mismatch
+JMP LOOP, run_8
 WAIT_AT 320
 JMP PINLOW, 1, mismatch
+LDI X, 4
+run_10:
 WAIT_AT 320
 JMP PINHIGH, 1, mismatch
+JMP LOOP, run_10
+LDI X, 5
+run_11:
+WAIT_AT 320
+JMP PINLOW, 1, mismatch
+JMP LOOP, run_11
 WAIT_AT 320
 JMP PINHIGH, 1, mismatch
+LDI X, 5
+run_13:
+WAIT_AT 320
+JMP PINLOW, 1, mismatch
+JMP LOOP, run_13
+LDI X, 4
+run_14:
 WAIT_AT 320
 JMP PINHIGH, 1, mismatch
+JMP LOOP, run_14
+LDI X, 5
+run_15:
+WAIT_AT 320
+JMP PINLOW, 1, mismatch
+JMP LOOP, run_15
+LDI X, 3
+run_16:
 WAIT_AT 320
 JMP PINHIGH, 1, mismatch
-WAIT_AT 320
-JMP PINLOW, 1, mismatch
-WAIT_AT 320
-JMP PINLOW, 1, mismatch
-WAIT_AT 320
-JMP PINLOW, 1, mismatch
-WAIT_AT 320
-JMP PINLOW, 1, mismatch
-WAIT_AT 320
-JMP PINLOW, 1, mismatch
-WAIT_AT 320
-JMP PINHIGH, 1, mismatch
-WAIT_AT 320
-JMP PINLOW, 1, mismatch
-WAIT_AT 320
-JMP PINLOW, 1, mismatch
-WAIT_AT 320
-JMP PINLOW, 1, mismatch
-WAIT_AT 320
-JMP PINLOW, 1, mismatch
-WAIT_AT 320
-JMP PINLOW, 1, mismatch
-WAIT_AT 320
-JMP PINHIGH, 1, mismatch
-WAIT_AT 320
-JMP PINHIGH, 1, mismatch
-WAIT_AT 320
-JMP PINHIGH, 1, mismatch
-WAIT_AT 320
-JMP PINHIGH, 1, mismatch
-WAIT_AT 320
-JMP PINLOW, 1, mismatch
-WAIT_AT 320
-JMP PINLOW, 1, mismatch
-WAIT_AT 320
-JMP PINLOW, 1, mismatch
-WAIT_AT 320
-JMP PINLOW, 1, mismatch
-WAIT_AT 320
-JMP PINLOW, 1, mismatch
-WAIT_AT 320
-JMP PINHIGH, 1, mismatch
-WAIT_AT 320
-JMP PINHIGH, 1, mismatch
-WAIT_AT 320
-JMP PINHIGH, 1, mismatch
+JMP LOOP, run_16
 WAIT_AT 320
 JMP PINLOW, 1, mismatch
 WAIT_AT 320

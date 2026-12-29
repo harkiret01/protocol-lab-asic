@@ -443,17 +443,9 @@ def main():
     for rate in (100_000,400_000): i2c(rate)
     # The archived 64-word fixture build predates the 118-word NEC program.
     if PROGRAM_AW >= 8:
-        from named_programs import emit_can
-        emit_can(emit)
-        from named_programs import emit_swd
-        emit_swd(emit)
-        from named_programs import emit_jtag
-        emit_jtag(emit)
-        from named_programs import emit_ps2
-        emit_ps2(emit)
-        from named_programs import emit_spi_devices
-        emit_spi_devices(emit)
         from extra_programs import emit_extras
+        from named_programs import emit_named
+        emit_named(emit)
         emit_extras(emit)
     if PROGRAM_AW >= 7:
         protocol_extensions()

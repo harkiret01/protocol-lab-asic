@@ -8,6 +8,7 @@ from dataclasses import dataclass, replace
 from hashlib import sha256
 import json
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 
@@ -47,11 +48,12 @@ def can_cases():
             program = f"can_{'rx_match' if role == 'rx' else role}_{rate//1000}k"
             for index, (identifier, payload) in enumerate(examples):
                 source = generator(rate, identifier, payload)
-                modes = ("ack", "no_ack") if role == "tx" else ("valid", "corrupt")
+                modes = ("ack", "no_ack") if role == "tx" else ("valid", "corrupt_crc", "corrupt_delimiter")
                 if role == "tx" and index == 0:
                     modes += ("lost",)
                 for scenario in modes:
-                    for skew in ((0, 2) if role == "tx" else (0, 1)):
+                    late = (40_000_000 // rate) * 3 // 4 - 3
+                    for skew in ((0, 2, late) if role == "tx" else (0, 1)):
                         def peer(r=rate, i=identifier, p=payload, d=role, s=scenario, k=skew):
                             return named_can.Peer(r, i, p, d, s, k)
 
@@ -73,6 +75,10 @@ def can_cases():
                                 rejection = "CAN arbitration release"
                             yield replace(case, name=name+"_defect", source=bad, reject=rejection,
                                           match_artifacts=False)
+                            if scenario == "ack":
+                                yield replace(case, name=name+"_bad_crc",
+                                              source=source.replace("LDI OSR, 160", "LDI OSR, 32", 1),
+                                              reject="CAN CRC", match_artifacts=False)
 
 
 def swd_cases():
@@ -208,8 +214,9 @@ def spi_cases():
         # tested subclock offsets share the same synchronized cycle class.
         for mosi, miso in ((0x96, 0x69), (0, 255), (255, 0), (0x81, 0x7e)):
             for start in range(16, 20):
-                for phase in (1, 24):
-                    for half in (5, 6):
+                for half in (5, 6):
+                    offsets = range(1, 25) if mosi == 0x96 and half == 5 else (1, 24)
+                    for phase in offsets:
                         def peer(m=mode, value=mosi, s=start, h=half):
                             return named_spi.controller(m, value, s, h)
 
@@ -235,6 +242,7 @@ def spi_cases():
 
 def model_samples(case, words, l1):
     machine = Machine(words, owner=case.owner, open_drain=case.open_drain, l1=l1)
+    require(len(case.tx) <= 8, f"{case.name}: fixture TX FIFO exceeds hardware capacity")
     machine.tx.extend(case.tx)
     peer = case.peer()
     bus = sync1 = sync2 = case.bias
@@ -283,7 +291,13 @@ def rtl_samples(case, words, drives, l1, args):
 
     program = hexfile("program", words+[0]*(256-len(words)), 8)
     tx = hexfile("tx", list(case.tx)+[0]*(8-len(case.tx)), 2)
-    stimulus = hexfile("peer", drives, 4)
+    stimulus = (args.build_dir / f"{case.name}-{int(l1)}-peer.txt").resolve()
+    with stimulus.open("w") as handle:
+        previous = 0
+        for cycle, drive in enumerate(drives):
+            if drive != previous:
+                handle.write(f"{cycle} {drive:04x}\n")
+                previous = drive
     trace = (args.build_dir / f"{case.name}-{int(l1)}.csv").resolve()
     argv = [args.vvp, str(args.rtl.resolve()), f"+PROGRAM={program}", f"+TX={tx}",
             f"+PEER={stimulus}", f"+TRACE={trace}", f"+LIMIT={len(drives)}",
@@ -309,13 +323,28 @@ def cases():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--build-dir", type=Path, default=ROOT / "build" / "named-protocols")
-    parser.add_argument("--rtl", type=Path)
+    rtl = parser.add_mutually_exclusive_group()
+    rtl.add_argument("--rtl", type=Path, help="use an already compiled tb_named_protocols")
+    rtl.add_argument("--run-rtl", action="store_true", help="compile and run RTL with Icarus")
+    parser.add_argument("--iverilog", default="iverilog")
     parser.add_argument("--vvp", default="vvp")
     parser.add_argument("--case", help="case name prefix")
     args = parser.parse_args()
     args.build_dir.mkdir(parents=True, exist_ok=True)
+    compile_command = None
+    if args.run_rtl:
+        if not shutil.which(args.iverilog) or not shutil.which(args.vvp):
+            parser.error("--run-rtl needs iverilog and vvp on PATH or explicit tool paths")
+        args.rtl = (args.build_dir / "named-protocols.vvp").resolve()
+        compile_command = [args.iverilog, "-g2012", "-Wall", "-s", "tb_named_protocols",
+                           "-o", str(args.rtl), "src/pl_engine.v", "verification/tb_named_protocols.sv"]
+        subprocess.run(compile_command, cwd=ROOT, check=True, timeout=60)
     report = {"level": "engine RTL and model" if args.rtl else "ISA model",
-              "clock_hz": 40_000_000, "python": sys.version.split()[0], "cases": []}
+              "clock_hz": 40_000_000, "shifter": False, "python": sys.version.split()[0], "cases": []}
+    if compile_command:
+        report["iverilog_command"] = compile_command
+        version = subprocess.run([args.iverilog, "-V"], capture_output=True, text=True, check=True)
+        report["iverilog"] = (version.stdout or version.stderr).splitlines()[0]
     if args.rtl:
         report["rtl_binary_sha256"] = sha256(args.rtl.read_bytes()).hexdigest()
         version = subprocess.run([args.vvp, "-V"], capture_output=True, text=True, check=True)
@@ -324,7 +353,7 @@ def main():
              ROOT / "verification/tb_named_protocols.sv", ROOT / "verification/firmware_protocols.py",
              ROOT / "tools/named_programs.py", ROOT / "tools/extra_programs.py",
              ROOT / "verification/extra_cases.py", ROOT / "tools/plmodel.py",
-             ROOT / "tools/plasm.py", ROOT / "src/pl_engine.v"]
+             ROOT / "tools/plasm.py", ROOT / "src/pl_engine.v", ROOT / "docs/architecture.md"]
     report["sources_sha256"] = {str(path.resolve().relative_to(ROOT)): sha256(path.read_bytes()).hexdigest()
                                 for path in paths}
     for case in cases():
@@ -344,8 +373,12 @@ def main():
             if args.rtl:
                 actual = rtl_samples(case, words, drives, l1, args)
                 check(case, actual)
-                require(not compare_rows(actual, rows), f"{case.name} L1={l1}: RTL/model difference")
-            report["cases"].append({"case": case.name, "l1": l1, "words": len(words),
+                differences = compare_rows(actual, rows)
+                require(not differences, f"{case.name} L1={l1}: RTL/model differences {differences}")
+            report["cases"].append({"case": case.name, "program": case.program,
+                                    "l1": l1, "words": len(words), "tx_fifo": list(case.tx),
+                                    "owner": case.owner, "open_drain": case.open_drain,
+                                    "bias": case.bias, "peer_phase_ns": case.phase_ns,
                                     "word_sha256": sha256(b"".join(w.to_bytes(4, "big") for w in words)).hexdigest(),
                                     "cycles": len(drives), "result": result})
             print(f"PASS {case.name} L1={int(l1)}: {result}", flush=True)

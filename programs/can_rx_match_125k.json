@@ -1,6 +1,15 @@
 {
   "symbols": {
-    "mismatch": 136
+    "run_4": 17,
+    "run_6": 25,
+    "run_8": 33,
+    "run_10": 39,
+    "run_11": 43,
+    "run_13": 49,
+    "run_14": 53,
+    "run_15": 57,
+    "run_16": 61,
+    "mismatch": 94
   },
   "listing": [
     {
@@ -23,7 +32,7 @@
     },
     {
       "address": 3,
-      "word": "53200088",
+      "word": "5320005e",
       "line": 5,
       "source": "JMP PINHIGH, 1, mismatch"
     },
@@ -35,7 +44,7 @@
     },
     {
       "address": 5,
-      "word": "53200088",
+      "word": "5320005e",
       "line": 7,
       "source": "JMP PINHIGH, 1, mismatch"
     },
@@ -47,7 +56,7 @@
     },
     {
       "address": 7,
-      "word": "53200088",
+      "word": "5320005e",
       "line": 9,
       "source": "JMP PINHIGH, 1, mismatch"
     },
@@ -59,7 +68,7 @@
     },
     {
       "address": 9,
-      "word": "52200088",
+      "word": "5220005e",
       "line": 11,
       "source": "JMP PINLOW, 1, mismatch"
     },
@@ -71,7 +80,7 @@
     },
     {
       "address": 11,
-      "word": "53200088",
+      "word": "5320005e",
       "line": 13,
       "source": "JMP PINHIGH, 1, mismatch"
     },
@@ -83,7 +92,7 @@
     },
     {
       "address": 13,
-      "word": "53200088",
+      "word": "5320005e",
       "line": 15,
       "source": "JMP PINHIGH, 1, mismatch"
     },
@@ -95,750 +104,498 @@
     },
     {
       "address": 15,
-      "word": "52200088",
+      "word": "5220005e",
       "line": 17,
       "source": "JMP PINLOW, 1, mismatch"
     },
     {
       "address": 16,
-      "word": "b0000140",
+      "word": "21000003",
       "line": 18,
-      "source": "WAIT_AT 320"
+      "source": "LDI X, 3"
     },
     {
       "address": 17,
-      "word": "53200088",
-      "line": 19,
-      "source": "JMP PINHIGH, 1, mismatch"
-    },
-    {
-      "address": 18,
       "word": "b0000140",
       "line": 20,
       "source": "WAIT_AT 320"
     },
     {
-      "address": 19,
-      "word": "53200088",
+      "address": 18,
+      "word": "5320005e",
       "line": 21,
       "source": "JMP PINHIGH, 1, mismatch"
     },
     {
+      "address": 19,
+      "word": "51000011",
+      "line": 22,
+      "source": "JMP LOOP, run_4"
+    },
+    {
       "address": 20,
       "word": "b0000140",
-      "line": 22,
+      "line": 23,
       "source": "WAIT_AT 320"
     },
     {
       "address": 21,
-      "word": "53200088",
-      "line": 23,
-      "source": "JMP PINHIGH, 1, mismatch"
+      "word": "5220005e",
+      "line": 24,
+      "source": "JMP PINLOW, 1, mismatch"
     },
     {
       "address": 22,
       "word": "b0000140",
-      "line": 24,
+      "line": 25,
       "source": "WAIT_AT 320"
     },
     {
       "address": 23,
-      "word": "52200088",
-      "line": 25,
+      "word": "5220005e",
+      "line": 26,
       "source": "JMP PINLOW, 1, mismatch"
     },
     {
       "address": 24,
-      "word": "b0000140",
-      "line": 26,
-      "source": "WAIT_AT 320"
+      "word": "21000005",
+      "line": 27,
+      "source": "LDI X, 5"
     },
     {
       "address": 25,
-      "word": "52200088",
-      "line": 27,
-      "source": "JMP PINLOW, 1, mismatch"
+      "word": "b0000140",
+      "line": 29,
+      "source": "WAIT_AT 320"
     },
     {
       "address": 26,
-      "word": "b0000140",
-      "line": 28,
-      "source": "WAIT_AT 320"
+      "word": "5320005e",
+      "line": 30,
+      "source": "JMP PINHIGH, 1, mismatch"
     },
     {
       "address": 27,
-      "word": "53200088",
-      "line": 29,
-      "source": "JMP PINHIGH, 1, mismatch"
+      "word": "51000019",
+      "line": 31,
+      "source": "JMP LOOP, run_6"
     },
     {
       "address": 28,
-      "word": "b0000140",
-      "line": 30,
-      "source": "WAIT_AT 320"
-    },
-    {
-      "address": 29,
-      "word": "53200088",
-      "line": 31,
-      "source": "JMP PINHIGH, 1, mismatch"
-    },
-    {
-      "address": 30,
       "word": "b0000140",
       "line": 32,
       "source": "WAIT_AT 320"
     },
     {
-      "address": 31,
-      "word": "53200088",
+      "address": 29,
+      "word": "5220005e",
       "line": 33,
-      "source": "JMP PINHIGH, 1, mismatch"
+      "source": "JMP PINLOW, 1, mismatch"
     },
     {
-      "address": 32,
+      "address": 30,
       "word": "b0000140",
       "line": 34,
       "source": "WAIT_AT 320"
     },
     {
-      "address": 33,
-      "word": "53200088",
+      "address": 31,
+      "word": "5220005e",
       "line": 35,
-      "source": "JMP PINHIGH, 1, mismatch"
+      "source": "JMP PINLOW, 1, mismatch"
     },
     {
-      "address": 34,
-      "word": "b0000140",
+      "address": 32,
+      "word": "21000005",
       "line": 36,
-      "source": "WAIT_AT 320"
+      "source": "LDI X, 5"
     },
     {
-      "address": 35,
-      "word": "53200088",
-      "line": 37,
-      "source": "JMP PINHIGH, 1, mismatch"
-    },
-    {
-      "address": 36,
+      "address": 33,
       "word": "b0000140",
       "line": 38,
       "source": "WAIT_AT 320"
     },
     {
-      "address": 37,
-      "word": "52200088",
+      "address": 34,
+      "word": "5320005e",
       "line": 39,
+      "source": "JMP PINHIGH, 1, mismatch"
+    },
+    {
+      "address": 35,
+      "word": "51000021",
+      "line": 40,
+      "source": "JMP LOOP, run_8"
+    },
+    {
+      "address": 36,
+      "word": "b0000140",
+      "line": 41,
+      "source": "WAIT_AT 320"
+    },
+    {
+      "address": 37,
+      "word": "5220005e",
+      "line": 42,
       "source": "JMP PINLOW, 1, mismatch"
     },
     {
       "address": 38,
-      "word": "b0000140",
-      "line": 40,
-      "source": "WAIT_AT 320"
+      "word": "21000004",
+      "line": 43,
+      "source": "LDI X, 4"
     },
     {
       "address": 39,
-      "word": "52200088",
-      "line": 41,
-      "source": "JMP PINLOW, 1, mismatch"
+      "word": "b0000140",
+      "line": 45,
+      "source": "WAIT_AT 320"
     },
     {
       "address": 40,
-      "word": "b0000140",
-      "line": 42,
-      "source": "WAIT_AT 320"
+      "word": "5320005e",
+      "line": 46,
+      "source": "JMP PINHIGH, 1, mismatch"
     },
     {
       "address": 41,
-      "word": "53200088",
-      "line": 43,
-      "source": "JMP PINHIGH, 1, mismatch"
+      "word": "51000027",
+      "line": 47,
+      "source": "JMP LOOP, run_10"
     },
     {
       "address": 42,
-      "word": "b0000140",
-      "line": 44,
-      "source": "WAIT_AT 320"
+      "word": "21000005",
+      "line": 48,
+      "source": "LDI X, 5"
     },
     {
       "address": 43,
-      "word": "53200088",
-      "line": 45,
-      "source": "JMP PINHIGH, 1, mismatch"
-    },
-    {
-      "address": 44,
-      "word": "b0000140",
-      "line": 46,
-      "source": "WAIT_AT 320"
-    },
-    {
-      "address": 45,
-      "word": "53200088",
-      "line": 47,
-      "source": "JMP PINHIGH, 1, mismatch"
-    },
-    {
-      "address": 46,
-      "word": "b0000140",
-      "line": 48,
-      "source": "WAIT_AT 320"
-    },
-    {
-      "address": 47,
-      "word": "53200088",
-      "line": 49,
-      "source": "JMP PINHIGH, 1, mismatch"
-    },
-    {
-      "address": 48,
       "word": "b0000140",
       "line": 50,
       "source": "WAIT_AT 320"
     },
     {
-      "address": 49,
-      "word": "53200088",
+      "address": 44,
+      "word": "5220005e",
       "line": 51,
-      "source": "JMP PINHIGH, 1, mismatch"
-    },
-    {
-      "address": 50,
-      "word": "b0000140",
-      "line": 52,
-      "source": "WAIT_AT 320"
-    },
-    {
-      "address": 51,
-      "word": "52200088",
-      "line": 53,
       "source": "JMP PINLOW, 1, mismatch"
     },
     {
-      "address": 52,
+      "address": 45,
+      "word": "5100002b",
+      "line": 52,
+      "source": "JMP LOOP, run_11"
+    },
+    {
+      "address": 46,
       "word": "b0000140",
-      "line": 54,
+      "line": 53,
       "source": "WAIT_AT 320"
+    },
+    {
+      "address": 47,
+      "word": "5320005e",
+      "line": 54,
+      "source": "JMP PINHIGH, 1, mismatch"
+    },
+    {
+      "address": 48,
+      "word": "21000005",
+      "line": 55,
+      "source": "LDI X, 5"
+    },
+    {
+      "address": 49,
+      "word": "b0000140",
+      "line": 57,
+      "source": "WAIT_AT 320"
+    },
+    {
+      "address": 50,
+      "word": "5220005e",
+      "line": 58,
+      "source": "JMP PINLOW, 1, mismatch"
+    },
+    {
+      "address": 51,
+      "word": "51000031",
+      "line": 59,
+      "source": "JMP LOOP, run_13"
+    },
+    {
+      "address": 52,
+      "word": "21000004",
+      "line": 60,
+      "source": "LDI X, 4"
     },
     {
       "address": 53,
-      "word": "53200088",
-      "line": 55,
-      "source": "JMP PINHIGH, 1, mismatch"
-    },
-    {
-      "address": 54,
-      "word": "b0000140",
-      "line": 56,
-      "source": "WAIT_AT 320"
-    },
-    {
-      "address": 55,
-      "word": "53200088",
-      "line": 57,
-      "source": "JMP PINHIGH, 1, mismatch"
-    },
-    {
-      "address": 56,
-      "word": "b0000140",
-      "line": 58,
-      "source": "WAIT_AT 320"
-    },
-    {
-      "address": 57,
-      "word": "53200088",
-      "line": 59,
-      "source": "JMP PINHIGH, 1, mismatch"
-    },
-    {
-      "address": 58,
-      "word": "b0000140",
-      "line": 60,
-      "source": "WAIT_AT 320"
-    },
-    {
-      "address": 59,
-      "word": "53200088",
-      "line": 61,
-      "source": "JMP PINHIGH, 1, mismatch"
-    },
-    {
-      "address": 60,
       "word": "b0000140",
       "line": 62,
       "source": "WAIT_AT 320"
     },
     {
-      "address": 61,
-      "word": "52200088",
+      "address": 54,
+      "word": "5320005e",
       "line": 63,
-      "source": "JMP PINLOW, 1, mismatch"
+      "source": "JMP PINHIGH, 1, mismatch"
     },
     {
-      "address": 62,
-      "word": "b0000140",
+      "address": 55,
+      "word": "51000035",
       "line": 64,
-      "source": "WAIT_AT 320"
+      "source": "JMP LOOP, run_14"
     },
     {
-      "address": 63,
-      "word": "52200088",
+      "address": 56,
+      "word": "21000005",
       "line": 65,
-      "source": "JMP PINLOW, 1, mismatch"
+      "source": "LDI X, 5"
     },
     {
-      "address": 64,
+      "address": 57,
       "word": "b0000140",
-      "line": 66,
-      "source": "WAIT_AT 320"
-    },
-    {
-      "address": 65,
-      "word": "52200088",
       "line": 67,
-      "source": "JMP PINLOW, 1, mismatch"
+      "source": "WAIT_AT 320"
     },
     {
-      "address": 66,
-      "word": "b0000140",
+      "address": 58,
+      "word": "5220005e",
       "line": 68,
-      "source": "WAIT_AT 320"
+      "source": "JMP PINLOW, 1, mismatch"
     },
     {
-      "address": 67,
-      "word": "52200088",
+      "address": 59,
+      "word": "51000039",
       "line": 69,
-      "source": "JMP PINLOW, 1, mismatch"
+      "source": "JMP LOOP, run_15"
     },
     {
-      "address": 68,
-      "word": "b0000140",
+      "address": 60,
+      "word": "21000003",
       "line": 70,
-      "source": "WAIT_AT 320"
+      "source": "LDI X, 3"
     },
     {
-      "address": 69,
-      "word": "52200088",
-      "line": 71,
-      "source": "JMP PINLOW, 1, mismatch"
-    },
-    {
-      "address": 70,
+      "address": 61,
       "word": "b0000140",
       "line": 72,
       "source": "WAIT_AT 320"
     },
     {
-      "address": 71,
-      "word": "53200088",
+      "address": 62,
+      "word": "5320005e",
       "line": 73,
       "source": "JMP PINHIGH, 1, mismatch"
     },
     {
-      "address": 72,
-      "word": "b0000140",
+      "address": 63,
+      "word": "5100003d",
       "line": 74,
+      "source": "JMP LOOP, run_16"
+    },
+    {
+      "address": 64,
+      "word": "b0000140",
+      "line": 75,
       "source": "WAIT_AT 320"
+    },
+    {
+      "address": 65,
+      "word": "5220005e",
+      "line": 76,
+      "source": "JMP PINLOW, 1, mismatch"
+    },
+    {
+      "address": 66,
+      "word": "b0000140",
+      "line": 77,
+      "source": "WAIT_AT 320"
+    },
+    {
+      "address": 67,
+      "word": "5220005e",
+      "line": 78,
+      "source": "JMP PINLOW, 1, mismatch"
+    },
+    {
+      "address": 68,
+      "word": "b0000140",
+      "line": 79,
+      "source": "WAIT_AT 320"
+    },
+    {
+      "address": 69,
+      "word": "5320005e",
+      "line": 80,
+      "source": "JMP PINHIGH, 1, mismatch"
+    },
+    {
+      "address": 70,
+      "word": "b0000140",
+      "line": 81,
+      "source": "WAIT_AT 320"
+    },
+    {
+      "address": 71,
+      "word": "5220005e",
+      "line": 82,
+      "source": "JMP PINLOW, 1, mismatch"
+    },
+    {
+      "address": 72,
+      "word": "c0010001",
+      "line": 83,
+      "source": "STAGE 1, 0, 1"
     },
     {
       "address": 73,
-      "word": "52200088",
-      "line": 75,
-      "source": "JMP PINLOW, 1, mismatch"
+      "word": "d0000050",
+      "line": 84,
+      "source": "COMMIT_AT 80"
     },
     {
       "address": 74,
-      "word": "b0000140",
-      "line": 76,
-      "source": "WAIT_AT 320"
+      "word": "c0010101",
+      "line": 85,
+      "source": "STAGE 1, 1, 1"
     },
     {
       "address": 75,
-      "word": "52200088",
-      "line": 77,
-      "source": "JMP PINLOW, 1, mismatch"
+      "word": "d0000140",
+      "line": 86,
+      "source": "COMMIT_AT 320"
     },
     {
       "address": 76,
-      "word": "b0000140",
-      "line": 78,
-      "source": "WAIT_AT 320"
+      "word": "b00000f0",
+      "line": 87,
+      "source": "WAIT_AT 240"
     },
     {
       "address": 77,
-      "word": "52200088",
-      "line": 79,
+      "word": "5220005e",
+      "line": 88,
       "source": "JMP PINLOW, 1, mismatch"
     },
     {
       "address": 78,
       "word": "b0000140",
-      "line": 80,
+      "line": 89,
       "source": "WAIT_AT 320"
     },
     {
       "address": 79,
-      "word": "52200088",
-      "line": 81,
+      "word": "5220005e",
+      "line": 90,
       "source": "JMP PINLOW, 1, mismatch"
     },
     {
       "address": 80,
       "word": "b0000140",
-      "line": 82,
+      "line": 91,
       "source": "WAIT_AT 320"
     },
     {
       "address": 81,
-      "word": "52200088",
-      "line": 83,
+      "word": "5220005e",
+      "line": 92,
       "source": "JMP PINLOW, 1, mismatch"
     },
     {
       "address": 82,
       "word": "b0000140",
-      "line": 84,
+      "line": 93,
       "source": "WAIT_AT 320"
     },
     {
       "address": 83,
-      "word": "53200088",
-      "line": 85,
-      "source": "JMP PINHIGH, 1, mismatch"
+      "word": "5220005e",
+      "line": 94,
+      "source": "JMP PINLOW, 1, mismatch"
     },
     {
       "address": 84,
       "word": "b0000140",
-      "line": 86,
+      "line": 95,
       "source": "WAIT_AT 320"
     },
     {
       "address": 85,
-      "word": "53200088",
-      "line": 87,
-      "source": "JMP PINHIGH, 1, mismatch"
+      "word": "5220005e",
+      "line": 96,
+      "source": "JMP PINLOW, 1, mismatch"
     },
     {
       "address": 86,
       "word": "b0000140",
-      "line": 88,
+      "line": 97,
       "source": "WAIT_AT 320"
     },
     {
       "address": 87,
-      "word": "53200088",
-      "line": 89,
-      "source": "JMP PINHIGH, 1, mismatch"
+      "word": "5220005e",
+      "line": 98,
+      "source": "JMP PINLOW, 1, mismatch"
     },
     {
       "address": 88,
       "word": "b0000140",
-      "line": 90,
+      "line": 99,
       "source": "WAIT_AT 320"
     },
     {
       "address": 89,
-      "word": "53200088",
-      "line": 91,
-      "source": "JMP PINHIGH, 1, mismatch"
+      "word": "5220005e",
+      "line": 100,
+      "source": "JMP PINLOW, 1, mismatch"
     },
     {
       "address": 90,
       "word": "b0000140",
-      "line": 92,
+      "line": 101,
       "source": "WAIT_AT 320"
     },
     {
       "address": 91,
-      "word": "52200088",
-      "line": 93,
+      "word": "5220005e",
+      "line": 102,
       "source": "JMP PINLOW, 1, mismatch"
     },
     {
       "address": 92,
-      "word": "b0000140",
-      "line": 94,
-      "source": "WAIT_AT 320"
+      "word": "80000000",
+      "line": 103,
+      "source": "PUSH"
     },
     {
       "address": 93,
-      "word": "52200088",
-      "line": 95,
-      "source": "JMP PINLOW, 1, mismatch"
+      "word": "00000000",
+      "line": 104,
+      "source": "HALT"
     },
     {
       "address": 94,
-      "word": "b0000140",
-      "line": 96,
-      "source": "WAIT_AT 320"
-    },
-    {
-      "address": 95,
-      "word": "52200088",
-      "line": 97,
-      "source": "JMP PINLOW, 1, mismatch"
-    },
-    {
-      "address": 96,
-      "word": "b0000140",
-      "line": 98,
-      "source": "WAIT_AT 320"
-    },
-    {
-      "address": 97,
-      "word": "52200088",
-      "line": 99,
-      "source": "JMP PINLOW, 1, mismatch"
-    },
-    {
-      "address": 98,
-      "word": "b0000140",
-      "line": 100,
-      "source": "WAIT_AT 320"
-    },
-    {
-      "address": 99,
-      "word": "52200088",
-      "line": 101,
-      "source": "JMP PINLOW, 1, mismatch"
-    },
-    {
-      "address": 100,
-      "word": "b0000140",
-      "line": 102,
-      "source": "WAIT_AT 320"
-    },
-    {
-      "address": 101,
-      "word": "53200088",
-      "line": 103,
-      "source": "JMP PINHIGH, 1, mismatch"
-    },
-    {
-      "address": 102,
-      "word": "b0000140",
-      "line": 104,
-      "source": "WAIT_AT 320"
-    },
-    {
-      "address": 103,
-      "word": "53200088",
-      "line": 105,
-      "source": "JMP PINHIGH, 1, mismatch"
-    },
-    {
-      "address": 104,
-      "word": "b0000140",
-      "line": 106,
-      "source": "WAIT_AT 320"
-    },
-    {
-      "address": 105,
-      "word": "53200088",
-      "line": 107,
-      "source": "JMP PINHIGH, 1, mismatch"
-    },
-    {
-      "address": 106,
-      "word": "b0000140",
-      "line": 108,
-      "source": "WAIT_AT 320"
-    },
-    {
-      "address": 107,
-      "word": "52200088",
-      "line": 109,
-      "source": "JMP PINLOW, 1, mismatch"
-    },
-    {
-      "address": 108,
-      "word": "b0000140",
-      "line": 110,
-      "source": "WAIT_AT 320"
-    },
-    {
-      "address": 109,
-      "word": "52200088",
-      "line": 111,
-      "source": "JMP PINLOW, 1, mismatch"
-    },
-    {
-      "address": 110,
-      "word": "b0000140",
-      "line": 112,
-      "source": "WAIT_AT 320"
-    },
-    {
-      "address": 111,
-      "word": "53200088",
-      "line": 113,
-      "source": "JMP PINHIGH, 1, mismatch"
-    },
-    {
-      "address": 112,
-      "word": "b0000140",
-      "line": 114,
-      "source": "WAIT_AT 320"
-    },
-    {
-      "address": 113,
-      "word": "52200088",
-      "line": 115,
-      "source": "JMP PINLOW, 1, mismatch"
-    },
-    {
-      "address": 114,
-      "word": "c0010001",
-      "line": 116,
-      "source": "STAGE 1, 0, 1"
-    },
-    {
-      "address": 115,
-      "word": "d0000050",
-      "line": 117,
-      "source": "COMMIT_AT 80"
-    },
-    {
-      "address": 116,
-      "word": "c0010101",
-      "line": 118,
-      "source": "STAGE 1, 1, 1"
-    },
-    {
-      "address": 117,
-      "word": "d0000140",
-      "line": 119,
-      "source": "COMMIT_AT 320"
-    },
-    {
-      "address": 118,
-      "word": "b00000f0",
-      "line": 120,
-      "source": "WAIT_AT 240"
-    },
-    {
-      "address": 119,
-      "word": "52200088",
-      "line": 121,
-      "source": "JMP PINLOW, 1, mismatch"
-    },
-    {
-      "address": 120,
-      "word": "b0000140",
-      "line": 122,
-      "source": "WAIT_AT 320"
-    },
-    {
-      "address": 121,
-      "word": "52200088",
-      "line": 123,
-      "source": "JMP PINLOW, 1, mismatch"
-    },
-    {
-      "address": 122,
-      "word": "b0000140",
-      "line": 124,
-      "source": "WAIT_AT 320"
-    },
-    {
-      "address": 123,
-      "word": "52200088",
-      "line": 125,
-      "source": "JMP PINLOW, 1, mismatch"
-    },
-    {
-      "address": 124,
-      "word": "b0000140",
-      "line": 126,
-      "source": "WAIT_AT 320"
-    },
-    {
-      "address": 125,
-      "word": "52200088",
-      "line": 127,
-      "source": "JMP PINLOW, 1, mismatch"
-    },
-    {
-      "address": 126,
-      "word": "b0000140",
-      "line": 128,
-      "source": "WAIT_AT 320"
-    },
-    {
-      "address": 127,
-      "word": "52200088",
-      "line": 129,
-      "source": "JMP PINLOW, 1, mismatch"
-    },
-    {
-      "address": 128,
-      "word": "b0000140",
-      "line": 130,
-      "source": "WAIT_AT 320"
-    },
-    {
-      "address": 129,
-      "word": "52200088",
-      "line": 131,
-      "source": "JMP PINLOW, 1, mismatch"
-    },
-    {
-      "address": 130,
-      "word": "b0000140",
-      "line": 132,
-      "source": "WAIT_AT 320"
-    },
-    {
-      "address": 131,
-      "word": "52200088",
-      "line": 133,
-      "source": "JMP PINLOW, 1, mismatch"
-    },
-    {
-      "address": 132,
-      "word": "b0000140",
-      "line": 134,
-      "source": "WAIT_AT 320"
-    },
-    {
-      "address": 133,
-      "word": "52200088",
-      "line": 135,
-      "source": "JMP PINLOW, 1, mismatch"
-    },
-    {
-      "address": 134,
-      "word": "80000000",
-      "line": 136,
-      "source": "PUSH"
-    },
-    {
-      "address": 135,
-      "word": "00000000",
-      "line": 137,
-      "source": "HALT"
-    },
-    {
-      "address": 136,
       "word": "22000001",
-      "line": 139,
+      "line": 106,
       "source": "LDI ISR, 1"
     },
     {
-      "address": 137,
+      "address": 95,
       "word": "80000000",
-      "line": 140,
+      "line": 107,
       "source": "PUSH"
     },
     {
-      "address": 138,
+      "address": 96,
       "word": "00000000",
-      "line": 141,
+      "line": 108,
       "source": "HALT"
     }
   ],
-  "words": 139,
+  "words": 97,
   "address_width": 8,
   "owner": 1,
   "open_drain": 0,
