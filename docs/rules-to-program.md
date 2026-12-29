@@ -36,6 +36,15 @@ proof. The judge sees the pin observations and stimulus independently.
 means that finite search grid was exhausted. `UNKNOWN` records exhausted
 candidate, proof, clock, state or segmentation budgets.
 
+## Results on files it had not seen
+
+Two seeded sets of 100 random files were each run once. The first gave 40
+proved programs. After two limits of the search were fixed, the second, with
+a seed taken from the fixed commit, gave 71. Eighteen of the other 29 were a
+control that asks for a pin change on every clock. Every proved program
+decoded correctly in the ordinary model, and all 71 from the second set ran
+correctly on the engine RTL with four inputs each.
+
 ## Reproduce
 
 ```sh
@@ -60,6 +69,7 @@ parity and complement. Other files preload one to three bytes.
 
 - One push-pull protocol pin with external idle bias and visible launch.
   Branching can consume a readback pin and parity can use a second helper.
+- A byte loop is used only when the straight program would not fit.
 - 256 instruction words, eight preloaded bytes, finite frame, 40 MHz and
   legacy cadence. L1 (early fetch) and Shifter (USB and Ethernet send) are
   outside the synthesis search.

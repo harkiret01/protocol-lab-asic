@@ -1,7 +1,7 @@
 # Rules-to-program evidence
 
 All proof and concrete-model results here ran on Python 3.9.6. The held-out
-synthesis and decoder source was committed at `a9d58f685793b875fa20afdf323c01c255f66516`
+synthesis and decoder source for the first run was committed at `a9d58f685793b875fa20afdf323c01c255f66516`
 before the run. [Source and report hashes](manifest.json)
 
 ## Published profiles
@@ -64,9 +64,42 @@ python3 verification/rules_experiment.py --seed 2202 --count 100 \
   --rules-dir build/rules/heldout --output build/rules/heldout-seed-2202.jsonl
 ```
 
-## Coordinator RTL runs
+## Second held-out run, seed 3296532504
 
-PENDING. Compile the existing engine fixture at legacy cadence and use the
+The first run exposed two limits of the search, not of the judge. Proofs
+stopped at 3,000 state steps, and multi-byte frames were written out byte by
+byte until they overflowed the store. Commit `c47d181` raised the step limit
+to 60,000 and added a byte loop. The first eight hex digits of that commit are
+the seed of the second run, so the 100 new files were fixed by the code that
+had to solve them. The files come from the same random families as the first
+run. They were run once.
+
+| Family | Proved | Not proved | Cases not proved |
+|---|---:|---:|---|
+| Level cells | 15 | 1 | 092 |
+| Two-phase cells | 19 | 2 | 031, 076 |
+| Pulse | 20 | 0 | |
+| Skewed pulse | 14 | 0 | |
+| Eight bytes, four phases per bit | 3 | 8 | 011, 020, 024, 055, 067, 068, 079, 083 |
+| One-clock phases (deliberate control) | 0 | 18 | 000, 004, 014, 019, 021, 025, 032, 036, 038, 042, 045, 047, 048, 052, 064, 073, 078, 084 |
+| **Total** | **71** | **29** | all `NONE FOUND` |
+
+All 1,136 ordinary-model traces of the proved programs decoded correctly. The
+other files ran out of setup time between phases in every structure tried.
+`NONE FOUND` does not show that no program exists.
+[All 100 results](heldout-seed-3296532504.jsonl)
+
+```sh
+python3 verification/rules_experiment.py --seed 3296532504 --count 100 \
+  --rules-dir build/rules/second --output build/rules/second.jsonl
+```
+
+## Engine RTL runs
+
+The four published senders passed with four inputs each. All 71 proved programs
+of the second held-out run passed with four inputs each, 284 runs in total, and
+the repeated search matched the record. The `rules-to-program` job in the
+`firmware` workflow does both. The commands compile the existing engine fixture at legacy cadence and use the
 four stored reports. The runner compares cycle-tagged RTL and ordinary model
 observations, checks FIFO pops and HALT, independently decodes pin 0, and
 applies the existing protocol pin monitors where available. Run the existing
@@ -91,4 +124,21 @@ python3 verification/run.py --suite firmware
 
 The fixture instantiates the engine, synchronous test memory and pad
 synchronizer. Whole-chip host loading and SRAM behavior would require a
-separate top-level run. Independent review of the frozen source is pending.
+separate top-level run.
+
+The second held-out run is repeated in CI, compared with the record, and each
+proved program then runs on the same RTL with four of its inputs:
+
+```sh
+python3 verification/rules_rtl_batch.py \
+  evidence/rules-to-program/heldout-seed-3296532504.jsonl \
+  --rtl build/rules/firmware.vvp --build-dir build/rules/second
+```
+
+## Separate review of the judge
+
+The coordinator wrote a second waveform matcher that shares only the rules
+file and the ordinary model with the judge. It flipped one random bit in
+generated programs 4,577 times. The judge accepted 794 of those programs. The
+second matcher agreed with all 794 on 24 inputs each, and with all 164
+unmodified programs. This is a test, not a proof of the judge.
