@@ -2,7 +2,7 @@
 
 _Owner review draft_
 
-Protocol Lab is a reprogrammable digital protocol emulator for Tiny Tapeout’s IHP SG13CMOS5L shuttle. Two engines run independently from programs loaded over SPI. A program decides when to drive or sample a pin, how to recognize a request, and when to send a reply. UART, all four SPI modes, and I2C use the same instruction set. To test whether that instruction set could handle an unfamiliar request, a reviewer withheld a pulse-width protocol from the implementers until the RTL was frozen. A 20-word program decoded that request and sent a transformed UART reply on the frozen design in whole-chip RTL simulation.
+Protocol Lab is a reprogrammable digital protocol emulator for Tiny Tapeout’s IHP SG13CMOS5L shuttle. Two engines run independently from programs loaded over SPI. A program decides when to drive or sample a pin, how to recognize a request, and when to send a reply. UART, all four SPI modes, and I2C use the same instruction set. To test whether that instruction set could handle an unfamiliar request, a reviewer withheld a pulse-width protocol from the implementers until the RTL was frozen. A 20-word program decoded that request and sent a transformed UART reply on the earlier `rtl-freeze-1` design in whole-chip RTL simulation.
 <!-- src: README.md, .github/workflows/gds.yaml, docs/review/HELDOUT_CONTRACT.md, docs/review/FUNCTIONAL_ACCEPTANCE.md -->
 
 ## Architecture
@@ -40,12 +40,17 @@ Both engines can observe the eight shared protocol pins. Each driven pin has one
 The management port is a separate SPI mode 0 interface with dedicated CS, SCLK, MOSI and MISO pins. Each chip-select interval carries exactly 64 bits and shifts out the preceding command’s reply. The host uses this interface to load and verify code, configure pins, start and stop execution, and move data. Each engine has an eight-byte TX queue, an eight-byte timestamped RX queue and a four-record event queue. A full event queue drops new records and sets a loss flag so collecting traces cannot stall a transaction.
 <!-- src: docs/host.md, info.yaml, src/pl_host.v, src/project.v -->
 
+L1 (early fetch) overlaps the next sequential SRAM read with execution. Eligible instructions can retire one per clock. Taken branches and blocking instructions still refetch. An external-pin RTL benchmark ran in 35 clocks with L1 (early fetch) and 67 clocks with both options off. The host enables each option per stopped engine. Timing-sensitive existing programs need the [compatibility checks](../examples.md#compatibility-with-l1-early-fetch). [Benchmark and evidence](../proposals/HW_UPGRADE_PROPOSAL.md#l1-speculative-sequential-fetch)
+
+The Shifter (USB and Ethernet send) reads packed symbols from the engine's SRAM and applies pin values and drive enables at a fixed divider. Firmware supplies the symbol stream, including packet framing and checksums. Both examples support sending only.
+<!-- src: docs/architecture.md, docs/host.md, programs/usb_ls_data0_tx.plasm, programs/eth10_tx_frame.plasm -->
+
 ## The instruction set in one program
 
 Each instruction is one 32-bit word. `PINS` updates pin values and enables under a mask, while `IN` and `OUT` shift one bit and `SAMPLE` reads all eight synchronized inputs. `LDI`, `JMP`, `MOV` and `XOR` provide loops, conditional branches and simple byte transformations. `PULL` and `PUSH` move bytes between the shifters and the TX and RX queues. `DELAY` waits a relative interval, `WAIT` waits for a level or edge with a timeout, and `MARK`, `WAIT_AT`, `STAGE` and `COMMIT_AT` let firmware schedule against the counter.
 <!-- src: docs/architecture.md -->
 
-The repository’s UART transmitter drives one 8N1 frame on protocol pin 0 using one TX queue byte. Give the engine ownership of that pin and preload the byte before starting. The 12 instruction words use 347 clocks per bit, about 115.27 kbaud at the configured 40 MHz core clock.
+With both options off, the UART transmitter drives one 8N1 frame on protocol pin 0 using one TX queue byte. Give the engine ownership of that pin and preload the byte before starting. The 12 instruction words use 347 clocks per bit, about 115.27 kbaud at the configured 40 MHz core clock.
 <!-- src: programs/uart_tx.plasm, programs/uart_tx.json, docs/examples.md -->
 
 ```text
@@ -101,6 +106,8 @@ The start bit, each data bit, the stop bit and the release all occur two core cl
 | WS2812B (NeoPixel) | Two 24-bit GRB pixels: 400/800 ns highs, 850/450 ns lows, 1,250 ns cells (spec ±150 ns), then a latch low over 50 µs. 22 instruction words. | The pin monitor decodes every cell, checks each high, low and period against the datasheet windows, and rejects a 600 ns high. <!-- src: programs/ws2812b_tx.plasm, verification/firmware_protocols.py, docs/research/protocol_firmware_extensions.md --> |
 | NEC infrared | 9 ms leader mark, 4.5 ms space, 32 pulse-distance bits with inverse address and command bytes, and a stop mark, with a 38 kHz carrier on a second pin. 118 instruction words. | The monitor decodes all 32 bits, checks both inverse bytes, measures the carrier inside every mark, and rejects a 4.0 ms leader space. <!-- src: programs/nec_tx.plasm, verification/firmware_protocols.py, docs/research/protocol_firmware_extensions.md --> |
 | Manchester (IEEE 802.3) | 1 Mbit/s transmit with 500 ns half-cells and mid-bit transitions. 26 instruction words. | The monitor decodes `0x96` and `0x69` and checks every transition against the half-cell grid. It rejects a transition placed off the grid. <!-- src: programs/manchester_tx.plasm, verification/firmware_protocols.py, docs/research/protocol_firmware_extensions.md --> |
+| USB low-speed send | One DATA0 packet with a 675 ns bit cell at 40 MHz. The rate is 1.23% slow against the ±1.5% allowance. The demo board's clock accuracy is unconfirmed. | The digital pin decoder checked SYNC, PID, the payload, CRC16, three stuffed bits and end-of-packet timing. |
+| 10BASE-T send | One minimum 64-byte frame, with 50 ns Manchester half-cells. An external line driver and transformer are required. | The digital pin decoder checked preamble, start delimiter, payload, FCS and the 300 ns positive end hold. Both transmit examples ran in RTL simulation in run `50911279667`. |
 | Withheld extension | Eight pulse-width request bits on one pin, followed by request XOR `0xA5` as UART on another. | `verification/reviewer_heldout.py` and `verification/tb_heldout.sv` load and read back the image over SPI and check the external pins on the full RTL top with the IHP SRAM functional models. The archived run covers 768 replies and nine timeout cases. <!-- src: docs/review/HELDOUT_CONTRACT.md, docs/review/FUNCTIONAL_ACCEPTANCE.md, evidence/functional/heldout-complete/report.json --> |
 
 The reviewer selected the pulse-width request before freeze and shared it with the coordinator. The implementers received the contract after the `rtl-freeze-1` tag. Their program waited for each rising edge, sampled between the two legal pulse widths, and used a bounded wait to detect a stuck-high input. After eight bits it transformed the byte and ran the anchored UART transmit loop. All six RTL files used in the complete run matched the freeze tag.
@@ -108,6 +115,8 @@ The reviewer selected the pulse-width request before freeze and shared it with t
 
 The independent monitor checked every possible request byte at three launch phases, then checked missing-first-pulse, missing-next-pulse and stuck-high cases. Across the normal cases, the first UART edge arrived 38.24–62.88 core clocks after the final request edge, within the specified 20–128-clock window. The UART bit cells were exactly 80 clocks. In the timeout cases the reviewer verified fresh faults, pin release within 512 clocks and a further 1,024 clocks without a stale reply. The monitor observes external pins and retrieves status through SPI without consulting the instruction model.
 <!-- src: docs/review/HELDOUT_CONTRACT.md, docs/review/FUNCTIONAL_ACCEPTANCE.md, evidence/functional/heldout-complete/report.json -->
+
+The `rtl-freeze-2` candidate regression repeats all 777 cases in three modes, with both options off, with L1 (early fetch) on, and with the Shifter (USB and Ethernet send) on. RTL results are **PENDING**. In the cycle model, L1 (early fetch) meets the response-start and fault-release bounds but shifts the UART edges off the required 80-clock grid. [Model findings](../examples.md#compatibility-with-l1-early-fetch)
 
 ![Digital simulation trace of the pulse-width request and UART reply](../figures/heldout_response.png)
 
@@ -122,7 +131,7 @@ Write the pin and timing sequence in assembly, assemble it to instruction words,
 | Resource | Limit |
 | --- | --- |
 | Program storage | 256 words per engine, 32 bits per word. Reload while stopped. <!-- src: docs/OPERATING_ENVELOPE.md --> |
-| Timing resolution | Ordinary instructions take two core cycles, or 50 ns at the 40 MHz target. An armed wait checks every cycle, and a scheduled update can land on a single counter tick, 25 ns at that target. <!-- src: docs/OPERATING_ENVELOPE.md, docs/architecture.md --> |
+| Timing resolution | Sequential instructions normally take two clocks. Eligible successors can execute after one clock with L1 (early fetch). Armed waits check every clock and scheduled updates can land on a 25 ns tick at 40 MHz. <!-- src: docs/OPERATING_ENVELOPE.md, docs/architecture.md --> |
 | Timing horizon | The 24-bit counter wraps after about 419 ms at 40 MHz. A single scheduled interval is at most 8,388,607 clocks, about 210 ms at that target. <!-- src: docs/OPERATING_ENVELOPE.md --> |
 | Pins | Eight shared digital protocol pins, with disjoint ownership for driven pins. The management SPI uses separate pins. <!-- src: docs/OPERATING_ENVELOPE.md, docs/host.md, info.yaml --> |
 | Host service | Finite TX, RX and trace queues share the bandwidth of the 64-bit SPI frames. A sustained stream must fit the host’s drain rate. <!-- src: docs/OPERATING_ENVELOPE.md, docs/host.md --> |
@@ -141,7 +150,7 @@ The four protocols added after the freeze (1-Wire, WS2812B, NEC and Manchester) 
 <!-- src: verification/firmware_protocols.py, verification/run.py (suite firmware), harkiret01/protocol-lab-asic test run 51026436933 log (all 12 firmware cases pass, 5 of them rejections); cycle total from wandrew002/protocol-lab-asic Actions run 50154157465 test-results/build/verification/firmware/report.json -->
 <!-- src: docs/toolchain.md, verification/tb_model_trace.sv, evidence/functional/differential/report.json, docs/review/FUNCTIONAL_ACCEPTANCE.md -->
 
-**Formal checks.** The bounded FIFO proof checks occupancy, boundary behavior, data stability and watched-item ordering at depths 1, 3, 4 and 8 over 20 modeled edges with reset on the first edge. A reachability witness exercises the watched-item check. Separate temporal induction covers FIFO control and occupancy at those depths with payload data fixed to zero. The proofs apply to the stated FIFO properties.
+**Formal checks.** The bounded FIFO proof checks occupancy, boundary behavior, data stability and watched-item ordering at depths 1, 3, 4 and 8 over 20 modeled edges with reset on the first edge. A reachability witness exercises the watched-item check. Separate temporal induction covers FIFO control and occupancy at those depths with payload data fixed to zero. The proofs apply to the stated FIFO properties. The formal gate adds induction for 14 engine properties and three two-lane properties. It checks ownership, safe release, fetch validity and FIFO handshakes. Archived run `52402463937` passed on the candidate engine and top source hashes and rejected 19 engine mutants. The proof uses a 256-word engine and modeled digital inputs after reset. Full ISA behavior, progress, SRAM behavior and physical timing are outside its scope. [Formal gate report](../../evidence/functional/formal-engine/report-shifter.json)
 <!-- src: verification/README.md, verification/fifo_formal.sv, verification/fifo_control_formal.sv, evidence/functional/formal/report.json, evidence/functional/formal-control/report.json -->
 
 **Mutation tests.** The author-selected suite detected ten injected defects. The reviewer separately chose two fault concepts after the tests existed. One substituted live data for the latched trace high word and the other preserved validity bits after program invalidation. Applying the validity fault to both memory backends gave three reviewer-selected mutant instances. Each compiled and triggered a functional checker failure with an unmodified baseline that completed successfully.
@@ -152,12 +161,16 @@ The four protocols added after the freeze (1-Wire, WS2812B, NEC and Manchester) 
 
 ## Physical design status
 
-The official Tiny Tapeout GDS flow, precheck and gate-level tests pass on this repository. [Run `50982884270`](https://github.com/harkiret01/protocol-lab-asic/actions/runs/50982884270) built `main` at `3667a58` with pinned LibreLane `3.1.0.dev8`. GDS, precheck and the gate-level tests (5 of 5) passed, and its log reports routing DRC and LVS clear and no setup or hold violations in any corner. [Run `51956474663`](https://github.com/harkiret01/protocol-lab-asic/actions/runs/51956474663) checked power connectivity on that build's final database. The hardware inputs (`src/`, `info.yaml` apart from one comment line, and the GDS workflow) are identical to `signoff-fix` at `4336fe9`.
+Final hardware GDS, LEF, netlist and DEF hashes, area, setup/hold, electrical checks, routing DRC, LVS, power connectivity, precheck and gate-level results are **PENDING** review of [public GDS run `52413754861`](https://github.com/harkiret01/protocol-lab-asic/actions/runs/52413754861). Nothing has been measured on silicon.
 
-The exact figures in the table below come from the downloaded reports of an earlier build of the same hardware inputs on the mirror `wandrew002/protocol-lab-asic`: run `50132740761`, commit `debabd0`. A second mirror run, `50155339611`, reproduced them. Where a row also cites a run on this repository, that run's own log or result confirms the row.
+### Earlier design
+
+The official Tiny Tapeout GDS flow, precheck and gate-level tests passed for the earlier design. [Run `50982884270`](https://github.com/harkiret01/protocol-lab-asic/actions/runs/50982884270) built `main` at `3667a58` with pinned LibreLane `3.1.0.dev8`. GDS, precheck and the gate-level tests (5 of 5) passed, and its log reports routing DRC and LVS clear and no setup or hold violations in any corner. [Run `51956474663`](https://github.com/harkiret01/protocol-lab-asic/actions/runs/51956474663) checked power connectivity on that build's final database. The hardware inputs (`src/`, `info.yaml` apart from one comment line, and the GDS workflow) are identical to `signoff-fix` at `4336fe9`.
+
+The exact figures in the table below come from the downloaded reports of a build of the earlier design in run `50132740761` at commit `debabd0`. Run `50155339611` reproduced them. Where a row also cites a run on this repository, that run's own log or result confirms the row.
 <!-- src: https://github.com/harkiret01/protocol-lab-asic/actions/runs/50982884270 (gds, precheck and gl_test job logs), https://github.com/harkiret01/protocol-lab-asic/actions/runs/51956474663, git diff 4336fe9 3667a58 -- src info.yaml .github/workflows/gds.yaml, run 50132740761/physical-provenance/manifest.json, git diff debabd0 4336fe9 (build inputs), https://github.com/harkiret01/protocol-lab-asic/pull/1 -->
 
-| Item | Final build result |
+| Item | Earlier design result |
 | --- | --- |
 | Area / tiles | 8 × 4 tile allocation. The routed design region measures 1,225,260 µm². Reported utilization is 0.391 overall and 0.337 for standard cells. <!-- src: info.yaml, run 50132740761/GDS_logs/runs/wokwi/final/metrics.json (design__die__area and design__instance__utilization metrics) --> |
 | Clock | Post-route timing closed at 40 MHz in all three corners with a 25 ns clock constraint. <!-- src: info.yaml, run 50132740761/GDS_logs/runs/wokwi/58-openroad-stapostpnr/config.json, per-corner resolved.sdc and summary.rpt --> |
@@ -202,11 +215,17 @@ python verification/service.py
 ```
 <!-- src: docs/toolchain.md (rebuild and check), README.md (reproduce), verification/README.md -->
 
-The timing command assumes the TX byte is ready when PULL executes. The held-out run below needs the `rtl-freeze-1` tag to check the six RTL sources. The first archived attempt hit the simulator wall-time limit. The complete run used the same image and monitor with a 600-second allowance.
+The timing command assumes the TX byte is ready when PULL executes. The frozen test uses a detached checkout of `rtl-freeze-1`. The candidate regression uses the current checkout. The first archived attempt hit the simulator wall-time limit. The complete run used the same image and monitor with a 600-second allowance.
 <!-- src: docs/toolchain.md, docs/review/HELDOUT_CONTRACT.md, evidence/functional/heldout/report.json, evidence/functional/heldout-complete/report.json -->
 
 ```sh
-python verification/reviewer_heldout.py programs/pulse_uart_heldout.hex --timeout 600 --build-dir build/heldout-complete
+git worktree add --detach build/rtl-freeze-1 rtl-freeze-1
+mkdir -p build/rtl-freeze-1/build/pdk
+cp -R build/pdk/sram build/rtl-freeze-1/build/pdk/
+python verification/reviewer_heldout.py programs/pulse_uart_heldout.hex \
+  --root build/rtl-freeze-1 --timeout 600 --build-dir "$PWD/build/heldout-complete"
+python verification/candidate_heldout.py
+python verification/run.py --suite formal-engine
 python verification/formal.py
 python verification/formal_control.py
 python verification/mutate.py --timeout 300

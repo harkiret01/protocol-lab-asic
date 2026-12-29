@@ -104,8 +104,8 @@ class OneWirePeer:
                     self.phase = "write"
 
 
-def model_samples(case, words):
-    machine = Machine(words, owner=case.owner, open_drain=case.open_drain)
+def model_samples(case, words, *, l1=False):
+    machine = Machine(words, owner=case.owner, open_drain=case.open_drain, l1=l1)
     machine.tx.extend(case.tx)
     peer = OneWirePeer(*case.presence, case.slave_byte) if case.presence[0] else None
     bus = sync1 = sync2 = case.bias

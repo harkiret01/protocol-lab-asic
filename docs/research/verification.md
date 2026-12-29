@@ -49,3 +49,18 @@ from the received bits independently of firmware generation. Following the
 mutation method above, the shifter tests exercise an added divider tick,
 refill deferred to the word boundary, and missing symbol ownership checks.
 Gate-level and physical evidence use the separate chip workflow.
+
+
+## Candidate evidence at the second hardware freeze
+
+The frozen peer and monitor define the held-out case roster and wire limits.
+The candidate runner uses the same recorder with a build-only host mode
+command and readback. Omitting that command must fail the readback test.
+Removing one case from the archived trace also makes the candidate case-roster
+check fail.
+
+The L1 (early fetch) compatibility checks use the existing independent
+protocol decoders and the published execution cadence. The Python replay
+exercises the digital examples with unchanged timings. A one-clock UART
+boundary shift, reversed SPI bit order, shortened I2C low time and a slower
+USB divider each trigger the corresponding wire check.

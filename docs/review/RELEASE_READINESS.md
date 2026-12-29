@@ -40,6 +40,40 @@ review text and its R0–R8 table are kept unchanged below as written.
 - **R7:** the frozen-hardware challenge still applies to `rtl-freeze-1`. It has
   to be rerun if the hardware changes.
 
+## Final hardware candidate
+
+The proposed `rtl-freeze-2` includes L1 (early fetch) and the Shifter (USB and
+Ethernet send) from `c106649`. L1 (early fetch) ran the external-pin benchmark
+in 35 clocks versus 67 with both options off. The Shifter (USB and Ethernet send)
+decoded a low-speed USB DATA0 packet at 675 ns per bit and a minimum 10BASE-T
+frame with 50 ns half-cells in RTL simulation. The USB rate is 1.23% slow against
+±1.5%. Demo board clock accuracy is unconfirmed. Both examples send only.
+Ethernet requires an external line driver and transformer. Nothing has been
+measured on silicon. [Verification and physical scope](../submission/WRITEUP.md)
+
+| Gate | Final candidate status |
+|---|---|
+| Engine formal | Archived run `52402463937` passed 14 engine and three two-lane properties by induction on matching engine and top sources. The harness rejected 19 engine mutants. The scope is the stated digital properties at 256-word capacity, with reset and modeled memory. Clean final-commit assurance and independent gate review are **PENDING**. [Shifter proof report](../../evidence/functional/formal-engine/report-shifter.json) |
+| Held-out regression | **PENDING** whole-chip RTL replay of 777 cases per mode in the manual candidate workflow. CI duration is unmeasured. The original `rtl-freeze-1` acceptance remains archived. The L1 (early fetch) model rejected the normal replies on the exact UART grid and passed all nine timeout cases. [Example compatibility](../examples.md#compatibility-with-l1-early-fetch) |
+| RTL and docs | **PENDING** final-commit test and docs CI, including two-engine I2C replay with L1 (early fetch) enabled. |
+| Physical | **PENDING** review of public GDS run `52413754861` for area, setup/hold, electrical limits, routing DRC, LVS, power, precheck and gate-level results. The December 26 results above apply to the earlier design. Final-ODB synchronizer review is also **PENDING**. [Public GDS run](https://github.com/harkiret01/protocol-lab-asic/actions/runs/52413754861) |
+| Provenance and release | **PENDING** final JSON with hardware-input hashes, final GDS/LEF/netlist/DEF hashes, versions and check results. Independent review of the exact revision, owner AI-use confirmation and submission are **PENDING**. |
+
+Generate the manifest from the downloaded GDS artifacts without starting a new
+build. Use the public run metadata to resolve its commit, or supply saved
+GitHub run JSON with `--run-metadata`.
+
+```sh
+python physical/source_artifact_manifest.py --commit HEAD --run 52413754861 \
+  --artifacts path/to/downloaded-artifacts --output build/release-manifest.json
+```
+
+The manifest tool was exercised on saved run `51151931168` at `4c0c592`. It
+verified eight archived source files against Git and hashed the four requested
+outputs. It rejected a request to pair the same run with `c106649`, which
+changed `src/config.json`, `src/pl_engine.v` and `src/project.v`. The offline
+trial had no Actions job metadata or power-connectivity report.
+
 ## R0–R8 inventory
 
 | Gate | Status | Evidence accepted and limits | Remaining work |

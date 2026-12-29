@@ -416,6 +416,16 @@ wired_i2c_bus.last_low = 0
 @cocotb.test()
 async def test_i2c_controller_and_device(dut):
     """One engine is the I2C controller and the other is the device."""
+    await i2c_controller_and_device(dut)
+
+
+@cocotb.test()
+async def test_i2c_controller_and_device_l1(dut):
+    """Run both I2C lanes with L1 (early fetch) enabled."""
+    await i2c_controller_and_device(dut, l1=True)
+
+
+async def i2c_controller_and_device(dut, *, l1=False):
     cocotb.start_soon(Clock(dut.clk, 25, unit="ns").start())
     dut.ena.value = 1
     dut.ui_in.value = 1
@@ -442,6 +452,10 @@ async def test_i2c_controller_and_device(dut):
 
     frames = []
     await load_lane(dut, "i2c_device", 1)
+    if l1:
+        for lane in (0, 1):
+            await lane_command(dut, 0x0E, data=1, lane=lane)
+            assert await lane_command(dut, 6, address=6, lane=lane) == 1
     cocotb.start_soon(wired_i2c_bus(dut, frames))
     await lane_command(dut, 4, lane=1)
 

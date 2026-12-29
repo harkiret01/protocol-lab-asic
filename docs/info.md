@@ -15,7 +15,11 @@ Firmware defines when to sample, drive or release pins, how to interpret a reque
 | `uo[7]` | Sticky management SPI framing error |
 | `uio[0]`–`uio[7]` | Bidirectional protocol pins PROTO_0 through PROTO_7 |
 
-The official Tiny Tapeout GDS build, precheck and gate-level simulation passed. Post-route timing closed at 40 MHz in all three corners. Silicon measurements are pending. See the [write-up](submission/WRITEUP.md) for the build evidence.
+L1 (early fetch) allows eligible sequential instructions to execute one clock apart. The external-pin RTL benchmark took 35 clocks with L1 (early fetch) and 67 with both options off. Check the [example compatibility table](examples.md#compatibility-with-l1-early-fetch) before enabling it.
+
+The Shifter (USB and Ethernet send) plays packed symbols from program memory at a fixed rate. RTL pin tests decoded a low-speed USB DATA0 packet and a 10BASE-T frame with valid checksums. Both are send-only examples. At 40 MHz, USB sends 1.23% slow against a ±1.5% allowance, and the demo board's clock accuracy is unconfirmed. Ethernet requires an external line driver and transformer.
+
+The formal gate covers 14 engine properties and three two-lane properties, including ownership and safe release. It passed on archived source-matching digital models. Final hardware GDS, precheck, gate-level evidence and physical figures are **PENDING** review of public run `52413754861`. The earlier design closed at 40 MHz in three post-route corners. Nothing has been measured on silicon. [Write-up and evidence](submission/WRITEUP.md)
 
 ## How to test
 
@@ -34,6 +38,11 @@ Use engine `00` or `01`. A valid command commits when the chip observes CS rise.
 2. Send WRITE (`01`) for each instruction word, then READ (`02`) at each written address and compare the reply data with the image.
 3. Send CONFIG (`03`) with the owner mask in payload [7:0] and the open-drain mask in [15:8]. Keep the upper payload bits zero. Use TX PUSH (`07`) to preload bytes if the program needs them.
 4. Send START (`04`) to run from address zero. Use the running, fault and RX-ready pins above or send STATUS (`06`) at address zero. Its reply data contains fault [31:24], RX level [23:16], TX level [15:8] and flags [7:0]. Use RX POP (`08`) to collect received bytes. The data field holds the PUSH timestamp [31:8] and byte [7:0].
+
+To enable either optional mode, send command `0E` before START with address zero
+and payload bit 0 for L1 (early fetch) or bit 1 for the Shifter (USB and Ethernet
+send). Read back STATUS address 6 to confirm the settings. Use both options off
+for the unchanged UART echo sequence below.
 
 ### UART echo example
 
