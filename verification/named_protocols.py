@@ -1,0 +1,187 @@
+#!/usr/bin/env python3
+"""Run named firmware against independent digital peers, then replay in RTL."""
+from __future__ import annotations
+
+import argparse
+import csv
+from dataclasses import dataclass, replace
+from hashlib import sha256
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+from firmware_protocols import FIELDS, Machine, Pins, ProtocolError, ROOT, assemble, require
+from differential import compare_rows
+import named_can
+from named_programs import can_rx, can_tx
+
+
+@dataclass(frozen=True)
+class Run:
+    name: str
+    program: str
+    source: str
+    peer: object
+    judge: object
+    tx: tuple = ()
+    owner: int = 1
+    open_drain: int = 0
+    bias: int = 3
+    limit: int = 60000
+    reject: str = ""
+    match_artifacts: bool = False
+
+
+def can_cases():
+    examples = ((0x123, b"\x00\xff"), (0x000, b""), (0x7ff, bytes(range(8))),
+                (0x555, b"\xff"*8))
+    for rate in (125_000, 500_000):
+        for role, generator in (("tx", can_tx), ("rx", can_rx)):
+            program = f"can_{'rx_match' if role == 'rx' else role}_{rate//1000}k"
+            for index, (identifier, payload) in enumerate(examples):
+                source = generator(rate, identifier, payload)
+                modes = ("ack", "no_ack") if role == "tx" else ("valid", "corrupt")
+                if role == "tx" and index == 0:
+                    modes += ("lost",)
+                for scenario in modes:
+                    for skew in ((0, 2) if role == "tx" else (0, 1)):
+                        def peer(r=rate, i=identifier, p=payload, d=role, s=scenario, k=skew):
+                            return named_can.Peer(r, i, p, d, s, k)
+
+                        def judge(pins, r=rate, i=identifier, p=payload, d=role, s=scenario):
+                            return named_can.check(pins, r, i, p, d, s)
+
+                        name = f"{program}_{index}_{scenario}_{skew}"
+                        case = Run(name, program, source, peer, judge, match_artifacts=(index == 0))
+                        yield case
+                        if index == skew == 0 and scenario in ("ack", "valid", "lost"):
+                            if scenario == "ack":
+                                bad = source.replace("JMP PINLOW, 1, end", "NOP", 1)
+                                rejection = "CAN ACK status"
+                            elif scenario == "valid":
+                                bad = source.replace("STAGE 1, 0, 1", "STAGE 1, 1, 1", 1)
+                                rejection = "CAN receiver ACK timing"
+                            else:
+                                bad = source.replace("lost:\n", "lost:\nDELAY 320\n")
+                                rejection = "CAN arbitration release"
+                            yield replace(case, name=name+"_defect", source=bad, reject=rejection,
+                                          match_artifacts=False)
+
+
+def model_samples(case, words, l1):
+    machine = Machine(words, owner=case.owner, open_drain=case.open_drain, l1=l1)
+    machine.tx.extend(case.tx)
+    peer = case.peer()
+    bus = sync1 = sync2 = case.bias
+    rows, drives = [], []
+    for cycle in range(case.limit):
+        observed = sync2
+        sync1, sync2 = bus, sync1
+        event = machine.step(observed, start=(cycle == 0))
+        base = (machine.pins & machine.oe) | (case.bias & ~machine.oe)
+        mask, value = peer(cycle, base, machine.pins, machine.oe)
+        require(not ((value ^ machine.pins) & mask & machine.oe), "peer/firmware contention")
+        drives.append((mask << 8) | (value & mask))
+        bus = (base & ~mask) | (value & mask)
+        push = event is not None and event.kind == 3
+        sample = (bus, machine.pins, machine.oe, observed, 0,
+                  int(event is not None and event.kind == 4), int(push),
+                  event.data if push else 0, machine.fault, int(machine.running), int(machine.done))
+        if not rows or any(rows[-1][key] != val for key, val in zip(FIELDS, sample)):
+            rows.append(dict(zip(FIELDS, sample), cycle=cycle))
+        if not machine.running:
+            return rows, drives
+    raise RuntimeError(f"{case.name}: model watchdog ({case.limit} clocks)")
+
+
+def check(case, rows):
+    require(rows[-1]["done"] and not rows[-1]["fault"] and not rows[-1]["oe"],
+            f"{case.name}: unsuccessful halt (fault {rows[-1]['fault']})")
+    require(sum(r["tx_pop"] for r in rows) == len(case.tx), "unexpected TX FIFO consumption")
+    try:
+        result = case.judge(Pins(rows))
+    except ProtocolError as error:
+        if case.reject and str(error).startswith(case.reject):
+            return {"rejected": str(error)}
+        raise ProtocolError(f"{case.name}: {error}") from error
+    require(not case.reject, f"{case.name}: accepted intentional defect")
+    return result
+
+
+def rtl_samples(case, words, drives, l1, args):
+    def hexfile(kind, values, width):
+        path = args.build_dir / f"{case.name}-{int(l1)}-{kind}.hex"
+        path.write_text("".join(f"{word:0{width}x}\n" for word in values))
+        return path.resolve()
+
+    program = hexfile("program", words+[0]*(256-len(words)), 8)
+    tx = hexfile("tx", list(case.tx)+[0]*(8-len(case.tx)), 2)
+    stimulus = hexfile("peer", drives, 4)
+    trace = (args.build_dir / f"{case.name}-{int(l1)}.csv").resolve()
+    argv = [args.vvp, str(args.rtl.resolve()), f"+PROGRAM={program}", f"+TX={tx}",
+            f"+PEER={stimulus}", f"+TRACE={trace}", f"+LIMIT={len(drives)}",
+            f"+OWNER={case.owner}", f"+OD={case.open_drain}", f"+BIAS={case.bias}",
+            f"+TX_COUNT={len(case.tx)}", f"+L1={int(l1)}"]
+    run = subprocess.run(argv, cwd=ROOT, capture_output=True, text=True, timeout=30)
+    if run.returncode or "PASS tb_named_protocols" not in run.stdout:
+        raise RuntimeError(f"{case.name}: {run.stdout}{run.stderr}")
+    with trace.open() as handle:
+        return [{key: int(val) for key, val in row.items()} for row in csv.DictReader(handle)]
+
+
+def cases():
+    yield from can_cases()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--build-dir", type=Path, default=ROOT / "build" / "named-protocols")
+    parser.add_argument("--rtl", type=Path)
+    parser.add_argument("--vvp", default="vvp")
+    parser.add_argument("--case", help="case name prefix")
+    args = parser.parse_args()
+    args.build_dir.mkdir(parents=True, exist_ok=True)
+    report = {"level": "engine RTL and model" if args.rtl else "ISA model",
+              "clock_hz": 40_000_000, "python": sys.version.split()[0], "cases": []}
+    if args.rtl:
+        report["rtl_binary_sha256"] = sha256(args.rtl.read_bytes()).hexdigest()
+        version = subprocess.run([args.vvp, "-V"], capture_output=True, text=True, check=True)
+        report["vvp"] = (version.stdout or version.stderr).splitlines()[0]
+    paths = [Path(__file__), *Path(__file__).parent.glob("named_*.py"),
+             ROOT / "verification/tb_named_protocols.sv", ROOT / "verification/firmware_protocols.py",
+             ROOT / "tools/named_programs.py", ROOT / "tools/plmodel.py",
+             ROOT / "tools/plasm.py", ROOT / "src/pl_engine.v"]
+    report["sources_sha256"] = {str(path.resolve().relative_to(ROOT)): sha256(path.read_bytes()).hexdigest()
+                                for path in paths}
+    for case in cases():
+        if args.case and not case.name.startswith(args.case):
+            continue
+        words = assemble(case.source)[0]
+        if case.match_artifacts:
+            base = ROOT / "programs" / case.program
+            require(base.with_suffix(".plasm").read_text().strip() == case.source.strip(),
+                    "stale assembly")
+            require([int(line, 16) for line in base.with_suffix(".hex").read_text().splitlines()]
+                    == words + [0]*(256-len(words)), "stale hex")
+            require(json.loads(base.with_suffix(".json").read_text())["words"] == len(words), "stale metadata")
+        for l1 in (False, True):
+            rows, drives = model_samples(case, words, l1)
+            result = check(case, rows)
+            if args.rtl:
+                actual = rtl_samples(case, words, drives, l1, args)
+                check(case, actual)
+                require(not compare_rows(actual, rows), f"{case.name} L1={l1}: RTL/model difference")
+            report["cases"].append({"case": case.name, "l1": l1, "words": len(words),
+                                    "word_sha256": sha256(b"".join(w.to_bytes(4, "big") for w in words)).hexdigest(),
+                                    "cycles": len(drives), "result": result})
+            print(f"PASS {case.name} L1={int(l1)}: {result}", flush=True)
+    if not report["cases"]:
+        parser.error("no matching cases")
+    (args.build_dir / "report.json").write_text(json.dumps(report, indent=2)+"\n")
+    if args.rtl:
+        print("PASS tb_named_protocols")
+
+
+if __name__ == "__main__":
+    main()
