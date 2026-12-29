@@ -1,88 +1,89 @@
-# Low-speed USB firmware at 36 MHz
+# Low-speed USB at 36 MHz
 
-This branch retains the 40 MHz DATA0 image. At 36 MHz, 24 clocks give
-666.667 ns per USB cell. At 40 MHz, 27 clocks give 675 ns (1.23% slow). The
-pin judge decoded DATA0, payload `ff 7e`, CRC16, three stuffed bits, 48 clocks
-of SE0 and 24 of driven J. It rejected changed CRC16, rate and SE0 width.
-36 MHz lengthens the setup period. The archived 40 MHz routed setup and hold
-results are the only physical timing evidence.
+At 36 MHz the USB cell is 24 core clocks (666.667 ns). The existing 40 MHz
+DATA0 example uses 27 clocks (675 ns). The archived physical timing evidence
+is for 40 MHz. Board-level USB electrical behavior and RTL enumeration are
+PENDING.
 
-| Image | Words | Options | Scope |
+| Image | Words | Modes | Scope |
 |---|---:|---|---|
-| `usb_ls_data0_tx_36mhz` | 11 | Shifter (USB and Ethernet send) | Fixed DATA0 |
-| `usb_ls_rx_36mhz` | 137 | L1 (early fetch) | Streaming PID, payload and FCS bytes |
-| `usb_ls_nak_36mhz` | 215 | L1 and Shifter | Address 42, endpoint zero. IN → NAK. OUT + CRC-valid DATA0/1 ZLP → NAK. SETUP token → FIFO byte `2d`. |
+| `usb_ls_data0_tx_36mhz` | 11 | Shifter | Fixed DATA0 |
+| `usb_ls_rx_36mhz` | 137 | L1 | Streams PID, payload and FCS |
+| `usb_ls_nak_36mhz` | 215 | L1, Shifter | Restricted address-42 NAK endpoint |
+| Enumeration token lane | 139 | L1 | Token address, endpoint and CRC5; host ACK detection |
+| Enumeration data lane | 220 | L1, Shifter | SETUP payload capture, status validation, USB replies |
 
-One lane uses D+ on pin 0 and D− on pin 1. The reply image owns both pins. An
-external low-speed transceiver and idle bias are assumed. Electrical and
-clock-tolerance measurements on the board are PENDING.
+L1 is early fetch. Shifter sends USB and Ethernet symbols. The enumeration
+loader assembles both images from [the firmware generator](../tools/usb_ls_enumerate.py).
+The program source, ISA, constraints and test drivers are versioned together.
 
-## Receive schedule
+## Chip and management host
 
-A start WAIT timestamps the first K with the pad synchronizer in the path.
-Firmware checks eight SYNC cells and encodes the previous line state in the
-PC. X counts bits to PUSH and Y counts ones down to the required stuffed
-transition. SYNC contributes one trailing one; a zero reloads Y to six.
-`WAIT_AT` advances a 24-clock grid until an edge reanchors it.
+D+ and D− use pins 0 and 1. The token lane owns pins 2–4, which carry a
+strobe and a selector for SETUP, IN and OUT. The data lane owns pins 0, 1 and
+5. Pin 5 lets the token lane distinguish chip transmissions from host ACKs.
+Both lanes sample the synchronized pad inputs. The test fixture models
+physical output-to-input readback. A carrier that disables it needs an
+alternate signaling scheme. Only two pins are spare, so separate jumpers
+for all four feedback signals exceed the pin budget. An external low-speed
+transceiver and J bias are assumed.
 
-- At a normal grid anchor A, ten one-clock tests of the previous high pin run
-  at A+2 through A+11. A+12 checks the opposite pin. A+13 shifts a one into ISR.
-  A+14 tests Y. The taken path tests X at A+16. On byte completion A+17 pushes,
-  A+18 reloads X, A+19 jumps and A+21 executes the next wait. The extra jump
-  after a reanchor makes the following poll and its latest wait two clocks
-  later.
-- On a detected transition at D, the taken branch reaches MARK at D+2.
-  D+3 checks the other pin and D+4 shifts a zero on a differential transition.
-  D+5 reloads Y, D+6 tests X, and the path reaches the next wait by D+9.
-  The reset grid targets D+18. The stuffed-bit path marks and reloads Y
-  without shifting or touching X.
-- If both pins are low on a detected transition, the EOP path checks SE0 at
-  MARK+33 and J at MARK+57, then checks byte alignment and rearms. Invalid
-  framing halts. Bytes already pushed stay visible to the host. Idle WAITs
-  time out after about 233 ms; the host then needs to restart the lane.
+The token lane validates SYNC, PID, address, endpoint zero, token CRC5 and
+EOP. The data lane captures eight SETUP bytes into its eight-entry FIFO and
+replies with ACK. It checks the DATA1 zero-length status OUT, including
+CRC16, and replies with ACK. IN transmits the currently installed packet
+with Shifter. Repeating IN after a lost ACK produces the same bytes and
+toggle. Only the token lane reports standalone host ACKs.
 
-A maximum-size DATA packet has 96 unstuffed cells through CRC16. The seven
-leading SYNC zeros leave at most 14 stuff cells, so drift before EOP can reach
-40.21 clocks at −1.5% on a fixed grid. A legal stuffed stream provides a
-transition at least every seven cells, limiting the
-open-loop rate drift between edges to 2.56 clocks at that rate. The minimum
-observed IN-to-nearest-pin-edge distance was 4.00 clocks on the two tested
-maximum-length patterns. The model uses ideal two-clock synchronizers without
-analog skew, jitter or metastability. Protocol basis is USB 2.0 §§7.1.7–7.1.13,
-7.1.18.1, 8.2–8.5 and Chapter 9. [USB-IF specification](https://www.usb.org/document-library/usb-20-specification)
+The management host reads SETUP and ACK events through the SPI FIFO
+commands. It chooses descriptor bytes, generates device CRC16 and stuffed
+symbols, installs each reply, advances the toggle after ACK, commits the
+new address and records configuration one. It writes only changed words
+while lanes are stopped. The test peer leaves idle time for this work.
+Independently paced host traffic can arrive during a patch or overrun
+the SETUP FIFO. Bus reset is observed externally by management, which
+rearms both lanes inside the 10 ms reset recovery interval in the model.
 
-## Scope and replay
+At 1 MHz SCLK one frame is 2,328 core clocks, including setup, hold and
+inactive gap. The longest tested address transition takes 14 frames,
+including FIFO pop, writes, stops, starts and pipelined response checks.
+Allowing the 4,000-clock observation interval gives 36,592 clocks
+(1.017 ms) from the status ACK EOP, within the 2 ms SET_ADDRESS recovery
+interval. This is a result for the timed digital link. SPI software gaps
+and operating-system scheduling on a board are outside that result.
 
-The receiver sweep covers every complementary PID, selected tokens, zero- and
-eight-byte DATA0/1 patterns, six-one runs starting at all 59 payload offsets,
-terminal stuffing and all distinct sampled edge alignments at nominal and
-±1.5% (93 packets, 22,054 cases). Two maximum packet patterns add 448 cases
-at ±0.25%. Defects include bad SYNC, a bad stuff bit, short/missing EOP and
-28 mid-byte truncations. The 106 back-to-back cases use the two-bit minimum
-after SE0-to-J. Full-length reception uses
-immediate model draining. Eleven pushes arrive in 1,920 clocks on an unstuffed
-full packet. Even two ideal 1,024-clock management frame intervals exceed
-that span, so the public FIFO cannot guarantee three pops in time.
+## Scope and limits
 
-The restricted responder returned 526 NAKs, 65.000–65.998 clocks
-(2.708–2.750 bits) from SE0-to-J, and stayed silent for 444 nominal negative
-cases. The scripted enumeration peer exercises reset, device/configuration
-descriptors, delayed address change, configuration, NAK retry and a lost ACK.
-The firmware fails the first address-zero SETUP. Enumeration and RTL results
-are PENDING.
+The first sequence runs the existing `EnumerationHost.enumerate()` on
+address 42 and retransmits DATA1 after a lost ACK. The second sequence
+starts with a 64-byte descriptor request, resets again during descriptor
+service, verifies the queue reset, uses address 6, reads the configuration
+header and full configuration, then checks string and unsupported control
+reads return STALL. Only the fixed vendor-specific identity and EP0
+transactions are implemented. The configuration advertises interrupt
+endpoint 0x81. The firmware does not serve it. The profile omits other
+standard requests, strings and a keyboard report. OUT data stages beyond the DATA1 ZLP receive no service.
 
-Raw RX forwards corrupt bytes before packet validation. The restricted
-responder checks fixed token and ZLP CRC patterns. General CRC16 checking is
-absent. An ACK based on unchecked receive data could commit corrupted data
-and advance a toggle. The implementation fails USB compliance. A serial CRC16
-accumulator with a packet-valid flag would supply the missing integrity
-primitive. Guaranteed undrained capture of one maximum packet needs 11 FIFO
-entries. Endpoint state and descriptor service still need implementation.
+SETUP capture assumes an even request-type byte and no stuffing in its
+eight payload bytes. Address rewrites support even addresses with an
+unstuffed token suffix. The DATA0 receive path checks framing and CRC-field
+presence. It can ACK a corrupt CRC16 and can act on corrupt or incomplete
+SETUP bytes if the FIFO contains eight bytes that decode as a supported
+request. The test suite reproduces the bad-CRC ACK. The digital
+test schedules one outstanding control transfer and valid host ACK
+ordering. Standalone ACKs outside that sequence can advance management
+state. After a WAIT timeout of about 233 ms the management host must
+restart the affected lane. Board timing, arbitrary host compatibility and
+USB compliance are outside the demonstrated result.
+
+The independent pin judge checks packet contents, CRC, toggle, turnaround,
+EOP and drive release. The replay includes deliberate wrong address,
+endpoint, CRC5, status CRC16 and PID, invalid EOP, stale data after reset and
+missing STALL. Protocol basis is USB 2.0 §§7.1.7–7.1.13, 7.1.18.1, 8.2–8.5 and
+Chapter 9. [USB-IF specification](https://www.usb.org/document-library/usb-20-specification)
 
 ```sh
-PYTHONPATH=tools python3 verification/usb_36mhz_tx.py
-PYTHONPATH=tools python3 verification/usb_ls_rx.py
-PYTHONPATH=tools python3 verification/usb_ls_nak.py
+PYTHONPATH=tools:verification python3 verification/usb_ls_enumerate_sweep.py --jobs 6
 PYTHONPATH=tools python3 verification/usb_ls_enumeration_check.py
-cd test && make SIM=icarus COCOTB_TEST_FILTER='test_usb_36mhz_'
+cd test && make SIM=icarus COCOTB_TEST_FILTER='^test\\.test_usb_36mhz_enumerate$'
 ```
