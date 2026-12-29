@@ -3,6 +3,7 @@
 from pathlib import Path
 import argparse
 import json
+import sys
 from plasm import assemble, DEFAULT_AW
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -414,6 +415,19 @@ def protocol_extensions():
                    "START or STOP while the device is sending", "electrical compliance claim"])
 
 
+def symbol_tx_programs():
+    # Use the proposal's wire encoders as the canonical packet generators.
+    sys.path.insert(0, str(ROOT / "docs/proposals/prototype"))
+    from tx_programs import ethernet_program, usb_program
+
+    for name, source, protocol, ticks in (
+        ("usb_ls_data0_tx", usb_program(), "USB low-speed DATA0 TX", 27),
+        ("eth10_tx_frame", ethernet_program(), "10BASE-T minimum frame TX", 2),
+    ):
+        emit(name, source, owner=3, open_drain=0, tx_bytes=0, rx_bytes=0,
+             protocol=protocol, mode=2, symbol_ticks=ticks)
+
+
 def main():
     global PROGRAM_AW
     parser=argparse.ArgumentParser(description=__doc__)
@@ -430,6 +444,7 @@ def main():
     # The archived 64-word fixture build predates the 118-word NEC program.
     if PROGRAM_AW >= 7:
         protocol_extensions()
+        symbol_tx_programs()
     source=(PROGRAMS/"i2c_write_100k.plasm").read_text().replace("LDI Y, 3\n", "")
     begin=source.index("byte:\n")
     end=source.index("JMP YLOOP, byte\n")+len("JMP YLOOP, byte\n")

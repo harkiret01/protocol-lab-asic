@@ -4,7 +4,7 @@ Status: implementation contract, not a claim of ASIC sign-off. The top contains 
 
 ## Engine boundary
 
-`pl_engine #(IMEM_AW=6)` has the following ports. All inputs and handshakes are synchronous to `clk`; `pins_i` must already be synchronized by the top level.
+`pl_engine #(IMEM_AW=6, L1_SUPPORTED=0, SHIFTER_SUPPORTED=0)` has the following ports. All inputs and handshakes are synchronous to `clk`; `pins_i` must already be synchronized by the top level.
 
 | Direction | Port | Meaning |
 |---|---|---|
@@ -12,9 +12,12 @@ Status: implementation contract, not a claim of ASIC sign-off. The top contains 
 | in | `start_i`, `stop_i` | One-cycle commands; stop wins over start and execution |
 | in | `start_pc_i[IMEM_AW-1:0]` | Initial word address |
 | in | `owner_i[7:0]`, `open_drain_i[7:0]` | Snapshotted on accepted start; top level rejects overlapping owners |
+| in | `l1_i` | Fetch-cadence configuration, sampled at accepted START when the engine is elaborated with L1 support |
+| in | `shifter_i` | Symbol TX configuration, sampled at accepted START when the engine is elaborated with shifter support |
 | in | `time_i[23:0]` | Shared counter, increments by exactly one every clock, including waits |
 | in | `pins_i[7:0]` | Sampled protocol pins |
-| out | `imem_addr_o[IMEM_AW-1:0]` | Current word address |
+| out | `pc_o[IMEM_AW-1:0]` | Architectural PC, including for host status |
+| out | `imem_addr_o[IMEM_AW-1:0]` | Synchronous store request address |
 | in | `imem_data_i[31:0]`, `imem_valid_i` | Data and loaded-word validity from the same one-clock synchronous read |
 | in | `tx_valid_i`, `tx_data_i[7:0]` | Host-to-engine FIFO head |
 | out | `tx_pop_o` | Acceptance pulse, asserted only when valid data is consumed |
@@ -28,7 +31,11 @@ Both memory backends have one synchronous read port. A write suppresses read val
 
 ## Clock-edge semantics
 
-Let E be the rising edge accepting START. It clears fault, shifters, counter, output enables and staged state, snapshots pin configuration, and sets the PC and time anchor. E+1 is FETCH, allowing the synchronous store to register data/valid. E+2 executes the first instruction. Ordinary instructions thereafter execute every two global clocks: FETCH, EXEC. A branch has the same cadence. The store is permitted to read continuously; the engine consumes it only in EXEC.
+Let E be the rising edge accepting START. It clears fault, shifters, counter, output enables and staged state, snapshots pin configuration, and sets the PC and time anchor. E+1 is FETCH, allowing the synchronous store to register data/valid. E+2 executes the first instruction. In reset-default legacy mode, ordinary instructions and branches thereafter execute every two global clocks (FETCH, EXEC). The store may read continuously. The engine consumes responses only in EXEC.
+
+With L1 enabled for the lane, EXEC requests PC+1 from the registered PC, phase and mode. The request parks at PC in the last physical slot. A successful ordinary fall-through, including a not-taken JMP, authorizes the same-edge SRAM request and executes the successor one clock later. The response must be eligible, have a tag equal to the architectural PC, and pass store-valid, encoding and final-slot checks. The instruction update and the EXEC-side FIFO pulses share these checks. A taken JMP always refetches, even when its target equals PC+1. DELAY, WAIT, PULL, WAIT_AT and COMMIT_AT use the existing fetch route after completion, including immediate matches. HALT, STOP, reset, faults and a repeated engine START discard the response. A missing speculative word faults only when its address becomes the next architectural instruction.
+
+The assembler accepts identical encodings in either mode. The timing checker's `--l1` option accounts for the selected cadence. The host opt-in is described in the [host protocol](host.md).
 
 A waiting instruction is armed on its EXEC edge E and is checked on every following global edge, not only every second edge. Completion at T enters FETCH; the next instruction executes at T+2. DELAY n completes at E+n. A level WAIT may also succeed immediately on E. An edge WAIT snapshots the selected pin at E, ignores pre-arm history, and can first succeed on E+1. A matching input or arriving FIFO byte wins over timeout on the exact expiration edge. No wait has an implicit infinite mode.
 
@@ -61,9 +68,23 @@ There are separate 8-bit output and input shift registers (OSR/ISR), two 8-bit l
 
 LOOP branches and decrements the selected counter when it is greater than one; otherwise it clears that counter and falls through. Loading X=8 before a loop body therefore executes the body exactly eight times. Y has identical semantics for outer loops. The pin field in JMP must be zero except for conditions2/3. JMP conditions7..15 are illegal.
 
-Opcode F suboperations 3..15 and any nonzero reserved fields are illegal. MOV and XOR have the same two-clock FETCH/EXEC cadence as NOP, emit no trace event of their own, and obey the same final-physical-address pre-execution fault rule. They enable a program to receive data, transform or compare it using XOR plus the existing ISR-zero branch, and return data without host intervention. They add no flags, general ALU, implicit FIFO access, or pin side effects.
+Opcode F suboperations 9..15 and any nonzero reserved fields are illegal. Suboperations 3..8 require the lane's shifter mode. MOV and XOR use the same fetch cadence as NOP, emit no trace event of their own, and obey the same final-physical-address pre-execution fault rule. They enable a program to receive data, transform or compare it using XOR plus the existing ISR-zero branch, and return data without host intervention. They add no flags, general ALU, implicit FIFO access, or pin side effects.
 
 PINS/STAGE must not include bits outside the snapshotted ownership mask, even when their enable is zero. OUT likewise requires ownership. On an open-drain pin a requested high is converted to output value zero with OE zero; a requested low is output value zero with the requested OE. Unmasked pins retain their state. Top-level merging must not introduce priority between conflicting owners: overlap is rejected before start.
+
+### Packed symbol TX
+
+| High byte | Instruction | Fields and effects |
+|---|---|---|
+| F3–F6 | `SYMCFG index, mask, value, enable` | One entry per high byte, for indexes 0–3. The three low bytes carry mask, value and enable. Value and enable must be subsets of mask. An unowned mask faults with code 3. |
+| F7 | `SYMDIV ticks` | Ticks occupy bits [15:0] and must be positive. Bits [23:16] are reserved. |
+| F8 | `SYMOUT count` | Count occupies bits [11:0] and must be positive. Bits [23:12] are reserved. Following words store 16 two-bit symbols each, least-significant first. The last word's unused symbols are ignored. |
+
+Accepted START clears all symbol entries to zero masks and sets the divider to one. A symbol applies its selected entry through the same pin and OE rules as PINS. Both L1 settings support the same playback rate. With the shifter disabled, F3–F8 fault with code 1.
+
+**D** For a SYMOUT executing at edge E, the first symbol drives at E+2. The SRAM response for the next word is buffered while the current word plays, so even with divider one the word boundary uses the normal symbol spacing. The resume address is `pc + 1 + ceil(count/16)`. An out-of-store resume faults with code 2 before playback. An unloaded data word faults with code 2 on the edge when its first symbol would drive. The stream holds the store port until completion, then clears response eligibility and enters FETCH. At E+2+`count × ticks` the final symbol's hold completes. The resume instruction executes two edges later.
+
+The entire stream emits one kind-1 trace event at completion, with the final physical pins and OE and the physical pin byte as event data. Symbol transitions emit no intermediate events. STOP and reset abort immediately. An engine START during playback faults with code 10. All aborts release OE, with a trace event only for a fault.
 
 ## Time and failure rules
 
