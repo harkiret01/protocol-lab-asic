@@ -10,19 +10,24 @@ ROOT = Path(__file__).resolve().parents[1]
 PROGRAMS = ROOT / "programs"
 PROGRAM_AW = DEFAULT_AW
 
+def write_lf(path, contents, encoding="utf-8"):
+    with path.open("w", encoding=encoding, newline="\n") as output:
+        output.write(contents)
+
+
 def emit(name, source, **metadata):
     source = source.strip()+"\n"
     words, listing = assemble(source, aw=PROGRAM_AW)
     PROGRAMS.mkdir(exist_ok=True)
-    (PROGRAMS/f"{name}.plasm").write_text(source,encoding="utf-8")
+    write_lf(PROGRAMS/f"{name}.plasm", source)
     # Padding only makes simulator readmemh deterministic. Loader uses words field.
     depth = 1 << PROGRAM_AW
-    (PROGRAMS/f"{name}.hex").write_text("".join(f"{w:08x}\n" for w in words+[0]*(depth-len(words))),encoding="ascii")
+    write_lf(PROGRAMS/f"{name}.hex", "".join(f"{w:08x}\n" for w in words+[0]*(depth-len(words))), "ascii")
     listing.update(metadata)
     listing["padded_words"] = depth
     listing.setdefault("clock_hz", 40_000_000)
     listing["status"] = "generated; consult verification evidence for tested capabilities"
-    (PROGRAMS/f"{name}.json").write_text(json.dumps(listing,indent=2)+"\n",encoding="utf-8")
+    write_lf(PROGRAMS/f"{name}.json", json.dumps(listing,indent=2)+"\n")
     print(f"{name}: {len(words)} words")
 
 def uart():
@@ -453,14 +458,14 @@ def main():
                     .replace("bit:",f"bit_{i}:").replace("JMP LOOP, bit",f"JMP LOOP, bit_{i}")
                     for i in range(3))+source[end:]
     baseline=PROGRAMS/"baselines";baseline.mkdir(exist_ok=True)
-    (baseline/"i2c_write_x_only.plasm").write_text(expanded,encoding="utf-8")
+    write_lf(baseline/"i2c_write_x_only.plasm", expanded)
     count=len(assemble(expanded,aw=7)[0])
-    (baseline/"code_size.json").write_text(json.dumps({
+    write_lf(baseline/"code_size.json", json.dumps({
         "workload":"three-byte I2C write with stretching, ACK/NACK and explicit STOP",
         "x_only_unrolled_words":count,"xy_nested_words":37,"words_saved":count-37,
         "physical_capacity_words":64,"x_only_fits":count<=64,
         "note":"Historical 64-word/AW6 comparison. X-only assembled with AW7 to measure size; final AW8 store fits both. Not a PPA measurement."
-    },indent=2)+"\n",encoding="utf-8")
+    },indent=2)+"\n")
     print(f"X-only I2C write comparison: {count} words versus 37 with X/Y")
     if PROGRAM_AW >= 7:
         usb_36mhz()

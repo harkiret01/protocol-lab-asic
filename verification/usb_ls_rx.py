@@ -1,6 +1,7 @@
 """Source-bound replay of low-speed raw RX and the independent wire judge."""
 from bisect import bisect_right
 from hashlib import sha256
+from fractions import Fraction
 from math import ceil
 from pathlib import Path
 
@@ -47,9 +48,9 @@ def run(words, wire, end, *, drain=True, owner=0, shifter=False, margins=None):
     return machine, bytes(received), output
 
 
-def check(words, cells, packet, margins=None):
+def check(words, cells, packet, margins=None, rates=RATES):
     count = 0
-    for rate in RATES:
+    for rate in rates:
         period = BIT / rate
         for phase in phases(cells, period):
             wire = edges(cells, period, start=40 + phase)
@@ -85,7 +86,10 @@ def main():
                    for payload in (b"", b"\xff" * 8, b"\xaa" * 8, b"\0" * 8))
     # Put a run of six ones starting at every possible payload bit offset.
     for offset in range(59):
-        packets.add(data(0xc3, (0x3f << offset).to_bytes(8, "little")))
+        packet = data(0x4b, (0x3f << offset).to_bytes(8, "little"))
+        _, stuffed = symbols(packet)
+        assert offset + 22 in [bit - prior for prior, bit in enumerate(stuffed)]
+        packets.add(packet)
 
     packets.add(b"\xd2\xfc")  # Final stuffed zero immediately before EOP.
     count = 0
@@ -94,8 +98,12 @@ def main():
         count += check(words, cells + TAIL, packet)
     print(f"RX {len(packets)} packets, {count} rate/alignment cases")
     margins = []
+    extra = 0
     for packet in (data(0xc3, bytes(8)), data(0x4b, b"\xff" * 8)):
         check(words, symbols(packet)[0] + TAIL, packet, margins=margins)
+        extra += check(words, symbols(packet)[0] + TAIL, packet, margins=margins,
+                       rates=(Fraction(399, 400), Fraction(401, 400)))
+    print(f"RX {extra} additional maximum packet cases at ±0.25%")
     print(f"RX nearest pin transition at an IN on two maximum packets: {float(min(margins)):.6f} clocks")
 
     back_to_back = 0
@@ -146,11 +154,27 @@ def main():
         machine, received, _ = run(words, wire, 1800)
         assert machine.running and received == packet
 
-    longest = data(0xc3, bytes(8))
+    bad_sync = cells.copy()
+    bad_sync[4] ^= 3
+    wire = edges(bad_sync + TAIL)
+    reject(bytes_on_wire, wire, "bad SYNC")
+    machine, received, _ = run(words, wire, 1800)
+    assert machine.done and not received
+    no_final_stuff = symbols(b"\xd2\xfc")[0][:-1] + TAIL
+    wire = edges(no_final_stuff)
+    reject(bytes_on_wire, wire, "missing final stuffed bit")
+    machine, received, _ = run(words, wire, 1800)
+    assert machine.done and received == b"\xd2\xfc"
+
+    longest = data(0xc3, b"\xaa" * 8)
     wire = edges(symbols(longest)[0] + TAIL)
+    eagerly_drained, _, _ = run(words, wire, 4000)
+    pushes = [event.cycle for event in eagerly_drained.events if event.kind == 3]
+    assert len(pushes) == 11 and pushes[-1] - pushes[0] == 1920
     machine, _, _ = run(words, wire, 4000, drain=False)
     assert machine.fault == 5 and bytes(byte for _, byte in machine.rx) == longest[:8]
-    print("RX negative scope: bad CRC/PID bytes reach host; ninth undrained byte faults 5")
+    print("RX bad SYNC and missing terminal stuff halted; bad CRC/PID bytes reach the host")
+    print("RX FIFO: 11 pushes in 1920 clocks with eager drain; ninth undrained byte faults 5")
 
 
 if __name__ == "__main__":
