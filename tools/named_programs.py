@@ -159,3 +159,37 @@ def emit_swd(emit):
     emit("swd_host", swd_host(), owner=3, open_drain=0, tx_bytes=5, rx_bytes=7,
          protocol="SWJ-DP switch, DPIDR read, DP SELECT write", rate=1_000_000,
          tx_example=[0x00, 0x00, 0x00, 0x01, 1])
+
+
+def jtag_host():
+    """Read default IDCODE, then scan a 4-bit IR and an 8-bit selected DR."""
+    rise = "STAGE 1, 1, 1\nCOMMIT_AT 20\n"
+    fall = "STAGE 1, 0, 1\nCOMMIT_AT 20\n"
+
+    def path(tms):
+        return "".join(f"PINS 2, {2*bit}, 2\n" + rise + fall for bit in tms)
+
+    def scan(label, width, last, write=False):
+        send = "OUT LSB, 2\n" if write else ""
+        code = f"LDI X, {width-int(last)}\n{label}:\n"
+        code += send + rise + "IN LSB, 3\n" + fall + f"JMP LOOP, {label}\n"
+        if last:
+            code += "PINS 2, 2, 2\n" + send + rise + "IN LSB, 3\n" + fall
+        return code + "PUSH\n"
+
+    code = "; TCK0 TMS1 TDI2 TDO3. FIFO TX [IR, DR], RX [IDCODE LE bytes, IR<<4, DR].\n"
+    code += "PINS 7, 2, 7\nMARK\nLDI X, 5\nreset:\n" + rise + fall + "JMP LOOP, reset\n"
+    code += path([0, 1, 0, 0])
+    code += "LDI Y, 3\nid_byte:\n" + scan("id_bits", 8, False) + "JMP YLOOP, id_byte\n"
+    code += scan("id_last", 8, True)
+    code += path([1, 0, 1, 1, 0, 0])  # Update DR, idle, then Shift IR
+    code += "PULL 20000\n" + scan("ir_bits", 4, True, write=True)
+    code += path([1, 0, 1, 0, 0])  # Update IR, idle, then Shift DR
+    code += "PULL 20000\n" + scan("dr_bits", 8, True, write=True)
+    return code + path([1, 0]) + "HALT\n"
+
+
+def emit_jtag(emit):
+    emit("jtag_host", jtag_host(), owner=7, open_drain=0, tx_bytes=2, rx_bytes=6,
+         protocol="JTAG TAP reset, 32-bit IDCODE, 4-bit IR and 8-bit DR",
+         rate=1_000_000, tx_example=[2, 0xa5])

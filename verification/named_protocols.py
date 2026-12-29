@@ -14,8 +14,9 @@ import sys
 from firmware_protocols import FIELDS, Machine, Pins, ProtocolError, ROOT, assemble, require
 from differential import compare_rows
 import named_can
+import named_jtag
 import named_swd
-from named_programs import can_rx, can_tx, swd_host
+from named_programs import can_rx, can_tx, jtag_host, swd_host
 
 
 @dataclass(frozen=True)
@@ -99,6 +100,32 @@ def swd_cases():
                               reject="SWD result or read parity handling", match_artifacts=False)
 
 
+def jtag_cases():
+    vectors = ((0x12345679, 0x3c, 5, 2, 0xa5), (1, 0, 1, 3, 0),
+               (0x7fffffff, 0xff, 13, 2, 0xff))
+    source = jtag_host()
+    for index, vector in enumerate(vectors):
+        identifier, data, capture, ir, write = vector
+        for initial in named_jtag.NEXT:
+            for lag in (0, 4):
+                def peer(s=initial, i=identifier, d=data, c=capture, k=lag):
+                    return named_jtag.Tap(s, i, d, c, k)
+
+                def judge(pins, v=vector):
+                    return named_jtag.check(pins, *v)
+
+                case = Run(f"jtag_host_{index}_{initial}_{lag}", "jtag_host", source, peer, judge,
+                           tx=(ir, write), owner=7, bias=2, match_artifacts=True, limit=5000)
+                yield case
+                if index == lag == 0 and initial == "reset":
+                    yield replace(case, name=case.name+"_short_reset",
+                                  source=source.replace("LDI X, 5", "LDI X, 4", 1),
+                                  match_artifacts=False, reject="JTAG reset needs five")
+                    yield replace(case, name=case.name+"_wrong_order",
+                                  source=source.replace("OUT LSB, 2", "OUT MSB, 2", 1),
+                                  match_artifacts=False, reject="JTAG TDI scan data")
+
+
 def model_samples(case, words, l1):
     machine = Machine(words, owner=case.owner, open_drain=case.open_drain, l1=l1)
     machine.tx.extend(case.tx)
@@ -163,6 +190,7 @@ def rtl_samples(case, words, drives, l1, args):
 def cases():
     yield from can_cases()
     yield from swd_cases()
+    yield from jtag_cases()
 
 
 def main():

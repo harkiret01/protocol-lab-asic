@@ -447,6 +447,8 @@ def main():
         emit_can(emit)
         from named_programs import emit_swd
         emit_swd(emit)
+        from named_programs import emit_jtag
+        emit_jtag(emit)
     if PROGRAM_AW >= 7:
         protocol_extensions()
         symbol_tx_programs()
