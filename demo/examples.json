@@ -1,0 +1,62 @@
+[
+  {
+    "id": "uart",
+    "name": "UART send",
+    "stem": "uart_tx",
+    "coverage": "All 256 bytes, sent least-significant bit first with one start bit, eight data bits and one stop bit. Each bit takes exactly 347 clocks. An empty send queue must time out.",
+    "sample": [150],
+    "peer_sample": 0,
+    "pins": {"0": "TX"},
+    "zoom": 720,
+    "edits": [
+      ["Reverse bit order", "OUT LSB, 0", "OUT MSB, 0"],
+      ["Add one clock per bit", ".equ BIT 347", ".equ BIT 348"],
+      ["Send a low stop bit", "PINS 1, 1, 1\nWAIT_AT BIT\nHALT", "PINS 1, 0, 1\nWAIT_AT BIT\nHALT"]
+    ]
+  },
+  {
+    "id": "spi",
+    "name": "SPI mode 0",
+    "stem": "spi_mode0",
+    "coverage": "All 65,536 pairs of sent and received bytes, with an independent 0–4 clock response delay for each received bit. The clock starts low and changes level every 20 clocks during the transfer.",
+    "sample": [150],
+    "peer_sample": 105,
+    "pins": {"0": "SCLK", "1": "MOSI", "2": "MISO", "3": "CS"},
+    "zoom": 45,
+    "edits": [
+      ["Reverse send bits", "OUT MSB, 1", "OUT LSB, 1"],
+      ["Delay falling edges", "STAGE 1, 0, 1\nCOMMIT_AT 20", "STAGE 1, 0, 1\nCOMMIT_AT 21"],
+      ["Send only seven bits", "LDI X, 8", "LDI X, 7"]
+    ]
+  },
+  {
+    "id": "neopixel",
+    "name": "NeoPixel",
+    "stem": "ws2812b_tx",
+    "coverage": "All 2⁴⁸ color combinations across two pixels, each sent green, red, then blue. The check uses the legacy WS2812B pulse and reset timing limits.",
+    "sample": [150, 105, 165, 90, 129, 126],
+    "peer_sample": 0,
+    "pins": {"0": "DIN"},
+    "zoom": 110,
+    "edits": [
+      ["Reverse color bits", "OUT MSB, 1", "OUT LSB, 1"],
+      ["Shorten zero pulses", "DELAY 10", "DELAY 2"],
+      ["Space bits too far apart", "WAIT_AT 44", "WAIT_AT 52"]
+    ]
+  },
+  {
+    "id": "i2c",
+    "name": "I²C write",
+    "stem": "i2c_write_400k",
+    "coverage": "All 112 nonreserved addresses and every register and data byte. The target can acknowledge all bytes or reject the first, second or third byte. It can stretch SCL by 0–4 clocks per transaction setting, with independent 0–3 clock SDA delays. A stuck clock line and an empty send queue must time out.",
+    "sample": [160, 150, 105],
+    "peer_sample": 0,
+    "pins": {"0": "SCL", "1": "SDA"},
+    "zoom": 180,
+    "edits": [
+      ["Reverse send bits", "OUT MSB, 1", "OUT LSB, 1"],
+      ["Shorten the clock low phase", "OUT MSB, 1\nDELAY LOW", "OUT MSB, 1\nDELAY 40"],
+      ["Stop after two bytes", "LDI Y, 3", "LDI Y, 2"]
+    ]
+  }
+]
