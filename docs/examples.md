@@ -161,3 +161,7 @@ Unchanged UART and Manchester require peers retuned to about 103.75 kbaud and
 limit. The Ethernet image falls to 9 Mbit/s and needs a 40 MHz clock to meet
 its 10BASE-T bit rate. For low-speed USB use the new 24-clock image at
 36 MHz. [USB firmware and replay commands](usb-device.md)
+
+The two-engine low-speed USB example uses a timed SPI management host
+for endpoint-zero enumeration. See [USB firmware and replay](usb-device.md)
+for the supported request sequences and limits.
