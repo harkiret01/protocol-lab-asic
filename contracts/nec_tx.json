@@ -1,0 +1,11 @@
+{
+  "protocol": "nec",
+  "reference": "Renesas AN-CM-418 section 3 and Infineon AN2023-03 section 1.3.1; nominal timing with 5% digital tolerance",
+  "scope": "All 2^16 preloaded address/command pairs, LSB first with complements; single NEC frame and 38 kHz carrier",
+  "owner": 7, "scratch": 2, "loopback": 2, "bias": 0, "tx_bytes": 2,
+  "launch": [2, 128], "leader_mark": [342000, 378000],
+  "leader_space": [171000, 189000], "mark": [21375, 23625],
+  "space": [[21375, 23625], [64125, 70875]],
+  "carrier_period": [1000, 1105], "carrier_high": [334, 368], "carrier_tail_max": 1053,
+  "tail": [38000, 44000], "max_cycles": 3000000, "max_steps": 4000000
+}

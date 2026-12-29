@@ -1,0 +1,9 @@
+{
+  "protocol": "heldout",
+  "reference": "docs/review/HELDOUT_CONTRACT.md, sampled digital counterpart to the physical phases",
+  "scope": "All 256 requests at sampled launch clocks 32..34, high widths 40/80 with 40-clock low gaps, XOR A5, exact 80-clock 8N1 response; missing first, missing fourth, and stuck-high request",
+  "owner": 2, "pin": 1, "bias": 2, "peer_byte": true,
+  "start": [32, 34], "pulse_high": [40, 80], "pulse_low": 40,
+  "xor": 165, "cell": 80, "launch": [20, 128], "tail": [0, 16],
+  "fault_window": [0, 512], "max_cycles": 2400
+}

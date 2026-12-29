@@ -138,3 +138,10 @@ clock in a 347-clock bit, which is about 0.3% of a bit. Their digital check
 requires the exact grid, so the table does not call them safe.
 
 The named firmware examples include CAN, SWD, JTAG, PS/2, SPI device and additional signalling protocols. The protocol table lists the pin setup, host preparation and bounded evidence for each example. [Protocol firmware table](protocols.md)
+
+## Firmware waveform proofs
+
+Run `python3 tools/plprove.py programs/uart_tx.plasm contracts/uart_tx.json`
+to check the exact digital waveform, receive pushes and terminal fault
+behavior for the contract's complete input set. The [firmware proof
+guide](firmware-proof.md) describes inputs, replays and limits.
