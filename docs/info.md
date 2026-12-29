@@ -19,7 +19,7 @@ L1 (early fetch) allows eligible sequential instructions to execute one clock ap
 
 The Shifter (USB and Ethernet send) plays packed symbols from program memory at a fixed rate. RTL pin tests decoded a low-speed USB DATA0 packet and a 10BASE-T frame with valid checksums. Both are send-only examples. At 40 MHz, USB sends 1.23% slow against a ±1.5% allowance, and the demo board's clock accuracy is unconfirmed. Ethernet requires an external line driver and transformer.
 
-The formal gate covers 14 engine properties and three two-lane properties, including ownership and safe release. It passed on archived source-matching digital models. Final hardware GDS, precheck, gate-level evidence and physical figures are **PENDING** review of public run `52413754861`. The earlier design closed at 40 MHz in three post-route corners. Nothing has been measured on silicon. [Write-up and evidence](submission/WRITEUP.md)
+The formal gate covers 14 engine properties and three two-lane properties, including ownership and safe release. It passed on archived source-matching digital models. The official Tiny Tapeout build, precheck and all 12 gate-level tests passed on this hardware in [run `52413754861`](https://github.com/harkiret01/protocol-lab-asic/actions/runs/52413754861), with post-route timing closed at 40 MHz in three corners. Nothing has been measured on silicon. [Write-up and evidence](submission/WRITEUP.md)
 
 ## How to test
 

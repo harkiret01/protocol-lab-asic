@@ -1,0 +1,103 @@
+{
+  "label": "candidate regression",
+  "status": "PASS",
+  "modes": {
+    "both_off": {
+      "exit": 0,
+      "seconds": 113.97,
+      "exec_mode": 0,
+      "trace_sha256": "f94533a2fb485dffb89248b6d23be1628b8316030749787550d61d3d4a41e0c8",
+      "status": "PASS",
+      "cases_passed": 777,
+      "complete_case_matrix": true,
+      "response_window_clocks": [
+        38.24004,
+        62.88004
+      ],
+      "response_observations": 768,
+      "latest_timeout_release_clocks": 466.88004,
+      "timeout_release_observations": 9,
+      "identical_to_rtl_freeze_1": true,
+      "failing_cases": 0,
+      "failing_by_request_mode": {},
+      "error_kinds": []
+    },
+    "l1_early_fetch": {
+      "exit": 0,
+      "seconds": 116.61,
+      "exec_mode": 1,
+      "trace_sha256": "53940c9c0b2c077765ae1a769444ed8d4241f4958f967489ca537e36b4456d8f",
+      "status": "FAIL",
+      "cases_passed": 9,
+      "complete_case_matrix": true,
+      "response_window_clocks": [
+        37.24004,
+        60.88004
+      ],
+      "response_observations": 768,
+      "latest_timeout_release_clocks": 465.88004,
+      "timeout_release_observations": 9,
+      "identical_to_rtl_freeze_1": false,
+      "failing_cases": 768,
+      "failing_by_request_mode": {
+        "0": 768
+      },
+      "error_kinds": [
+        "UART data/boundary mismatch (requires exact 80-clock cells)"
+      ]
+    },
+    "shifter_usb_ethernet_send": {
+      "exit": 0,
+      "seconds": 115.73,
+      "exec_mode": 2,
+      "trace_sha256": "f94533a2fb485dffb89248b6d23be1628b8316030749787550d61d3d4a41e0c8",
+      "status": "PASS",
+      "cases_passed": 777,
+      "complete_case_matrix": true,
+      "response_window_clocks": [
+        38.24004,
+        62.88004
+      ],
+      "response_observations": 768,
+      "latest_timeout_release_clocks": 466.88004,
+      "timeout_release_observations": 9,
+      "identical_to_rtl_freeze_1": true,
+      "failing_cases": 0,
+      "failing_by_request_mode": {},
+      "error_kinds": []
+    }
+  },
+  "hardware_commit": "46a7373c4c5f9a8f8caea525f0b23658984c8260",
+  "source_sha256": {
+    "src/project.v": "e8f1629d0a3ef6347ce5e60de233a4aae89d7c5b7ec6ecef0a1c1475ac16b511",
+    "src/pl_engine.v": "bf701645bb0c72185796ff1dd9c038d655037b7f22ea4639614d6ef855ee3509",
+    "src/pl_store.v": "5420d1bce86fcb9f300be41ad54b212d2962e9635761eccd8eac72c368b2847a",
+    "src/pl_ihp_sram.v": "11ccd1c738d2f535d72f56c4884087f958ee50681c8942bfc7c52b2fce9d6325",
+    "src/pl_fifo.v": "d436b516ce8e3a370917fc9d0feab23643c2633bca21b0f106866f8843147773",
+    "src/pl_host.v": "69ad70cdc749c36bcf328c10bc70d84c8d9b79e1cdf53e412585eac1d64ccd1b",
+    "verification/tb_heldout.sv": "92779c98b38aa6383d46047a1bb976960ccc25850c5ec23d0f1d3ad468fe7b03",
+    "programs/pulse_uart_heldout.hex": "9fb53d3436e1948d257adf421423fc84da9771c98b9763168880016ed778e9a7",
+    "physical/sram_views.lock.json": "bf7c8c7d35ba11e6db68407de4af078f2d4557e684ca3ec314f803604281ba83",
+    "verification/reviewer_heldout.py": "aa832a7bcf659deb10289cd945ddb65145e00caba8bc271ded40177de2d77f1b",
+    "verification/candidate_heldout.py": "a422f773f7ab737e44af3b1e3ea41ba1b235da6debf98691e00115718b069ac1",
+    "build/pdk/sram/RM_IHPSG13_1P_256x32_c2_bm_bist.v": "074beaf0e84f5ed4f770b2304cf1907a2252ac20d550b8a219c7df1278687bb2",
+    "build/pdk/sram/RM_IHPSG13_1P_core_behavioral_bm_bist.v": "d0a6258f8e9c93d1d5b1f78c0a1d66f30d28b1ad8037e5e07f53d1a4e3670b12"
+  },
+  "tools": {
+    "iverilog": "Icarus Verilog version 12.0 (stable) ()\n\nCopyright (c) 2000-2021 Stephen Williams (steve@icarus.com)\n\n  This program is free software; you can redistribute it and/or modify\n  it under the terms of the GNU General Public License as published by\n  the Free Software Foundation; either version 2 of the License, or\n  (at your option) any later version.\n\n  This program is distributed in the hope that it will be useful,\n  but WITHOUT ANY WARRANTY; without even the implied warranty of\n  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n  GNU General Public License for more details.\n\n  You should have received a copy of the GNU General Public License along\n  with this program; if not, write to the Free Software Foundation, Inc.,\n  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.\n\nIcarus Verilog Preprocessor version 12.0 (stable) ()\n\nCopyright (c) 1999-2021 Stephen Williams (steve@icarus.com)\n\n  This program is free software; you can redistribute it and/or modify\n  it under the terms of the GNU General Public License as published by\n  the Free Software Foundation; either version 2 of the License, or\n  (at your option) any later version.\n\n  This program is distributed in the hope that it will be useful,\n  but WITHOUT ANY WARRANTY; without even the implied warranty of\n  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n  GNU General Public License for more details.\n\n  You should have received a copy of the GNU General Public License along\n  with this program; if not, write to the Free Software Foundation, Inc.,\n  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.\n\nIcarus Verilog Parser/Elaborator version 12.0 (stable) ()\n\nCopyright (c) 1998-2021 Stephen Williams (steve@icarus.com)\n\n  This program is free software; you can redistribute it and/or modify\n  it under the terms of the GNU General Public License as published by\n  the Free Software Foundation; either version 2 of the License, or\n  (at your option) any later version.\n\n  This program is distributed in the hope that it will be useful,\n  but WITHOUT ANY WARRANTY; without even the implied warranty of\n  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n  GNU General Public License for more details.\n\n  You should have received a copy of the GNU General Public License along\n  with this program; if not, write to the Free Software Foundation, Inc.,\n  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.\n\n FLAGS DLL vvp.tgt\nvvp.tgt: Icarus Verilog VVP Code Generator 12.0 (stable) ()\n\nCopyright (c) 2001-2021 Stephen Williams (steve@icarus.com)\n\n  This program is free software; you can redistribute it and/or modify\n  it under the terms of the GNU General Public License as published by\n  the Free Software Foundation; either version 2 of the License, or\n  (at your option) any later version.\n\n  This program is distributed in the hope that it will be useful,\n  but WITHOUT ANY WARRANTY; without even the implied warranty of\n  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n  GNU General Public License for more details.\n\n  You should have received a copy of the GNU General Public License along\n  with this program; if not, write to the Free Software Foundation, Inc.,\n  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.\n\n",
+    "vvp": "Icarus Verilog runtime version 12.0 (stable) ()\n\nCopyright (c) 2001-2021 Stephen Williams (steve@icarus.com)\n\n  This program is free software; you can redistribute it and/or modify\n  it under the terms of the GNU General Public License as published by\n  the Free Software Foundation; either version 2 of the License, or\n  (at your option) any later version.\n\n  This program is distributed in the hope that it will be useful,\n  but WITHOUT ANY WARRANTY; without even the implied warranty of\n  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n  GNU General Public License for more details.\n\n  You should have received a copy of the GNU General Public License along\n  with this program; if not, write to the Free Software Foundation, Inc.,\n  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.\n\n"
+  },
+  "program_sha256": "9fb53d3436e1948d257adf421423fc84da9771c98b9763168880016ed778e9a7",
+  "program_words": 256,
+  "build_recorder_sha256": "592423530abdc52bd3317a4b623d04be12a49eadb4524eb252e8c1c0e6cd8d8e",
+  "compile": {
+    "exit": 0,
+    "seconds": 0.03
+  },
+  "required_modes": [
+    "both_off",
+    "shifter_usb_ethernet_send"
+  ],
+  "ci_run": 52437490325,
+  "note": "Per-case rows are omitted here. verification/candidate_heldout.py regenerates them."
+}
