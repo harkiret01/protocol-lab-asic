@@ -149,8 +149,8 @@ async def host_commands(dut, commands):
     return results
 
 
-async def load_program(dut, program, tx):
-    cocotb.start_soon(Clock(dut.clk, 25, unit="ns").start())
+async def load_program(dut, program, tx, *, period_ps=25_000):
+    cocotb.start_soon(Clock(dut.clk, period_ps, unit="ps").start())
     dut.ena.value = 1
     dut.ui_in.value = 1
     dut.uio_in.value = 0xFF
@@ -768,4 +768,90 @@ async def test_symbol_lane_independence(dut):
     await symbol_host(dut, 4, lane=1)
     assert await observer == [(0, 0)] * 6 + [(1, 1)] * 3
     assert await symbol_host(dut, 6, lane=1) == 0
+    await symbol_host(dut, 5)
+
+
+@cocotb.test()
+async def test_usb_36mhz_data0_tx(dut):
+    # Even picosecond period for the 1 ps testbench timescale.
+    period_ps = 27_778
+    await load_program(dut, "usb_ls_data0_tx_36mhz", [], period_ps=period_ps)
+    await symbol_host(dut, 0x0e, data=2)
+    samples = await start_symbol_capture(dut, bias=2)
+    trace = [(cycle * period_ps / 1000, pins, oe)
+             for cycle, (pins, oe) in enumerate(samples)
+             if cycle == 0 or samples[cycle] != samples[cycle - 1]]
+    pid, payload, bit_ns, stuffed, se0_ns, j_ns = symbol_decoder().usb(trace)
+    assert (pid, payload, stuffed) == (0xc3, b"\xff\x7e", 3)
+    assert abs(bit_ns - 24 * period_ps / 1000) < 0.001
+    assert abs(se0_ns - 2 * bit_ns) < 0.001
+    assert abs(j_ns - bit_ns) < 0.001
+    assert await symbol_host(dut, 6) == 0
+
+
+async def usb_drive(dut, cells, *, period_ps=666_672):
+    for line in cells:
+        dut.uio_in.value = line
+        await Timer(period_ps, unit="ps")
+    dut.uio_in.value = 2
+
+
+@cocotb.test()
+async def test_usb_36mhz_raw_rx(dut):
+    symbol_decoder()  # Also makes the wire fixtures importable from test/.
+    from usb_ls_stimulus import data, symbols
+
+    await load_program(dut, "usb_ls_rx_36mhz", [], period_ps=27_778)
+    dut.uio_in.value = 2
+    await symbol_host(dut, 0x0e, data=1)
+    await symbol_host(dut, 4)
+    packet = data(0xc3, b"\xff\x7e")
+    cells, _ = symbols(packet)
+    # Minimum two bits after SE0-to-J before the next SOP.
+    ack, _ = symbols(b"\xd2")
+    await usb_drive(dut, cells + [0, 0, 2, 2] + ack + [0, 0, 2])
+    await ClockCycles(dut.clk, 48)
+    expected = packet + b"\xd2"
+    status, *received = await host_commands(dut, [(6, 0, 0)] + [(8, 0, 0)] * len(expected))
+    assert status >> 16 == len(expected)
+    assert status & 1 and int(dut.uio_oe.value) == 0
+    assert bytes(word & 0xff for word in received) == expected
+    await symbol_host(dut, 5)
+
+
+@cocotb.test()
+async def test_usb_36mhz_nak(dut):
+    from fractions import Fraction
+    from cocotb.utils import get_sim_time
+
+    symbol_decoder()
+    from usb_ls_stimulus import symbols, token
+    from usb_ls_wire import reply
+
+    period_ps = 27_778
+    await load_program(dut, "usb_ls_nak_36mhz", [], period_ps=period_ps)
+    dut.uio_in.value = 2
+    await symbol_host(dut, 0x0e, data=3)
+    await symbol_host(dut, 4)
+
+    async def capture():
+        trace = [(0, 2, 0)]
+        for _ in range(1550):
+            pins, oe = await sample_pins(dut)
+            if oe or trace[-1][2]:
+                state = (pins & oe) | (2 & ~oe)
+                if (state, oe) != trace[-1][1:]:
+                    # sample_pins waits 1 ns after the clock edge.
+                    time = Fraction(int(get_sim_time(unit="ps")) - 1000, period_ps)
+                    trace.append((time, state, oe))
+        return trace
+
+    monitor = cocotb.start_soon(capture())
+    cells, _ = symbols(token(0x69, 42))
+    start = Fraction(int(get_sim_time(unit="ps")), period_ps)
+    await usb_drive(dut, cells + [0, 0, 2])
+    turnaround = reply(await monitor, 24, start + (len(cells) + 2) * 24, b"\x5a")
+    dut._log.info("USB 36 MHz NAK turnaround %.3f clocks", float(turnaround))
+    status = await symbol_host(dut, 6)
+    assert status >> 8 == 0 and status & 1
     await symbol_host(dut, 5)

@@ -1,0 +1,67 @@
+name: firmware
+# Protocol programs against the engine RTL, and the waveform proofs.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'src/**'
+      - 'programs/**'
+      - 'contracts/**'
+      - 'tools/**'
+      - 'verification/**'
+      - '.github/workflows/firmware.yaml'
+permissions:
+  contents: read
+jobs:
+  protocols-rtl:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - name: Install Icarus Verilog
+        run: sudo apt-get update && sudo apt-get install -y iverilog
+      - name: Run every named protocol on the engine RTL
+        run: python verification/named_protocols.py --run-rtl
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: named-protocols
+          path: build/named-protocols/report.json
+  proofs:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - name: Checked-in programs match their sources
+        run: python tools/build_programs.py && git diff --exit-code -- programs
+      - name: Prove the terminating programs
+        run: |
+          for p in uart_tx manchester_tx ws2812b_tx nec_tx spi_mode0 spi_mode1 spi_mode2 spi_mode3 \
+                   i2c_write_400k i2c_read_400k uart_rx pulse_uart_heldout; do
+            python tools/plprove.py "programs/$p.plasm" "contracts/$p.json"
+          done
+      - name: Compare the symbolic and ordinary models
+        run: python verification/firmware_proof_differential.py
+      - name: Reject deliberate defects
+        run: python verification/firmware_proof_cases.py
+  usb-model:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - name: Low-speed USB receive, reply and send in the model
+        env:
+          PYTHONPATH: tools
+        run: |
+          python verification/usb_36mhz_tx.py
+          python verification/usb_ls_nak.py
+          python verification/usb_ls_rx.py

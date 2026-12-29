@@ -145,3 +145,19 @@ Run `python3 tools/plprove.py programs/uart_tx.plasm contracts/uart_tx.json`
 to check the exact digital waveform, receive pushes and terminal fault
 behavior for the contract's complete input set. The [firmware proof
 guide](firmware-proof.md) describes inputs, replays and limits.
+
+## Running the existing images at 36 MHz
+
+Unchanged SPI and I²C clock rates scale to about 900 kHz and 90/360 kHz
+respectively. These are usable with peers that support the slower clock.
+The nominal 1-Wire read sample moves from 12 to 13.33 µs, within the 15 µs
+window. WS2812B moves to a 1.389 µs cell, within the original 1.25 ± 0.15 µs
+window, with its high and low pulse widths also within the original limits.
+These are timing calculations for the existing examples. Peer and board
+behavior at 36 MHz is PENDING.
+
+Unchanged UART and Manchester require peers retuned to about 103.75 kbaud and
+900 kbit/s. NEC falls to a 34.19 kHz carrier and exceeds the existing ±5%
+limit. The Ethernet image falls to 9 Mbit/s and needs a 40 MHz clock to meet
+its 10BASE-T bit rate. For low-speed USB use the new 24-clock image at
+36 MHz. [USB firmware and replay commands](usb-device.md)
