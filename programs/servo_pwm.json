@@ -1,0 +1,86 @@
+{
+  "symbols": {
+    "pulse": 3,
+    "next": 9
+  },
+  "listing": [
+    {
+      "address": 0,
+      "word": "10010001",
+      "line": 2,
+      "source": "PINS 1, 0, 1"
+    },
+    {
+      "address": 1,
+      "word": "21000002",
+      "line": 3,
+      "source": "LDI X, 2"
+    },
+    {
+      "address": 2,
+      "word": "a0000000",
+      "line": 4,
+      "source": "MARK"
+    },
+    {
+      "address": 3,
+      "word": "c0010101",
+      "line": 6,
+      "source": "STAGE 1, 1, 1"
+    },
+    {
+      "address": 4,
+      "word": "d0000064",
+      "line": 7,
+      "source": "COMMIT_AT 100"
+    },
+    {
+      "address": 5,
+      "word": "c0010001",
+      "line": 8,
+      "source": "STAGE 1, 0, 1"
+    },
+    {
+      "address": 6,
+      "word": "d000ea60",
+      "line": 9,
+      "source": "COMMIT_AT 60000"
+    },
+    {
+      "address": 7,
+      "word": "51000009",
+      "line": 10,
+      "source": "JMP LOOP, next"
+    },
+    {
+      "address": 8,
+      "word": "00000000",
+      "line": 11,
+      "source": "HALT"
+    },
+    {
+      "address": 9,
+      "word": "b00b4a3c",
+      "line": 13,
+      "source": "WAIT_AT 739900"
+    },
+    {
+      "address": 10,
+      "word": "50000003",
+      "line": 14,
+      "source": "JMP pulse"
+    }
+  ],
+  "words": 11,
+  "address_width": 8,
+  "owner": 1,
+  "open_drain": 0,
+  "tx_bytes": 0,
+  "rx_bytes": 0,
+  "protocol": "RC servo PWM",
+  "pulse_us": 1500,
+  "period_us": 20000,
+  "padded_words": 256,
+  "clock_hz": 40000000,
+  "status": "generated; consult verification evidence for tested capabilities"
+}

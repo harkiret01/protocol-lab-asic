@@ -1,0 +1,125 @@
+{
+  "symbols": {
+    "byte": 3,
+    "bit": 5
+  },
+  "listing": [
+    {
+      "address": 0,
+      "word": "10070007",
+      "line": 2,
+      "source": "PINS 7, 0, 7"
+    },
+    {
+      "address": 1,
+      "word": "23000002",
+      "line": 3,
+      "source": "LDI Y, 2"
+    },
+    {
+      "address": 2,
+      "word": "a0000000",
+      "line": 4,
+      "source": "MARK"
+    },
+    {
+      "address": 3,
+      "word": "90004e20",
+      "line": 6,
+      "source": "PULL 20000"
+    },
+    {
+      "address": 4,
+      "word": "21000008",
+      "line": 7,
+      "source": "LDI X, 8"
+    },
+    {
+      "address": 5,
+      "word": "38000001",
+      "line": 9,
+      "source": "OUT MSB, 1"
+    },
+    {
+      "address": 6,
+      "word": "c0010101",
+      "line": 10,
+      "source": "STAGE 1, 1, 1"
+    },
+    {
+      "address": 7,
+      "word": "d0000014",
+      "line": 11,
+      "source": "COMMIT_AT 20"
+    },
+    {
+      "address": 8,
+      "word": "c0010001",
+      "line": 12,
+      "source": "STAGE 1, 0, 1"
+    },
+    {
+      "address": 9,
+      "word": "d0000014",
+      "line": 13,
+      "source": "COMMIT_AT 20"
+    },
+    {
+      "address": 10,
+      "word": "51000005",
+      "line": 14,
+      "source": "JMP LOOP, bit"
+    },
+    {
+      "address": 11,
+      "word": "56000003",
+      "line": 15,
+      "source": "JMP YLOOP, byte"
+    },
+    {
+      "address": 12,
+      "word": "c0040404",
+      "line": 16,
+      "source": "STAGE 4, 4, 4"
+    },
+    {
+      "address": 13,
+      "word": "d0000014",
+      "line": 17,
+      "source": "COMMIT_AT 20"
+    },
+    {
+      "address": 14,
+      "word": "c0040004",
+      "line": 18,
+      "source": "STAGE 4, 0, 4"
+    },
+    {
+      "address": 15,
+      "word": "d0000014",
+      "line": 19,
+      "source": "COMMIT_AT 20"
+    },
+    {
+      "address": 16,
+      "word": "00000000",
+      "line": 20,
+      "source": "HALT"
+    }
+  ],
+  "words": 17,
+  "address_width": 8,
+  "owner": 7,
+  "open_drain": 0,
+  "tx_bytes": 2,
+  "rx_bytes": 0,
+  "protocol": "74HC595 two-stage shift and storage latch",
+  "shift_hz": 1000000,
+  "tx_example": [
+    150,
+    105
+  ],
+  "padded_words": 256,
+  "clock_hz": 40000000,
+  "status": "generated; consult verification evidence for tested capabilities"
+}

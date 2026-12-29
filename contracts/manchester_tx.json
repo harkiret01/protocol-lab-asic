@@ -1,0 +1,7 @@
+{
+  "protocol": "manchester",
+  "reference": "IEEE 802.3 Manchester polarity as described in Microchip AN2371 section 2.2; project one-byte frame",
+  "scope": "Every preloaded TX byte; zero start cell, eight MSB-first cells, exact 20-clock halves, low idle",
+  "owner": 3, "pin": 0, "scratch": 2, "bias": 0, "loopback": 2, "tx_bytes": 1,
+  "cell": 20, "launch": [2, 128], "tail": [40, 160], "max_cycles": 800
+}

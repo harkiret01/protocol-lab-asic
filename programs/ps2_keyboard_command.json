@@ -1,0 +1,618 @@
+{
+  "symbols": {
+    "rx_even": 10,
+    "rx_even_count": 16,
+    "rx_odd": 23,
+    "rx_odd_count": 29,
+    "command": 36,
+    "resend": 40,
+    "stop_bit": 41,
+    "even_bit": 63,
+    "even_finish": 68,
+    "odd_bit": 74,
+    "odd_finish": 79,
+    "parity": 85,
+    "bad_frame": 97
+  },
+  "listing": [
+    {
+      "address": 0,
+      "word": "7c0c3500",
+      "line": 2,
+      "source": "WAIT FALL, 0, 800000"
+    },
+    {
+      "address": 1,
+      "word": "708c3500",
+      "line": 3,
+      "source": "WAIT LOW, 1, 800000"
+    },
+    {
+      "address": 2,
+      "word": "740c3500",
+      "line": 4,
+      "source": "WAIT HIGH, 0, 800000"
+    },
+    {
+      "address": 3,
+      "word": "a0000000",
+      "line": 5,
+      "source": "MARK"
+    },
+    {
+      "address": 4,
+      "word": "c0010001",
+      "line": 6,
+      "source": "STAGE 1, 0, 1"
+    },
+    {
+      "address": 5,
+      "word": "d0000640",
+      "line": 7,
+      "source": "COMMIT_AT 1600"
+    },
+    {
+      "address": 6,
+      "word": "c0010101",
+      "line": 8,
+      "source": "STAGE 1, 1, 1"
+    },
+    {
+      "address": 7,
+      "word": "d0000640",
+      "line": 9,
+      "source": "COMMIT_AT 1600"
+    },
+    {
+      "address": 8,
+      "word": "53200061",
+      "line": 10,
+      "source": "JMP PINHIGH, 1, bad_frame"
+    },
+    {
+      "address": 9,
+      "word": "21000008",
+      "line": 11,
+      "source": "LDI X, 8"
+    },
+    {
+      "address": 10,
+      "word": "c0010001",
+      "line": 13,
+      "source": "STAGE 1, 0, 1"
+    },
+    {
+      "address": 11,
+      "word": "d0000640",
+      "line": 14,
+      "source": "COMMIT_AT 1600"
+    },
+    {
+      "address": 12,
+      "word": "c0010101",
+      "line": 15,
+      "source": "STAGE 1, 1, 1"
+    },
+    {
+      "address": 13,
+      "word": "d0000640",
+      "line": 16,
+      "source": "COMMIT_AT 1600"
+    },
+    {
+      "address": 14,
+      "word": "40000001",
+      "line": 17,
+      "source": "IN LSB, 1"
+    },
+    {
+      "address": 15,
+      "word": "5320001d",
+      "line": 18,
+      "source": "JMP PINHIGH, 1, rx_odd_count"
+    },
+    {
+      "address": 16,
+      "word": "5100000a",
+      "line": 20,
+      "source": "JMP LOOP, rx_even"
+    },
+    {
+      "address": 17,
+      "word": "c0010001",
+      "line": 21,
+      "source": "STAGE 1, 0, 1"
+    },
+    {
+      "address": 18,
+      "word": "d0000640",
+      "line": 22,
+      "source": "COMMIT_AT 1600"
+    },
+    {
+      "address": 19,
+      "word": "c0010101",
+      "line": 23,
+      "source": "STAGE 1, 1, 1"
+    },
+    {
+      "address": 20,
+      "word": "d0000640",
+      "line": 24,
+      "source": "COMMIT_AT 1600"
+    },
+    {
+      "address": 21,
+      "word": "52200028",
+      "line": 25,
+      "source": "JMP PINLOW, 1, resend"
+    },
+    {
+      "address": 22,
+      "word": "50000024",
+      "line": 26,
+      "source": "JMP command"
+    },
+    {
+      "address": 23,
+      "word": "c0010001",
+      "line": 28,
+      "source": "STAGE 1, 0, 1"
+    },
+    {
+      "address": 24,
+      "word": "d0000640",
+      "line": 29,
+      "source": "COMMIT_AT 1600"
+    },
+    {
+      "address": 25,
+      "word": "c0010101",
+      "line": 30,
+      "source": "STAGE 1, 1, 1"
+    },
+    {
+      "address": 26,
+      "word": "d0000640",
+      "line": 31,
+      "source": "COMMIT_AT 1600"
+    },
+    {
+      "address": 27,
+      "word": "40000001",
+      "line": 32,
+      "source": "IN LSB, 1"
+    },
+    {
+      "address": 28,
+      "word": "53200010",
+      "line": 33,
+      "source": "JMP PINHIGH, 1, rx_even_count"
+    },
+    {
+      "address": 29,
+      "word": "51000017",
+      "line": 35,
+      "source": "JMP LOOP, rx_odd"
+    },
+    {
+      "address": 30,
+      "word": "c0010001",
+      "line": 36,
+      "source": "STAGE 1, 0, 1"
+    },
+    {
+      "address": 31,
+      "word": "d0000640",
+      "line": 37,
+      "source": "COMMIT_AT 1600"
+    },
+    {
+      "address": 32,
+      "word": "c0010101",
+      "line": 38,
+      "source": "STAGE 1, 1, 1"
+    },
+    {
+      "address": 33,
+      "word": "d0000640",
+      "line": 39,
+      "source": "COMMIT_AT 1600"
+    },
+    {
+      "address": 34,
+      "word": "53200028",
+      "line": 40,
+      "source": "JMP PINHIGH, 1, resend"
+    },
+    {
+      "address": 35,
+      "word": "50000024",
+      "line": 41,
+      "source": "JMP command"
+    },
+    {
+      "address": 36,
+      "word": "f20000f4",
+      "line": 43,
+      "source": "XOR ISR, 0xf4"
+    },
+    {
+      "address": 37,
+      "word": "55000028",
+      "line": 44,
+      "source": "JMP NONZERO, resend"
+    },
+    {
+      "address": 38,
+      "word": "200000fa",
+      "line": 45,
+      "source": "LDI OSR, 0xfa"
+    },
+    {
+      "address": 39,
+      "word": "50000029",
+      "line": 46,
+      "source": "JMP stop_bit"
+    },
+    {
+      "address": 40,
+      "word": "200000fe",
+      "line": 48,
+      "source": "LDI OSR, 0xfe"
+    },
+    {
+      "address": 41,
+      "word": "c0010001",
+      "line": 50,
+      "source": "STAGE 1, 0, 1"
+    },
+    {
+      "address": 42,
+      "word": "d0000640",
+      "line": 51,
+      "source": "COMMIT_AT 1600"
+    },
+    {
+      "address": 43,
+      "word": "c0010101",
+      "line": 52,
+      "source": "STAGE 1, 1, 1"
+    },
+    {
+      "address": 44,
+      "word": "d0000640",
+      "line": 53,
+      "source": "COMMIT_AT 1600"
+    },
+    {
+      "address": 45,
+      "word": "52200061",
+      "line": 54,
+      "source": "JMP PINLOW, 1, bad_frame"
+    },
+    {
+      "address": 46,
+      "word": "b0000320",
+      "line": 55,
+      "source": "WAIT_AT 800"
+    },
+    {
+      "address": 47,
+      "word": "10020002",
+      "line": 56,
+      "source": "PINS 2, 0, 2"
+    },
+    {
+      "address": 48,
+      "word": "c0010001",
+      "line": 57,
+      "source": "STAGE 1, 0, 1"
+    },
+    {
+      "address": 49,
+      "word": "d0000320",
+      "line": 58,
+      "source": "COMMIT_AT 800"
+    },
+    {
+      "address": 50,
+      "word": "c0010101",
+      "line": 59,
+      "source": "STAGE 1, 1, 1"
+    },
+    {
+      "address": 51,
+      "word": "d0000640",
+      "line": 60,
+      "source": "COMMIT_AT 1600"
+    },
+    {
+      "address": 52,
+      "word": "b0000320",
+      "line": 61,
+      "source": "WAIT_AT 800"
+    },
+    {
+      "address": 53,
+      "word": "10020202",
+      "line": 62,
+      "source": "PINS 2, 2, 2"
+    },
+    {
+      "address": 54,
+      "word": "600007d0",
+      "line": 63,
+      "source": "DELAY 2000"
+    },
+    {
+      "address": 55,
+      "word": "a0000000",
+      "line": 64,
+      "source": "MARK"
+    },
+    {
+      "address": 56,
+      "word": "b0000320",
+      "line": 65,
+      "source": "WAIT_AT 800"
+    },
+    {
+      "address": 57,
+      "word": "10020002",
+      "line": 66,
+      "source": "PINS 2, 0, 2"
+    },
+    {
+      "address": 58,
+      "word": "c0010001",
+      "line": 67,
+      "source": "STAGE 1, 0, 1"
+    },
+    {
+      "address": 59,
+      "word": "d0000320",
+      "line": 68,
+      "source": "COMMIT_AT 800"
+    },
+    {
+      "address": 60,
+      "word": "c0010101",
+      "line": 69,
+      "source": "STAGE 1, 1, 1"
+    },
+    {
+      "address": 61,
+      "word": "d0000640",
+      "line": 70,
+      "source": "COMMIT_AT 1600"
+    },
+    {
+      "address": 62,
+      "word": "21000008",
+      "line": 71,
+      "source": "LDI X, 8"
+    },
+    {
+      "address": 63,
+      "word": "b0000320",
+      "line": 73,
+      "source": "WAIT_AT 800"
+    },
+    {
+      "address": 64,
+      "word": "30000001",
+      "line": 74,
+      "source": "OUT LSB, 1"
+    },
+    {
+      "address": 65,
+      "word": "c0010001",
+      "line": 75,
+      "source": "STAGE 1, 0, 1"
+    },
+    {
+      "address": 66,
+      "word": "d0000320",
+      "line": 76,
+      "source": "COMMIT_AT 800"
+    },
+    {
+      "address": 67,
+      "word": "5320004f",
+      "line": 77,
+      "source": "JMP PINHIGH, 1, odd_finish"
+    },
+    {
+      "address": 68,
+      "word": "c0010101",
+      "line": 79,
+      "source": "STAGE 1, 1, 1"
+    },
+    {
+      "address": 69,
+      "word": "d0000640",
+      "line": 80,
+      "source": "COMMIT_AT 1600"
+    },
+    {
+      "address": 70,
+      "word": "5100003f",
+      "line": 81,
+      "source": "JMP LOOP, even_bit"
+    },
+    {
+      "address": 71,
+      "word": "b0000320",
+      "line": 82,
+      "source": "WAIT_AT 800"
+    },
+    {
+      "address": 72,
+      "word": "10020202",
+      "line": 83,
+      "source": "PINS 2, 2, 2"
+    },
+    {
+      "address": 73,
+      "word": "50000055",
+      "line": 84,
+      "source": "JMP parity"
+    },
+    {
+      "address": 74,
+      "word": "b0000320",
+      "line": 86,
+      "source": "WAIT_AT 800"
+    },
+    {
+      "address": 75,
+      "word": "30000001",
+      "line": 87,
+      "source": "OUT LSB, 1"
+    },
+    {
+      "address": 76,
+      "word": "c0010001",
+      "line": 88,
+      "source": "STAGE 1, 0, 1"
+    },
+    {
+      "address": 77,
+      "word": "d0000320",
+      "line": 89,
+      "source": "COMMIT_AT 800"
+    },
+    {
+      "address": 78,
+      "word": "53200044",
+      "line": 90,
+      "source": "JMP PINHIGH, 1, even_finish"
+    },
+    {
+      "address": 79,
+      "word": "c0010101",
+      "line": 92,
+      "source": "STAGE 1, 1, 1"
+    },
+    {
+      "address": 80,
+      "word": "d0000640",
+      "line": 93,
+      "source": "COMMIT_AT 1600"
+    },
+    {
+      "address": 81,
+      "word": "5100004a",
+      "line": 94,
+      "source": "JMP LOOP, odd_bit"
+    },
+    {
+      "address": 82,
+      "word": "b0000320",
+      "line": 95,
+      "source": "WAIT_AT 800"
+    },
+    {
+      "address": 83,
+      "word": "10020002",
+      "line": 96,
+      "source": "PINS 2, 0, 2"
+    },
+    {
+      "address": 84,
+      "word": "50000055",
+      "line": 97,
+      "source": "JMP parity"
+    },
+    {
+      "address": 85,
+      "word": "c0010001",
+      "line": 99,
+      "source": "STAGE 1, 0, 1"
+    },
+    {
+      "address": 86,
+      "word": "d0000320",
+      "line": 100,
+      "source": "COMMIT_AT 800"
+    },
+    {
+      "address": 87,
+      "word": "c0010101",
+      "line": 101,
+      "source": "STAGE 1, 1, 1"
+    },
+    {
+      "address": 88,
+      "word": "d0000640",
+      "line": 102,
+      "source": "COMMIT_AT 1600"
+    },
+    {
+      "address": 89,
+      "word": "b0000320",
+      "line": 103,
+      "source": "WAIT_AT 800"
+    },
+    {
+      "address": 90,
+      "word": "10020202",
+      "line": 104,
+      "source": "PINS 2, 2, 2"
+    },
+    {
+      "address": 91,
+      "word": "c0010001",
+      "line": 105,
+      "source": "STAGE 1, 0, 1"
+    },
+    {
+      "address": 92,
+      "word": "d0000320",
+      "line": 106,
+      "source": "COMMIT_AT 800"
+    },
+    {
+      "address": 93,
+      "word": "c0010101",
+      "line": 107,
+      "source": "STAGE 1, 1, 1"
+    },
+    {
+      "address": 94,
+      "word": "d0000640",
+      "line": 108,
+      "source": "COMMIT_AT 1600"
+    },
+    {
+      "address": 95,
+      "word": "600007d0",
+      "line": 109,
+      "source": "DELAY 2000"
+    },
+    {
+      "address": 96,
+      "word": "00000000",
+      "line": 110,
+      "source": "HALT"
+    },
+    {
+      "address": 97,
+      "word": "00000000",
+      "line": 112,
+      "source": "HALT"
+    }
+  ],
+  "words": 98,
+  "address_width": 8,
+  "owner": 3,
+  "open_drain": 3,
+  "tx_bytes": 0,
+  "rx_bytes": 0,
+  "protocol": "PS/2 keyboard Enable Scanning command and Resend",
+  "rate": 12500,
+  "padded_words": 256,
+  "clock_hz": 40000000,
+  "status": "generated; consult verification evidence for tested capabilities"
+}

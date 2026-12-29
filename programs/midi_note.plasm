@@ -1,0 +1,18 @@
+; Three-byte MIDI message, current-loop driver fed by pin0.
+PINS 1, 1, 1
+DELAY 1280
+LDI Y, 3
+byte:
+PULL 40000
+LDI X, 8
+MARK
+PINS 1, 0, 1
+bit:
+WAIT_AT 1280
+OUT LSB, 0
+JMP LOOP, bit
+WAIT_AT 1280
+PINS 1, 1, 1
+WAIT_AT 1280
+JMP YLOOP, byte
+HALT

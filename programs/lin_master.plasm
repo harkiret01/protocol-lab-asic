@@ -1,0 +1,24 @@
+; LIN master publishes header and own 2-byte response on TXD0.
+PINS 1, 1, 1
+DELAY 16000
+MARK
+STAGE 1, 0, 1
+COMMIT_AT 2083
+STAGE 1, 1, 1
+COMMIT_AT 29162
+WAIT_AT 2083
+LDI Y, 5
+byte:
+PULL 40000
+LDI X, 8
+MARK
+PINS 1, 0, 1
+bit:
+WAIT_AT 2083
+OUT LSB, 0
+JMP LOOP, bit
+WAIT_AT 2083
+PINS 1, 1, 1
+WAIT_AT 2083
+JMP YLOOP, byte
+HALT

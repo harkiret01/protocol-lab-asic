@@ -1,0 +1,88 @@
+:root {
+  color-scheme: light dark;
+  font: 16px/1.55 system-ui, sans-serif;
+  --bg: #f4f7f9;
+  --panel: #fff;
+  --ink: #152731;
+  --muted: #425861;
+  --border: #a5b7bd;
+  --accent: #00675b;
+  --primary-ink: #fff;
+  --bad: #a42f25;
+  --expected: #524e91;
+  --code: #edf3f5;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #10191d;
+    --panel: #18262c;
+    --ink: #ebf5f6;
+    --muted: #b2c9d0;
+    --border: #59757e;
+    --accent: #7ae1c5;
+    --primary-ink: #102621;
+    --bad: #ffaaa0;
+    --expected: #c0baff;
+    --code: #101c20;
+  }
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; color: var(--ink); background: var(--bg); }
+main { max-width: 57rem; margin: 0 auto; padding: 1.5rem clamp(1rem, 4vw, 2.5rem) 2rem; }
+header { margin-bottom: 1.15rem; }
+h1, h2, p { margin: 0; }
+h1 { font-size: clamp(2rem, 6vw, 3.15rem); line-height: 1.08; letter-spacing: -.035em; margin: .2rem 0 .55rem; }
+h2 { font-size: 1.22rem; }
+.project { color: var(--accent); font-weight: 750; }
+header p:last-child { max-width: 64ch; color: var(--muted); }
+section { padding: clamp(.8rem, 3vw, 1.25rem); background: var(--panel); border: 1px solid var(--border); border-radius: .75rem; }
+section + section { margin-top: .9rem; }
+label, legend { display: block; font-weight: 700; margin-bottom: .25rem; }
+select, button, textarea { color: var(--ink); background: var(--panel); font: inherit; border: 1px solid var(--border); border-radius: .35rem; }
+select, button { min-height: 2.65rem; padding: .35rem .65rem; }
+button, select, summary { cursor: pointer; }
+button { text-align: left; }
+button:hover:not(:disabled), button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+:disabled { cursor: default; opacity: .68; }
+fieldset { border: 0; padding: 0; margin: .65rem 0; min-inline-size: 0; }
+.buttons { display: flex; flex-wrap: wrap; gap: .45rem; }
+textarea { display: block; width: 100%; max-width: 100%; min-height: 8rem; resize: vertical; padding: .55rem .7rem; line-height: 1.45; background: var(--code); }
+textarea, .axis, .levels, pre, dd { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+.actions { margin-top: .65rem; }
+.primary { background: var(--accent); color: var(--primary-ink); border-color: var(--accent); font-weight: 760; min-width: 7rem; text-align: center; }
+#status { margin-top: .55rem; }
+#status:empty { display: none; }
+.verdicts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+.verdicts div { border: 1px solid var(--border); border-radius: .4rem; padding: .4rem .55rem; }
+.verdicts h2 { font-size: .89rem; color: var(--muted); }
+.verdicts p { font-weight: 750; }
+.good { color: var(--accent); }
+.bad { color: var(--bad); }
+#coverage { margin-top: .6rem; }
+.muted, figcaption p, .legend, footer { color: var(--muted); }
+figure { margin: .85rem 0 0; padding-top: .7rem; border-top: 1px solid var(--border); }
+.legend { display: flex; gap: .25rem 1rem; flex-wrap: wrap; font-size: .87rem; margin: .35rem 0; }
+.legend span::before { content: ""; display: inline-block; width: 1.2rem; border-top: 2px solid var(--accent); margin-right: .35rem; vertical-align: .2em; }
+.legend .expected::before { border-top: 2px dashed var(--expected); }
+.legend .marker::before { border-color: var(--bad); }
+.chart { background: var(--code); padding: .5rem; border-radius: .35rem; }
+.track, .axis { display: grid; grid-template-columns: 3.25rem minmax(0, 1fr); align-items: center; }
+.track + .track { border-top: 1px solid var(--border); }
+.track strong, .axis { font-size: .78rem; }
+.track svg { display: block; width: 100%; height: 2.65rem; overflow: visible; }
+.track path, .track line { fill: none; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.track .actual { stroke: var(--accent); }
+.track .expected { stroke: var(--expected); stroke-dasharray: 4 3; }
+.track .marker { stroke: var(--bad); stroke-width: 1.5; }
+.track .point { fill: var(--bad); }
+.axis span:last-child { display: flex; justify-content: space-between; }
+.levels { font-size: .85rem; overflow-wrap: anywhere; margin-top: .4rem; }
+footer, #run-details { margin-top: .85rem; }
+summary { width: fit-content; font-weight: 650; }
+dl, pre { font-size: .85rem; }
+dd { margin: 0 0 .35rem; overflow-wrap: anywhere; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }

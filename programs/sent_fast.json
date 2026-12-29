@@ -1,0 +1,288 @@
+{
+  "symbols": {},
+  "listing": [
+    {
+      "address": 0,
+      "word": "10010101",
+      "line": 2,
+      "source": "PINS 1, 1, 1"
+    },
+    {
+      "address": 1,
+      "word": "a0000000",
+      "line": 3,
+      "source": "MARK"
+    },
+    {
+      "address": 2,
+      "word": "c0010001",
+      "line": 4,
+      "source": "STAGE 1, 0, 1"
+    },
+    {
+      "address": 3,
+      "word": "d00004b0",
+      "line": 5,
+      "source": "COMMIT_AT 1200"
+    },
+    {
+      "address": 4,
+      "word": "c0010101",
+      "line": 6,
+      "source": "STAGE 1, 1, 1"
+    },
+    {
+      "address": 5,
+      "word": "d0000258",
+      "line": 7,
+      "source": "COMMIT_AT 600"
+    },
+    {
+      "address": 6,
+      "word": "c0010001",
+      "line": 8,
+      "source": "STAGE 1, 0, 1"
+    },
+    {
+      "address": 7,
+      "word": "d00017e8",
+      "line": 9,
+      "source": "COMMIT_AT 6120"
+    },
+    {
+      "address": 8,
+      "word": "c0010101",
+      "line": 10,
+      "source": "STAGE 1, 1, 1"
+    },
+    {
+      "address": 9,
+      "word": "d0000258",
+      "line": 11,
+      "source": "COMMIT_AT 600"
+    },
+    {
+      "address": 10,
+      "word": "c0010001",
+      "line": 12,
+      "source": "STAGE 1, 0, 1"
+    },
+    {
+      "address": 11,
+      "word": "d0000348",
+      "line": 13,
+      "source": "COMMIT_AT 840"
+    },
+    {
+      "address": 12,
+      "word": "c0010101",
+      "line": 14,
+      "source": "STAGE 1, 1, 1"
+    },
+    {
+      "address": 13,
+      "word": "d0000258",
+      "line": 15,
+      "source": "COMMIT_AT 600"
+    },
+    {
+      "address": 14,
+      "word": "c0010001",
+      "line": 16,
+      "source": "STAGE 1, 0, 1"
+    },
+    {
+      "address": 15,
+      "word": "d00003c0",
+      "line": 17,
+      "source": "COMMIT_AT 960"
+    },
+    {
+      "address": 16,
+      "word": "c0010101",
+      "line": 18,
+      "source": "STAGE 1, 1, 1"
+    },
+    {
+      "address": 17,
+      "word": "d0000258",
+      "line": 19,
+      "source": "COMMIT_AT 600"
+    },
+    {
+      "address": 18,
+      "word": "c0010001",
+      "line": 20,
+      "source": "STAGE 1, 0, 1"
+    },
+    {
+      "address": 19,
+      "word": "d0000438",
+      "line": 21,
+      "source": "COMMIT_AT 1080"
+    },
+    {
+      "address": 20,
+      "word": "c0010101",
+      "line": 22,
+      "source": "STAGE 1, 1, 1"
+    },
+    {
+      "address": 21,
+      "word": "d0000258",
+      "line": 23,
+      "source": "COMMIT_AT 600"
+    },
+    {
+      "address": 22,
+      "word": "c0010001",
+      "line": 24,
+      "source": "STAGE 1, 0, 1"
+    },
+    {
+      "address": 23,
+      "word": "d00004b0",
+      "line": 25,
+      "source": "COMMIT_AT 1200"
+    },
+    {
+      "address": 24,
+      "word": "c0010101",
+      "line": 26,
+      "source": "STAGE 1, 1, 1"
+    },
+    {
+      "address": 25,
+      "word": "d0000258",
+      "line": 27,
+      "source": "COMMIT_AT 600"
+    },
+    {
+      "address": 26,
+      "word": "c0010001",
+      "line": 28,
+      "source": "STAGE 1, 0, 1"
+    },
+    {
+      "address": 27,
+      "word": "d0000528",
+      "line": 29,
+      "source": "COMMIT_AT 1320"
+    },
+    {
+      "address": 28,
+      "word": "c0010101",
+      "line": 30,
+      "source": "STAGE 1, 1, 1"
+    },
+    {
+      "address": 29,
+      "word": "d0000258",
+      "line": 31,
+      "source": "COMMIT_AT 600"
+    },
+    {
+      "address": 30,
+      "word": "c0010001",
+      "line": 32,
+      "source": "STAGE 1, 0, 1"
+    },
+    {
+      "address": 31,
+      "word": "d00005a0",
+      "line": 33,
+      "source": "COMMIT_AT 1440"
+    },
+    {
+      "address": 32,
+      "word": "c0010101",
+      "line": 34,
+      "source": "STAGE 1, 1, 1"
+    },
+    {
+      "address": 33,
+      "word": "d0000258",
+      "line": 35,
+      "source": "COMMIT_AT 600"
+    },
+    {
+      "address": 34,
+      "word": "c0010001",
+      "line": 36,
+      "source": "STAGE 1, 0, 1"
+    },
+    {
+      "address": 35,
+      "word": "d0000618",
+      "line": 37,
+      "source": "COMMIT_AT 1560"
+    },
+    {
+      "address": 36,
+      "word": "c0010101",
+      "line": 38,
+      "source": "STAGE 1, 1, 1"
+    },
+    {
+      "address": 37,
+      "word": "d0000258",
+      "line": 39,
+      "source": "COMMIT_AT 600"
+    },
+    {
+      "address": 38,
+      "word": "c0010001",
+      "line": 40,
+      "source": "STAGE 1, 0, 1"
+    },
+    {
+      "address": 39,
+      "word": "d0000438",
+      "line": 41,
+      "source": "COMMIT_AT 1080"
+    },
+    {
+      "address": 40,
+      "word": "c0010101",
+      "line": 42,
+      "source": "STAGE 1, 1, 1"
+    },
+    {
+      "address": 41,
+      "word": "d0000258",
+      "line": 43,
+      "source": "COMMIT_AT 600"
+    },
+    {
+      "address": 42,
+      "word": "60000348",
+      "line": 44,
+      "source": "DELAY 840"
+    },
+    {
+      "address": 43,
+      "word": "00000000",
+      "line": 45,
+      "source": "HALT"
+    }
+  ],
+  "words": 44,
+  "address_width": 8,
+  "owner": 1,
+  "open_drain": 0,
+  "tx_bytes": 0,
+  "rx_bytes": 0,
+  "protocol": "SAE J2716 SENT fast-channel sensor",
+  "status": "generated; consult verification evidence for tested capabilities",
+  "data": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "tick_ns": 3000,
+  "padded_words": 256,
+  "clock_hz": 40000000
+}

@@ -1,0 +1,219 @@
+{
+  "symbols": {
+    "byte": 4,
+    "even_bit": 8,
+    "even_count": 12,
+    "odd_bit": 16,
+    "odd_count": 20,
+    "parity_sent": 24
+  },
+  "listing": [
+    {
+      "address": 0,
+      "word": "10030103",
+      "line": 3,
+      "source": "PINS 3, 1, 3"
+    },
+    {
+      "address": 1,
+      "word": "60013951",
+      "line": 4,
+      "source": "DELAY 80209"
+    },
+    {
+      "address": 2,
+      "word": "10020202",
+      "line": 5,
+      "source": "PINS 2, 2, 2"
+    },
+    {
+      "address": 3,
+      "word": "23000008",
+      "line": 6,
+      "source": "LDI Y, 8"
+    },
+    {
+      "address": 4,
+      "word": "90009c40",
+      "line": 8,
+      "source": "PULL 40000"
+    },
+    {
+      "address": 5,
+      "word": "21000008",
+      "line": 9,
+      "source": "LDI X, 8"
+    },
+    {
+      "address": 6,
+      "word": "a0000000",
+      "line": 10,
+      "source": "MARK"
+    },
+    {
+      "address": 7,
+      "word": "10010001",
+      "line": 11,
+      "source": "PINS 1, 0, 1"
+    },
+    {
+      "address": 8,
+      "word": "b0000823",
+      "line": 13,
+      "source": "WAIT_AT 2083"
+    },
+    {
+      "address": 9,
+      "word": "30000000",
+      "line": 14,
+      "source": "OUT LSB, 0"
+    },
+    {
+      "address": 10,
+      "word": "60000004",
+      "line": 15,
+      "source": "DELAY 4"
+    },
+    {
+      "address": 11,
+      "word": "53000014",
+      "line": 16,
+      "source": "JMP PINHIGH, 0, odd_count"
+    },
+    {
+      "address": 12,
+      "word": "51000008",
+      "line": 18,
+      "source": "JMP LOOP, even_bit"
+    },
+    {
+      "address": 13,
+      "word": "b0000823",
+      "line": 19,
+      "source": "WAIT_AT 2083"
+    },
+    {
+      "address": 14,
+      "word": "10010001",
+      "line": 20,
+      "source": "PINS 1, 0, 1"
+    },
+    {
+      "address": 15,
+      "word": "50000018",
+      "line": 21,
+      "source": "JMP parity_sent"
+    },
+    {
+      "address": 16,
+      "word": "b0000823",
+      "line": 23,
+      "source": "WAIT_AT 2083"
+    },
+    {
+      "address": 17,
+      "word": "30000000",
+      "line": 24,
+      "source": "OUT LSB, 0"
+    },
+    {
+      "address": 18,
+      "word": "60000004",
+      "line": 25,
+      "source": "DELAY 4"
+    },
+    {
+      "address": 19,
+      "word": "5300000c",
+      "line": 26,
+      "source": "JMP PINHIGH, 0, even_count"
+    },
+    {
+      "address": 20,
+      "word": "51000010",
+      "line": 28,
+      "source": "JMP LOOP, odd_bit"
+    },
+    {
+      "address": 21,
+      "word": "b0000823",
+      "line": 29,
+      "source": "WAIT_AT 2083"
+    },
+    {
+      "address": 22,
+      "word": "10010101",
+      "line": 30,
+      "source": "PINS 1, 1, 1"
+    },
+    {
+      "address": 23,
+      "word": "50000018",
+      "line": 31,
+      "source": "JMP parity_sent"
+    },
+    {
+      "address": 24,
+      "word": "b0000823",
+      "line": 33,
+      "source": "WAIT_AT 2083"
+    },
+    {
+      "address": 25,
+      "word": "10010101",
+      "line": 34,
+      "source": "PINS 1, 1, 1"
+    },
+    {
+      "address": 26,
+      "word": "b0000823",
+      "line": 35,
+      "source": "WAIT_AT 2083"
+    },
+    {
+      "address": 27,
+      "word": "56000004",
+      "line": 36,
+      "source": "JMP YLOOP, byte"
+    },
+    {
+      "address": 28,
+      "word": "10020002",
+      "line": 37,
+      "source": "PINS 2, 0, 2"
+    },
+    {
+      "address": 29,
+      "word": "60013951",
+      "line": 38,
+      "source": "DELAY 80209"
+    },
+    {
+      "address": 30,
+      "word": "00000000",
+      "line": 39,
+      "source": "HALT"
+    }
+  ],
+  "words": 31,
+  "address_width": 8,
+  "owner": 3,
+  "open_drain": 0,
+  "tx_bytes": 8,
+  "rx_bytes": 0,
+  "protocol": "Modbus RTU read holding registers request",
+  "baud": 19200,
+  "tx_example": [
+    1,
+    3,
+    0,
+    0,
+    0,
+    1,
+    132,
+    10
+  ],
+  "padded_words": 256,
+  "clock_hz": 40000000,
+  "status": "generated; consult verification evidence for tested capabilities"
+}

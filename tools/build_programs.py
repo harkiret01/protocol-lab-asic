@@ -3,25 +3,31 @@
 from pathlib import Path
 import argparse
 import json
+import sys
 from plasm import assemble, DEFAULT_AW
 
 ROOT = Path(__file__).resolve().parents[1]
 PROGRAMS = ROOT / "programs"
 PROGRAM_AW = DEFAULT_AW
 
+def write_lf(path, contents, encoding="utf-8"):
+    with path.open("w", encoding=encoding, newline="\n") as output:
+        output.write(contents)
+
+
 def emit(name, source, **metadata):
     source = source.strip()+"\n"
     words, listing = assemble(source, aw=PROGRAM_AW)
     PROGRAMS.mkdir(exist_ok=True)
-    (PROGRAMS/f"{name}.plasm").write_text(source,encoding="utf-8",newline="\n")
+    write_lf(PROGRAMS/f"{name}.plasm", source)
     # Padding only makes simulator readmemh deterministic. Loader uses words field.
     depth = 1 << PROGRAM_AW
-    (PROGRAMS/f"{name}.hex").write_text("".join(f"{w:08x}\n" for w in words+[0]*(depth-len(words))),encoding="ascii",newline="\n")
+    write_lf(PROGRAMS/f"{name}.hex", "".join(f"{w:08x}\n" for w in words+[0]*(depth-len(words))), "ascii")
     listing.update(metadata)
     listing["padded_words"] = depth
-    listing["clock_hz"] = 40_000_000
+    listing.setdefault("clock_hz", 40_000_000)
     listing["status"] = "generated; consult verification evidence for tested capabilities"
-    (PROGRAMS/f"{name}.json").write_text(json.dumps(listing,indent=2)+"\n",encoding="utf-8",newline="\n")
+    write_lf(PROGRAMS/f"{name}.json", json.dumps(listing,indent=2)+"\n")
     print(f"{name}: {len(words)} words")
 
 def uart():
@@ -414,6 +420,19 @@ def protocol_extensions():
                    "START or STOP while the device is sending", "electrical compliance claim"])
 
 
+def symbol_tx_programs():
+    # Use the proposal's wire encoders as the canonical packet generators.
+    sys.path.insert(0, str(ROOT / "docs/proposals/prototype"))
+    from tx_programs import ethernet_program, usb_program
+
+    for name, source, protocol, ticks in (
+        ("usb_ls_data0_tx", usb_program(), "USB low-speed DATA0 TX", 27),
+        ("eth10_tx_frame", ethernet_program(), "10BASE-T minimum frame TX", 2),
+    ):
+        emit(name, source, owner=3, open_drain=0, tx_bytes=0, rx_bytes=0,
+             protocol=protocol, mode=2, symbol_ticks=ticks)
+
+
 def main():
     global PROGRAM_AW
     parser=argparse.ArgumentParser(description=__doc__)
@@ -428,8 +447,14 @@ def main():
     for mode in range(4): spi(mode)
     for rate in (100_000,400_000): i2c(rate)
     # The archived 64-word fixture build predates the 118-word NEC program.
+    if PROGRAM_AW >= 8:
+        from extra_programs import emit_extras
+        from named_programs import emit_named
+        emit_named(emit)
+        emit_extras(emit)
     if PROGRAM_AW >= 7:
         protocol_extensions()
+        symbol_tx_programs()
     source=(PROGRAMS/"i2c_write_100k.plasm").read_text().replace("LDI Y, 3\n", "")
     begin=source.index("byte:\n")
     end=source.index("JMP YLOOP, byte\n")+len("JMP YLOOP, byte\n")
@@ -438,14 +463,44 @@ def main():
                     .replace("bit:",f"bit_{i}:").replace("JMP LOOP, bit",f"JMP LOOP, bit_{i}")
                     for i in range(3))+source[end:]
     baseline=PROGRAMS/"baselines";baseline.mkdir(exist_ok=True)
-    (baseline/"i2c_write_x_only.plasm").write_text(expanded,encoding="utf-8",newline="\n")
+    write_lf(baseline/"i2c_write_x_only.plasm", expanded)
     count=len(assemble(expanded,aw=7)[0])
-    (baseline/"code_size.json").write_text(json.dumps({
+    write_lf(baseline/"code_size.json", json.dumps({
         "workload":"three-byte I2C write with stretching, ACK/NACK and explicit STOP",
         "x_only_unrolled_words":count,"xy_nested_words":37,"words_saved":count-37,
         "physical_capacity_words":64,"x_only_fits":count<=64,
         "note":"Historical 64-word/AW6 comparison. X-only assembled with AW7 to measure size; final AW8 store fits both. Not a PPA measurement."
-    },indent=2)+"\n",encoding="utf-8",newline="\n")
+    },indent=2)+"\n")
     print(f"X-only I2C write comparison: {count} words versus 37 with X/Y")
+    if PROGRAM_AW >= 7:
+        usb_36mhz()
+    if PROGRAM_AW >= 8:
+        usb_receive()
+        usb_responder()
+
+
+def usb_36mhz():
+    source = (PROGRAMS / "usb_ls_data0_tx.plasm").read_text(encoding="utf-8")
+    emit("usb_ls_data0_tx_36mhz", source.replace("SYMDIV 27\n", "SYMDIV 24\n"),
+         owner=3, open_drain=0, tx_bytes=0, rx_bytes=0,
+         protocol="USB low-speed DATA0 TX", mode=2, symbol_ticks=24, clock_hz=36_000_000)
+
+def usb_receive():
+    from usb_ls_firmware import rx_program
+
+    emit("usb_ls_rx_36mhz", rx_program(), owner=0, open_drain=0,
+         tx_bytes=0, rx_bytes=None, clock_hz=36_000_000, mode=1,
+         protocol="USB low-speed streaming raw RX",
+         result="pushes PID and body octets, including FCS; HALT on framing failure")
+
+
+def usb_responder():
+    from usb_ls_firmware import responder_program
+
+    emit("usb_ls_nak_36mhz", responder_program(), owner=3, open_drain=0,
+         tx_bytes=0, rx_bytes=None, clock_hz=36_000_000, mode=3,
+         protocol="USB low-speed restricted NAK, address 42 endpoint zero",
+         result="NAK to matching IN or matching OUT followed by ZLP; reports SETUP token only")
+
 
 if __name__ == "__main__": main()

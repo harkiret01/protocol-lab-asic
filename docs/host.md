@@ -40,8 +40,9 @@ Engine is 0 or 1 in the default build. Response status is 00 accepted, 01 engine
 | 0B | Pop a trace record into a stable snapshot and return its low 32 bits. |
 | 0C | Return the snapshot's high 32 bits without popping. |
 | 0D | Invalidate all program words while stopped, before loading a new image. |
+| 0E | Configure stopped-lane execution modes. Address and payload[31:2] must be zero. Payload bit 0 enables L1 fetch-ahead. Payload bit 1 enables packed symbol TX. Running or START-pending lanes return status 01. |
 
-Status address 0 returns fault[31:24], RX level[23:16], TX level[15:8] and flags[7:0]. Other addresses return: 1, cycle counter; 2, open-drain mask[15:8] and owner mask[7:0]; 3, PC; 4, trace level.
+Status address 0 returns fault[31:24], RX level[23:16], TX level[15:8] and flags[7:0]. Other addresses return: 1, cycle counter; 2, open-drain mask[15:8] and owner mask[7:0]; 3, architectural PC; 4, trace level; 5, capability bits; 6, the addressed lane's configured mode bits. Selector 5 capability bit 0 indicates L1 support and bit 1 indicates packed symbol TX support. Selector 6 uses the same bit positions. Bits [31:2] return zero in both selectors. Original v1 devices return status 02 for these selectors. PING is unchanged.
 
 Flag bits are 0 running, 1 RX available, 2 TX full, 3 trace full, 4 trace loss and 5 host framing error. Other bits are zero. The host error is readable over SPI as well as uo7. Dedicated outputs uo1/2 indicate running engines 0/1, uo3/4 indicate their nonzero faults, and uo5/6 indicate their available RX data.
 
@@ -55,4 +56,6 @@ At 40 MHz with eight-clock half-periods, the digital sampling contract permits a
 
 ## Loading and recovery
 
-Use STOP, FLUSH, INVALIDATE, WRITE every word, READBACK and compare, CONFIG, preload TX, START, then poll and drain results. HALT, STOP and faults release outputs; external bias is required where an inactive high level must persist. Reset invalidates programs and configuration. Inspect faults before restarting, and retain trace-loss indications when interpreting incomplete captures.
+Use STOP, FLUSH, INVALIDATE, WRITE every word, READBACK and compare, CONFIG, optionally configure execution modes, preload TX, START, then poll and drain results. HALT, STOP and faults release outputs; external bias is required where an inactive high level must persist. Reset invalidates programs and configuration. Inspect faults before restarting, and retain trace-loss indications when interpreting incomplete captures.
+
+Both modes are off after reset and are sampled on accepted START. STOP leaves the lane configuration available for subsequent runs. Write payload 2 to enable symbol TX with legacy fetch timing or payload 3 to enable both modes. Legacy programs can retain the reset default.

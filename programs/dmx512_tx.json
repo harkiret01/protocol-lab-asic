@@ -1,0 +1,156 @@
+{
+  "symbols": {
+    "byte": 9,
+    "bit": 13
+  },
+  "listing": [
+    {
+      "address": 0,
+      "word": "10030303",
+      "line": 2,
+      "source": "PINS 3, 3, 3"
+    },
+    {
+      "address": 1,
+      "word": "60000190",
+      "line": 3,
+      "source": "DELAY 400"
+    },
+    {
+      "address": 2,
+      "word": "a0000000",
+      "line": 4,
+      "source": "MARK"
+    },
+    {
+      "address": 3,
+      "word": "c0010001",
+      "line": 5,
+      "source": "STAGE 1, 0, 1"
+    },
+    {
+      "address": 4,
+      "word": "d00000a0",
+      "line": 6,
+      "source": "COMMIT_AT 160"
+    },
+    {
+      "address": 5,
+      "word": "c0010101",
+      "line": 7,
+      "source": "STAGE 1, 1, 1"
+    },
+    {
+      "address": 6,
+      "word": "d0000fa0",
+      "line": 8,
+      "source": "COMMIT_AT 4000"
+    },
+    {
+      "address": 7,
+      "word": "b0000280",
+      "line": 9,
+      "source": "WAIT_AT 640"
+    },
+    {
+      "address": 8,
+      "word": "23000003",
+      "line": 10,
+      "source": "LDI Y, 3"
+    },
+    {
+      "address": 9,
+      "word": "90009c40",
+      "line": 12,
+      "source": "PULL 40000"
+    },
+    {
+      "address": 10,
+      "word": "21000008",
+      "line": 13,
+      "source": "LDI X, 8"
+    },
+    {
+      "address": 11,
+      "word": "a0000000",
+      "line": 14,
+      "source": "MARK"
+    },
+    {
+      "address": 12,
+      "word": "10010001",
+      "line": 15,
+      "source": "PINS 1, 0, 1"
+    },
+    {
+      "address": 13,
+      "word": "b00000a0",
+      "line": 17,
+      "source": "WAIT_AT 160"
+    },
+    {
+      "address": 14,
+      "word": "30000000",
+      "line": 18,
+      "source": "OUT LSB, 0"
+    },
+    {
+      "address": 15,
+      "word": "5100000d",
+      "line": 19,
+      "source": "JMP LOOP, bit"
+    },
+    {
+      "address": 16,
+      "word": "b00000a0",
+      "line": 20,
+      "source": "WAIT_AT 160"
+    },
+    {
+      "address": 17,
+      "word": "10010101",
+      "line": 21,
+      "source": "PINS 1, 1, 1"
+    },
+    {
+      "address": 18,
+      "word": "b0000140",
+      "line": 22,
+      "source": "WAIT_AT 320"
+    },
+    {
+      "address": 19,
+      "word": "56000009",
+      "line": 23,
+      "source": "JMP YLOOP, byte"
+    },
+    {
+      "address": 20,
+      "word": "60009c40",
+      "line": 24,
+      "source": "DELAY 40000"
+    },
+    {
+      "address": 21,
+      "word": "00000000",
+      "line": 25,
+      "source": "HALT"
+    }
+  ],
+  "words": 22,
+  "address_width": 8,
+  "owner": 3,
+  "open_drain": 0,
+  "tx_bytes": 3,
+  "rx_bytes": 0,
+  "protocol": "DMX512-A null start code with two slots",
+  "baud": 250000,
+  "tx_example": [
+    0,
+    0,
+    255
+  ],
+  "padded_words": 256,
+  "clock_hz": 40000000,
+  "status": "generated; consult verification evidence for tested capabilities"
+}

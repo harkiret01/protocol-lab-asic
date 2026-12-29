@@ -1,0 +1,25 @@
+name: candidate held-out regression
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  candidate-held-out:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Icarus Verilog
+        run: sudo apt-get update && sudo apt-get install -y iverilog
+      - name: Fetch checksum-pinned SRAM models
+        run: python3 physical/fetch_sram_views.py --models-only
+      - name: Reject deliberate omission of the mode command
+        run: python3 verification/candidate_heldout.py --negative-only --build-dir build/candidate-heldout-negative
+      - name: Run all 777 cases on candidate hardware in each option mode
+        run: python3 verification/candidate_heldout.py
+      - name: Preserve candidate traces and reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: candidate-heldout
+          path: build/candidate-heldout*/

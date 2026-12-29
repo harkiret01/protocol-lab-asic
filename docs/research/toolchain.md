@@ -18,3 +18,12 @@ The first waveform review also caught a useful error: using only the I2C minimum
 Current study depth: relevant paper mechanisms and documented semantics, not reproduction of the published systems. The PTIO paper remains abstract-level in the team's dossier and is not used to justify an implementation algorithm here. All timing-analysis results are conditional on explicit environmental assumptions; no analog or silicon claim is made by the toolchain.
 
 After `rtl-freeze-1`, the reviewer disclosed a different request encoding: pulse widths on the input and transformed UART on the output. The implementation specialist had not received this challenge before freeze. Existing edge anchors, sampling, finite waits, XOR/MOV and timed output were sufficient for a 20-word program, without changing the hardware or acceptance monitor. The complete 777-case whole-chip test passed; its first run had exceeded the simulator wall-time budget, and the identical firmware passed with a longer wall allowance. This provides a bounded example of protocol retargeting rather than evidence that all protocols fit. The separate 23-word continuous UART echo exercise demonstrates how omitting diagnostic PUSH operations avoids making successful repeated service depend on host FIFO draining.
+
+## Packed symbol TX
+
+The proposal's USB 2.0 and IEEE 802.3 fixtures separate instruction-form encoding
+from line encoding. The program generator reuses those encoders and packs line
+commands into ordinary store words. **D** The USB image takes 11 words and the
+minimum Ethernet image takes 79 words with the packet and terminal states.
+The timing model counts the full final hold followed by FETCH. An instruction
+after a partial data word provides a check against a wrong skip or cadence.

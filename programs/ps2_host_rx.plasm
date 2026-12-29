@@ -1,0 +1,44 @@
+; PS/2 clock0/data1. RX [byte, status] (0 OK, 1 parity, 2 framing).
+WAIT FALL, 0, 800000
+JMP PINHIGH, 1, framing
+even_start:
+LDI X, 8
+even_bit:
+WAIT FALL, 0, 800000
+IN LSB, 1
+JMP PINHIGH, 1, odd_count
+even_count:
+JMP LOOP, even_bit
+PUSH
+WAIT FALL, 0, 800000
+JMP PINLOW, 1, bad_parity
+JMP stop
+odd_start:
+LDI X, 8
+odd_bit:
+WAIT FALL, 0, 800000
+IN LSB, 1
+JMP PINHIGH, 1, even_count
+odd_count:
+JMP LOOP, odd_bit
+PUSH
+WAIT FALL, 0, 800000
+JMP PINHIGH, 1, bad_parity
+JMP stop
+bad_parity:
+LDI ISR, 1
+stop:
+WAIT FALL, 0, 800000
+JMP PINLOW, 1, bad_stop
+JMP finish
+bad_stop:
+LDI ISR, 2
+finish:
+WAIT HIGH, 0, 800000
+PUSH
+HALT
+framing:
+PUSH
+LDI ISR, 2
+PUSH
+HALT

@@ -1,0 +1,83 @@
+{
+  "symbols": {},
+  "listing": [
+    {
+      "address": 0,
+      "word": "f3030203",
+      "line": 1,
+      "source": "SYMCFG 0, 3, 2, 3"
+    },
+    {
+      "address": 1,
+      "word": "f4030103",
+      "line": 2,
+      "source": "SYMCFG 1, 3, 1, 3"
+    },
+    {
+      "address": 2,
+      "word": "f5030003",
+      "line": 3,
+      "source": "SYMCFG 2, 3, 0, 3"
+    },
+    {
+      "address": 3,
+      "word": "f6030000",
+      "line": 4,
+      "source": "SYMCFG 3, 3, 0, 0"
+    },
+    {
+      "address": 4,
+      "word": "f7000018",
+      "line": 5,
+      "source": "SYMDIV 24"
+    },
+    {
+      "address": 5,
+      "word": "f8000037",
+      "line": 6,
+      "source": "SYMOUT 55"
+    },
+    {
+      "address": 6,
+      "word": "54455111",
+      "line": 7,
+      "source": ".word 0x54455111"
+    },
+    {
+      "address": 7,
+      "word": "55540055",
+      "line": 8,
+      "source": ".word 0x55540055"
+    },
+    {
+      "address": 8,
+      "word": "00045554",
+      "line": 9,
+      "source": ".word 0x00045554"
+    },
+    {
+      "address": 9,
+      "word": "00003281",
+      "line": 10,
+      "source": ".word 0x00003281"
+    },
+    {
+      "address": 10,
+      "word": "00000000",
+      "line": 11,
+      "source": "HALT"
+    }
+  ],
+  "words": 11,
+  "address_width": 8,
+  "owner": 3,
+  "open_drain": 0,
+  "tx_bytes": 0,
+  "rx_bytes": 0,
+  "protocol": "USB low-speed DATA0 TX",
+  "mode": 2,
+  "symbol_ticks": 24,
+  "clock_hz": 36000000,
+  "padded_words": 256,
+  "status": "generated; consult verification evidence for tested capabilities"
+}

@@ -1,0 +1,302 @@
+{
+  "schema_version": 1,
+  "requested_commit": "d8dd3182990faf5dea01a644bddafb6f0a0a5c63",
+  "gds_run": {
+    "id": 52413754861,
+    "head_sha": "c1066496095f9963a5e9eb75b10c7a7486899d6d",
+    "source": "GitHub Actions API",
+    "run_attempt": 1,
+    "actions_status": "completed",
+    "actions_conclusion": "success",
+    "actions_checks": {
+      "gds": "PASS",
+      "precheck": "PASS",
+      "gl_test": "PASS"
+    }
+  },
+  "manifest_tool_sha256": "12c3f759f9d8dbeeebdcac4640632ee7b1704f24a50368e3b29dd083ec9ba1a7",
+  "report_checker_sha256": "437277515e75b17d5b8573ca04451695e0448f4d62361fdbbdb8e7b72cf191d1",
+  "hardware_inputs": {
+    ".github/workflows/gds.yaml": {
+      "mode": "100644",
+      "sha256": "2a4bd8626528248fcb2d686ef3962a01d05d8f8564392e1aaa772da930557b43"
+    },
+    "info.yaml": {
+      "mode": "100644",
+      "sha256": "ca2c5c74d708277420ac221ec6cbe455eba8caf105862c43c53803f4365cf88f"
+    },
+    "librelane_plugin_sram_pdn.py": {
+      "mode": "100644",
+      "sha256": "79dc4d470dd1e93c4f1070ca36b7580d393583b9bb806553d9512ced8341bbaf"
+    },
+    "odb_stripes.py": {
+      "mode": "100644",
+      "sha256": "c063dcc45d375f23c25736def0ea2c3b535ea07a2fe178032270d2dab0582d8c"
+    },
+    "physical/sram_views.lock.json": {
+      "mode": "100644",
+      "sha256": "bf7c8c7d35ba11e6db68407de4af078f2d4557e684ca3ec314f803604281ba83"
+    },
+    "physical/toolchain.lock.json": {
+      "mode": "100644",
+      "sha256": "68199cfb524becef4779f296bec5fd741e8f2774109e58ee2b32f697d7bff238"
+    },
+    "src/config.json": {
+      "mode": "100644",
+      "sha256": "e6d42b50272b7673c5cbf9ca7508a10436a74213428978cd324feaae37248c06"
+    },
+    "src/pdn_cfg.tcl": {
+      "mode": "100644",
+      "sha256": "73b46e84d805e0fc4228aeded7c6c6065b5a90b1cc50297d3a9326710b12d094"
+    },
+    "src/pl_engine.v": {
+      "mode": "100644",
+      "sha256": "bf701645bb0c72185796ff1dd9c038d655037b7f22ea4639614d6ef855ee3509"
+    },
+    "src/pl_fifo.v": {
+      "mode": "100644",
+      "sha256": "d436b516ce8e3a370917fc9d0feab23643c2633bca21b0f106866f8843147773"
+    },
+    "src/pl_host.v": {
+      "mode": "100644",
+      "sha256": "69ad70cdc749c36bcf328c10bc70d84c8d9b79e1cdf53e412585eac1d64ccd1b"
+    },
+    "src/pl_ihp_sram.v": {
+      "mode": "100644",
+      "sha256": "11ccd1c738d2f535d72f56c4884087f958ee50681c8942bfc7c52b2fce9d6325"
+    },
+    "src/pl_store.v": {
+      "mode": "100644",
+      "sha256": "5420d1bce86fcb9f300be41ad54b212d2962e9635761eccd8eac72c368b2847a"
+    },
+    "src/project.v": {
+      "mode": "100644",
+      "sha256": "e8f1629d0a3ef6347ce5e60de233a4aae89d7c5b7ec6ecef0a1c1475ac16b511"
+    }
+  },
+  "verified_archived_src": {
+    "src/config.json": {
+      "path": "GDS_logs/src/config.json",
+      "sha256": "e6d42b50272b7673c5cbf9ca7508a10436a74213428978cd324feaae37248c06",
+      "bytes": 2989
+    },
+    "src/pdn_cfg.tcl": {
+      "path": "GDS_logs/src/pdn_cfg.tcl",
+      "sha256": "73b46e84d805e0fc4228aeded7c6c6065b5a90b1cc50297d3a9326710b12d094",
+      "bytes": 6598
+    },
+    "src/pl_engine.v": {
+      "path": "GDS_logs/src/pl_engine.v",
+      "sha256": "bf701645bb0c72185796ff1dd9c038d655037b7f22ea4639614d6ef855ee3509",
+      "bytes": 25625
+    },
+    "src/pl_fifo.v": {
+      "path": "GDS_logs/src/pl_fifo.v",
+      "sha256": "d436b516ce8e3a370917fc9d0feab23643c2633bca21b0f106866f8843147773",
+      "bytes": 1631
+    },
+    "src/pl_host.v": {
+      "path": "GDS_logs/src/pl_host.v",
+      "sha256": "69ad70cdc749c36bcf328c10bc70d84c8d9b79e1cdf53e412585eac1d64ccd1b",
+      "bytes": 1656
+    },
+    "src/pl_ihp_sram.v": {
+      "path": "GDS_logs/src/pl_ihp_sram.v",
+      "sha256": "11ccd1c738d2f535d72f56c4884087f958ee50681c8942bfc7c52b2fce9d6325",
+      "bytes": 2274
+    },
+    "src/pl_store.v": {
+      "path": "GDS_logs/src/pl_store.v",
+      "sha256": "5420d1bce86fcb9f300be41ad54b212d2962e9635761eccd8eac72c368b2847a",
+      "bytes": 1216
+    },
+    "src/project.v": {
+      "path": "GDS_logs/src/project.v",
+      "sha256": "e8f1629d0a3ef6347ce5e60de233a4aae89d7c5b7ec6ecef0a1c1475ac16b511",
+      "bytes": 10336
+    }
+  },
+  "final_artifacts": {
+    "gds": {
+      "path": "GDS_logs/runs/wokwi/final/gds/tt_um_harkiret_protocol_lab.gds",
+      "sha256": "d9889aad60e347cc2989c05720f4650669089d0bbb2144b3d17f18d31fc87bbd",
+      "bytes": 29442352
+    },
+    "lef": {
+      "path": "GDS_logs/runs/wokwi/final/lef/tt_um_harkiret_protocol_lab.lef",
+      "sha256": "e57e76da49dd9d4803e69bf296cb2cbda2f83d5b31d8db3a817cdc38a7706da7",
+      "bytes": 25203
+    },
+    "netlist": {
+      "path": "GDS_logs/runs/wokwi/final/nl/tt_um_harkiret_protocol_lab.nl.v",
+      "sha256": "9b7002a4f82f577dd2fed6c1d24d6ea83681ff3f82a437426bbca8a29b78c21f",
+      "bytes": 6170220
+    },
+    "def": {
+      "path": "GDS_logs/runs/wokwi/final/def/tt_um_harkiret_protocol_lab.def",
+      "sha256": "0af49d402d4b63fbbd6a2f4a6f113edd91a2aa5844f7f45aa72d4bdd57a352d2",
+      "bytes": 35729428
+    },
+    "powered_netlist": {
+      "path": "GDS_logs/runs/wokwi/final/pnl/tt_um_harkiret_protocol_lab.pnl.v",
+      "sha256": "a376ba4963bec54e56d6ecc4b9bf6b95d8ce30926c968e3b785314ea49a341eb",
+      "bytes": 9030276
+    },
+    "resolved_sdc": {
+      "path": "GDS_logs/runs/wokwi/final/sdc/tt_um_harkiret_protocol_lab.sdc",
+      "sha256": "dbc2c5d727542c92fa968310ccbac879fb492ac1d661ec1cb7fb66679895c9b1",
+      "bytes": 8365
+    }
+  },
+  "tool_versions": {
+    "declared": {
+      "schema_version": 1,
+      "observed_on": "2026-12-08",
+      "template": {
+        "repository": "https://github.com/TinyTapeout/ttihp-verilog-template",
+        "commit": "3b87b05b738e62103995470f655c4d218d6407fb"
+      },
+      "gds_action": {
+        "repository": "https://github.com/TinyTapeout/tt-gds-action",
+        "release": "ttihp27a",
+        "commit": "47edc746f66142efc408d7f4a3a4a293fe3c8846"
+      },
+      "support_tools": {
+        "repository": "https://github.com/TinyTapeout/tt-support-tools",
+        "commit": "79afbe46fc267e44c38d2e36814ee03293078acb"
+      },
+      "librelane": "3.1.0.dev8",
+      "pdk": "ihp-sg13cmos5l",
+      "precheck_pdk_revision": "e73adb4045731ddec21634146d536380057f6a26",
+      "pdk_revision_note": "The official precheck action selects this revision. Record the actual build revision from tt_submission/pdk.json; an expected pin is not evidence of a completed build.",
+      "sram_reference": {
+        "repository": "https://github.com/TinyTapeout/ttihp-cmos5l-sram-example",
+        "commit": "15ac9bc8560384d1ca7b24e5df0b7b82357d98db",
+        "implemented_in_baseline": false,
+        "integrated_in_current_candidate": true
+      },
+      "sram_candidate": {
+        "macro": "RM_IHPSG13_1P_256x32_c2_bm_bist",
+        "instances": 2,
+        "logical_words_per_instance": 256,
+        "views_lock": "physical/sram_views.lock.json",
+        "physical_acceptance": "pending official routed power audit, setup/hold, LVS, precheck and gate-level simulation"
+      }
+    },
+    "observed": {
+      "FLOW_NAME": "LibreLane",
+      "FLOW_VERSION": "3.1.0.dev8",
+      "PDK": "ihp-sg13cmos5l",
+      "PDK_SOURCE": "IHP-Open-PDK",
+      "PDK_VERSION": "e73adb4045731ddec21634146d536380057f6a26",
+      "yosys": "Yosys 0.70 28ba3cb926fe376fa05ebfc1b921747d011d4557",
+      "verilator": "Verilator 5.054 2026-11-01 rev v5.054",
+      "magic": "Magic 8.3 revision 706 - Compiled on Tue Jan  1 00:00:00 UTC 1980.",
+      "netgen": "Netgen 1.5.331 compiled on Fri Nov 20 12:05:32 UTC 2026",
+      "openroad": "PENDING",
+      "klayout": "PENDING"
+    },
+    "version_reports": {
+      "flow_and_pdk": {
+        "path": "GDS_logs/runs/wokwi/pdk.json",
+        "sha256": "17eac37573644569953c0236465313717f9c3ff9c71c2f28e5f64ff676456d93",
+        "bytes": 182
+      },
+      "yosys": {
+        "path": "GDS_logs/runs/wokwi/06-yosys-synthesis/yosys-synthesis.log",
+        "sha256": "8897c66d6846fd59eb8b4aefaf04cdcc4ba4a32d909117554d5e663a3b8e4ffc",
+        "bytes": 1290113
+      },
+      "verilator": {
+        "path": "GDS_logs/runs/wokwi/01-verilator-lint/verilator-lint.log",
+        "sha256": "498d0990482cd7463860b5a717e599323ae35d0204d7e3925cb4830b9e018f0a",
+        "bytes": 4675
+      },
+      "magic": {
+        "path": "GDS_logs/runs/wokwi/62-magic-writelef/magic-writelef.log",
+        "sha256": "7e5361206850ef254d2a39d0e8a9bebe7cb16d3d215e9de60709565d2cb2a80f",
+        "bytes": 17588
+      },
+      "netgen": {
+        "path": "GDS_logs/runs/wokwi/66-netgen-lvs/netgen-lvs.log",
+        "sha256": "b8929ba9a1e96fc8f2c8352bc737ed1cfccde6c73b65ab39e9f78d101c1693a9",
+        "bytes": 20462
+      }
+    }
+  },
+  "checks_from_downloaded_reports": {
+    "Setup": {
+      "status": "PASS",
+      "detail": "Overall WS +6.5625 ns, 0 violations",
+      "report": null
+    },
+    "Hold": {
+      "status": "PASS",
+      "detail": "Overall WS +0.0936 ns, 0 violations",
+      "report": null
+    },
+    "Max slew": {
+      "status": "PASS",
+      "detail": "Overall=0, nom_fast_1p32V_m40C=0, nom_slow_1p08V_125C=0, nom_typ_1p20V_25C=0",
+      "report": {
+        "path": "GDS_logs/runs/wokwi/58-openroad-stapostpnr/summary.rpt",
+        "sha256": "10468864bc1a0d07ba39ace8b9f356f56aeffe4b3664c4621549964e0748549e",
+        "bytes": 2770
+      }
+    },
+    "Max cap": {
+      "status": "PASS",
+      "detail": "Overall=0, nom_fast_1p32V_m40C=0, nom_slow_1p08V_125C=0, nom_typ_1p20V_25C=0",
+      "report": {
+        "path": "GDS_logs/runs/wokwi/58-openroad-stapostpnr/summary.rpt",
+        "sha256": "10468864bc1a0d07ba39ace8b9f356f56aeffe4b3664c4621549964e0748549e",
+        "bytes": 2770
+      }
+    },
+    "Routing DRC": {
+      "status": "PASS",
+      "detail": "0 errors",
+      "report": {
+        "path": "GDS_logs/runs/wokwi/50-checker-trdrc/state_in.json",
+        "sha256": "269fcb52c20843831132b6df5b9b15f8e0cb5b4fa1de1ba9372f45e9932c2ac8",
+        "bytes": 15692
+      }
+    },
+    "Antenna": {
+      "status": "PASS",
+      "detail": "0 violating nets",
+      "report": {
+        "path": "GDS_logs/runs/wokwi/49-openroad-checkantennas-1/openroad-checkantennas-1.log",
+        "sha256": "17223b8f3b4c4824fb864e2389cdbaf7848bd7c7c32cc82dfa32d811d47d45c0",
+        "bytes": 10934
+      }
+    },
+    "LVS": {
+      "status": "PASS",
+      "detail": "Circuits match uniquely. 0 errors",
+      "report": {
+        "path": "GDS_logs/runs/wokwi/66-netgen-lvs/reports/lvs.netgen.rpt",
+        "sha256": "cdcd5cb4d5a957195d8ad74f55af18953bbbe4739d30905ddae98e73561afc14",
+        "bytes": 88344
+      }
+    },
+    "Flow finished": {
+      "status": "PASS",
+      "detail": "3 GDS file(s)",
+      "report": {
+        "path": "GDS_logs/runs/wokwi/final/gds/tt_um_harkiret_protocol_lab.gds",
+        "sha256": "d9889aad60e347cc2989c05720f4650669089d0bbb2144b3d17f18d31fc87bbd",
+        "bytes": 29442352
+      }
+    },
+    "Power connectivity": {
+      "status": "PASS",
+      "detail": "verdict=PASS",
+      "report": {
+        "path": "GDS_logs/runs/wokwi/power-connectivity.json",
+        "sha256": "7f7a310f7129029f93acc8bbf680e8a4671b4ffe829a7eb8c3f9f0f96d51f601",
+        "bytes": 1362
+      }
+    }
+  }
+}
