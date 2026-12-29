@@ -10,7 +10,7 @@ module tb_named_protocols;
   tri [7:0] bus;
   wire peer_low=1'b0;
   reg l1=0;
-  reg [15:0] stimulus[0:262143], drive=0;
+  reg [15:0] stimulus[0:1048575], drive=0;
   reg [7:0] sync1=0, sync2=0;
   reg [23:0] now=0;
   reg [31:0] mem[0:255], data=0;
@@ -59,7 +59,7 @@ module tb_named_protocols;
         || !$value$plusargs("OWNER=%d",owner) || !$value$plusargs("OD=%d",od)
         || !$value$plusargs("BIAS=%d",bias) || !$value$plusargs("TX_COUNT=%d",tx_count))
       $fatal(1,"missing firmware fixture arguments");
-    if (limit<=0 || limit>262144) $fatal(1,"invalid stimulus length");
+    if (limit<=0 || limit>1048576) $fatal(1,"invalid stimulus length");
     $readmemh(peer_file,stimulus,0,limit-1);
     $readmemh(program_file,mem);
     $readmemh(tx_file,tx);

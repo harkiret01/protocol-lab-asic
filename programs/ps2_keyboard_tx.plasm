@@ -1,0 +1,55 @@
+; Keyboard emits one Set 2 make byte, generating odd parity.
+PULL 800000
+idle:
+WAIT HIGH, 0, 800000
+WAIT HIGH, 1, 800000
+DELAY 2000
+JMP PINLOW, 0, idle
+JMP PINLOW, 1, idle
+MARK
+WAIT_AT 800
+PINS 2, 0, 2
+STAGE 1, 0, 1
+COMMIT_AT 800
+STAGE 1, 1, 1
+COMMIT_AT 1600
+LDI X, 8
+even_bit:
+WAIT_AT 800
+OUT LSB, 1
+STAGE 1, 0, 1
+COMMIT_AT 800
+JMP PINHIGH, 1, odd_finish
+even_finish:
+STAGE 1, 1, 1
+COMMIT_AT 1600
+JMP LOOP, even_bit
+WAIT_AT 800
+PINS 2, 2, 2
+JMP parity
+odd_bit:
+WAIT_AT 800
+OUT LSB, 1
+STAGE 1, 0, 1
+COMMIT_AT 800
+JMP PINHIGH, 1, even_finish
+odd_finish:
+STAGE 1, 1, 1
+COMMIT_AT 1600
+JMP LOOP, odd_bit
+WAIT_AT 800
+PINS 2, 0, 2
+JMP parity
+parity:
+STAGE 1, 0, 1
+COMMIT_AT 800
+STAGE 1, 1, 1
+COMMIT_AT 1600
+WAIT_AT 800
+PINS 2, 2, 2
+STAGE 1, 0, 1
+COMMIT_AT 800
+STAGE 1, 1, 1
+COMMIT_AT 1600
+DELAY 2000
+HALT

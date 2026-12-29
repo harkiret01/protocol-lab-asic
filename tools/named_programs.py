@@ -193,3 +193,134 @@ def emit_jtag(emit):
     emit("jtag_host", jtag_host(), owner=7, open_drain=0, tx_bytes=2, rx_bytes=6,
          protocol="JTAG TAP reset, 32-bit IDCODE, 4-bit IR and 8-bit DR",
          rate=1_000_000, tx_example=[2, 0xa5])
+
+
+def ps2_host_rx():
+    code = "; PS/2 clock0/data1. RX [byte, status] (0 OK, 1 parity, 2 framing).\n"
+    code += "WAIT FALL, 0, 800000\nJMP PINHIGH, 1, framing\n"
+    for state, other in (("even", "odd"), ("odd", "even")):
+        code += (f"{state}_start:\nLDI X, 8\n{state}_bit:\nWAIT FALL, 0, 800000\n"
+                 + f"IN LSB, 1\nJMP PINHIGH, 1, {other}_count\n{state}_count:\n"
+                 + f"JMP LOOP, {state}_bit\nPUSH\nWAIT FALL, 0, 800000\n"
+                 + f"JMP PIN{'LOW' if state == 'even' else 'HIGH'}, 1, bad_parity\nJMP stop\n")
+    code += "bad_parity:\nLDI ISR, 1\nstop:\nWAIT FALL, 0, 800000\n"
+    code += "JMP PINLOW, 1, bad_stop\nJMP finish\nbad_stop:\nLDI ISR, 2\nfinish:\nWAIT HIGH, 0, 800000\nPUSH\nHALT\n"
+    code += "framing:\nPUSH\nLDI ISR, 2\nPUSH\nHALT\n"
+    return code
+
+
+def ps2_host_tx():
+    return """; Open-drain clock0/data1. TX [command, odd parity bit]. RX [status].
+PULL 800000
+WAIT HIGH, 0, 800000
+WAIT HIGH, 1, 800000
+PINS 1, 0, 1
+DELAY 4800
+PINS 2, 0, 2
+DELAY 240
+PINS 1, 1, 1
+WAIT HIGH, 0, 800000
+WAIT FALL, 0, 800000
+WAIT HIGH, 0, 800000
+LDI X, 8
+data:
+WAIT FALL, 0, 800000
+WAIT_AT 240
+OUT LSB, 1
+WAIT HIGH, 0, 800000
+JMP LOOP, data
+PULL 800000
+WAIT FALL, 0, 800000
+WAIT_AT 240
+OUT LSB, 1
+WAIT HIGH, 0, 800000
+WAIT FALL, 0, 800000
+WAIT_AT 240
+PINS 2, 2, 2
+WAIT HIGH, 0, 800000
+WAIT FALL, 0, 800000
+WAIT_AT 240
+JMP PINLOW, 1, ack
+LDI ISR, 1
+ack:
+WAIT HIGH, 0, 800000
+PUSH
+HALT
+"""
+
+
+def ps2_send_byte():
+    """Generate one device-originated byte already in OSR."""
+    rise = "STAGE 1, 1, 1\nCOMMIT_AT 1600\n"
+    fall = "STAGE 1, 0, 1\nCOMMIT_AT 800\n"
+    code = "MARK\nWAIT_AT 800\nPINS 2, 0, 2\n"
+    code += fall + rise + "LDI X, 8\n"
+    for state, other in (("even", "odd"), ("odd", "even")):
+        # End the branch before raising clock. Both parity paths advance
+        # the same time anchor and keep the low and high phases at 40 us.
+        code += (f"{state}_bit:\nWAIT_AT 800\nOUT LSB, 1\n" + fall
+                 + f"JMP PINHIGH, 1, {other}_finish\n{state}_finish:\n"
+                 + rise + f"JMP LOOP, {state}_bit\nWAIT_AT 800\n"
+                 + f"PINS 2, {2 if state == 'even' else 0}, 2\nJMP parity\n")
+    code += "parity:\n" + fall + rise + "WAIT_AT 800\nPINS 2, 2, 2\n" + fall + rise
+    return code + "DELAY 2000\nHALT\n"
+
+
+def ps2_keyboard_tx():
+    return """; Keyboard emits one Set 2 make byte, generating odd parity.
+PULL 800000
+idle:
+WAIT HIGH, 0, 800000
+WAIT HIGH, 1, 800000
+DELAY 2000
+JMP PINLOW, 0, idle
+JMP PINLOW, 1, idle
+""" + ps2_send_byte()
+
+
+def ps2_keyboard_command():
+    """Clock in one command; send ACK (F4) or Resend with generated parity."""
+    rise = "STAGE 1, 1, 1\nCOMMIT_AT 1600\n"
+    fall = "STAGE 1, 0, 1\nCOMMIT_AT 1600\n"
+    cell = fall + rise
+    code = """; Open-drain clock0/data1. Handle one host Enable Scanning transaction.
+WAIT FALL, 0, 800000
+WAIT LOW, 1, 800000
+WAIT HIGH, 0, 800000
+MARK
+""" + cell + "JMP PINHIGH, 1, bad_frame\nLDI X, 8\n"
+    for state, other in (("even", "odd"), ("odd", "even")):
+        code += (f"rx_{state}:\n" + cell + "IN LSB, 1\n"
+                 + f"JMP PINHIGH, 1, rx_{other}_count\nrx_{state}_count:\n"
+                 + f"JMP LOOP, rx_{state}\n" + cell
+                 + f"JMP PIN{'LOW' if state == 'even' else 'HIGH'}, 1, resend\nJMP command\n")
+    code += """command:
+XOR ISR, 0xf4
+JMP NONZERO, resend
+LDI OSR, 0xfa
+JMP stop_bit
+resend:
+LDI OSR, 0xfe
+stop_bit:
+""" + cell + """JMP PINLOW, 1, bad_frame
+WAIT_AT 800
+PINS 2, 0, 2
+STAGE 1, 0, 1
+COMMIT_AT 800
+""" + rise + """WAIT_AT 800
+PINS 2, 2, 2
+DELAY 2000
+""" + ps2_send_byte() + "bad_frame:\nHALT\n"
+    return code
+
+
+def emit_ps2(emit):
+    emit("ps2_host_rx", ps2_host_rx(), owner=0, open_drain=0, tx_bytes=0, rx_bytes=2,
+         protocol="PS/2 host receive")
+    emit("ps2_host_tx", ps2_host_tx(), owner=3, open_drain=3, tx_bytes=2, rx_bytes=1,
+         protocol="PS/2 host command with link ACK", tx_example=[0xf4, 0])
+    emit("ps2_keyboard_tx", ps2_keyboard_tx(), owner=3, open_drain=3, tx_bytes=1, rx_bytes=0,
+         protocol="PS/2 keyboard Set 2 make transmit", rate=12_500, tx_example=[0x1c])
+    emit("ps2_keyboard_command", ps2_keyboard_command(), owner=3, open_drain=3,
+         tx_bytes=0, rx_bytes=0, protocol="PS/2 keyboard Enable Scanning command and Resend",
+         rate=12_500)

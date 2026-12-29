@@ -15,8 +15,9 @@ from firmware_protocols import FIELDS, Machine, Pins, ProtocolError, ROOT, assem
 from differential import compare_rows
 import named_can
 import named_jtag
+import named_ps2
 import named_swd
-from named_programs import can_rx, can_tx, jtag_host, swd_host
+from named_programs import can_rx, can_tx, jtag_host, ps2_host_rx, ps2_host_tx, ps2_keyboard_command, ps2_keyboard_tx, swd_host
 
 
 @dataclass(frozen=True)
@@ -126,6 +127,76 @@ def jtag_cases():
                                   match_artifacts=False, reject="JTAG TDI scan data")
 
 
+def ps2_cases():
+    generators = {"host_rx": ps2_host_rx, "host_tx": ps2_host_tx, "keyboard_tx": ps2_keyboard_tx}
+    vectors = ((0x00, False, 1), (0xff, False, 1), (0x96, False, 1),
+               (0x1c, True, 1), (0xa5, False, 0))
+    for role, generator in generators.items():
+        source = generator()
+        program = f"ps2_{role}"
+        for index, (byte, bad, stop) in enumerate(vectors):
+            if role != "host_rx" and (bad or not stop):
+                continue
+            phases = ((30_000, 5_000), (50_000, 25_000)) if role != "keyboard_tx" else ((40_000, 0),)
+            for phase, offset in phases:
+                def judge(pins, r=role, b=byte, p=bad, s=stop):
+                    return named_ps2.check(pins, r, b, p, s)
+
+                if role == "host_rx":
+                    def peer(b=byte, t=phase, o=offset, p=bad, s=stop):
+                        return named_ps2.DeviceSender(b, t, o, p, s)
+                    tx = ()
+                elif role == "host_tx":
+                    def peer(t=phase, o=offset):
+                        return named_ps2.DeviceReceiver(t, 100_000 if o == 5_000 else 15_000_000, True)
+                    tx = (byte, named_ps2.parity(byte))
+                else:
+                    def peer():
+                        return lambda cycle, bus, pins, oe: (0, 0)
+                    tx = (byte,)
+                owner = 0 if role == "host_rx" else 3
+                case = Run(f"{program}_{index}_{phase}", program, source, peer, judge,
+                           tx=tx, owner=owner, open_drain=owner, match_artifacts=True,
+                           limit=660_000 if role == "host_tx" else 60_000)
+                yield case
+                if role == "host_rx" and bad and phase == 30_000:
+                    yield replace(case, name=case.name+"_false_parity",
+                                  source=source.replace("LDI ISR, 1", "LDI ISR, 0", 1),
+                                  match_artifacts=False, reject="PS/2 receive framing/parity status")
+                elif role == "host_tx" and index == 0 and phase == 30_000:
+                    yield replace(case, name=case.name+"_no_ack",
+                                  peer=lambda: named_ps2.DeviceReceiver(30_000, 100_000, False),
+                                  judge=lambda pins: named_ps2.check(pins, "host_tx", 0, ack=False))
+                    yield replace(case, name=case.name+"_short_inhibit",
+                                  source=source.replace("DELAY 4800", "DELAY 3700", 1),
+                                  peer=lambda: named_ps2.DeviceReceiver(30_000, 100_000, True, minimum_inhibit=3900),
+                                  match_artifacts=False, reject="PS/2 request-to-send inhibit")
+                elif role == "keyboard_tx" and index == 0:
+                    yield replace(case, name=case.name+"_bad_parity",
+                                  source=source.replace("PINS 2, 2, 2\nJMP parity", "PINS 2, 0, 2\nJMP parity"),
+                                  match_artifacts=False, reject="PS/2 parity on wire")
+
+
+def ps2_command_cases():
+    source = ps2_keyboard_command()
+    for byte, bad in ((0xf4, False), (0xf4, True), (0, False), (255, False)):
+        for inhibit, setup in ((4000, 200), (5000, 1000)):
+            def peer(b=byte, e=bad, i=inhibit, s=setup):
+                return named_ps2.HostSender(b, e, 1, i, s)
+
+            def judge(pins, b=byte, e=bad):
+                return named_ps2.check_command(pins, b, e)
+
+            case = Run(f"ps2_keyboard_command_{byte:02x}_{int(bad)}_{inhibit}",
+                       "ps2_keyboard_command", source, peer, judge, owner=3,
+                       open_drain=3, match_artifacts=True, limit=100_000)
+            yield case
+            if byte == 0xf4 and bad and inhibit == 4000:
+                yield replace(case, name=case.name+"_wrong_resend",
+                              source=source.replace("LDI OSR, 0xfe", "LDI OSR, 0xfa"),
+                              match_artifacts=False, reject="PS/2 keyboard ACK/Resend")
+
+
 def model_samples(case, words, l1):
     machine = Machine(words, owner=case.owner, open_drain=case.open_drain, l1=l1)
     machine.tx.extend(case.tx)
@@ -191,6 +262,8 @@ def cases():
     yield from can_cases()
     yield from swd_cases()
     yield from jtag_cases()
+    yield from ps2_cases()
+    yield from ps2_command_cases()
 
 
 def main():
