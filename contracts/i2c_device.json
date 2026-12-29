@@ -1,0 +1,10 @@
+{
+  "protocol": "i2c_device",
+  "reference": "NXP UM10204 Fast-mode and the project's address/register peripheral interface",
+  "scope": "Finite diagnostic scripts only: reset read, wrong address, wrong register, write/repeated-START/read, and write/STOP/read. All stored bytes, sampled launch clocks 60..63, uniform SCL low 60..63 and high 40..43 clocks. Arbitrary controller traffic remains open.",
+  "owner": 4, "open_drain": 4, "bias": 5, "loopback": 5, "peer_byte": true,
+  "address": 80, "register": 16, "start": [60, 63], "low": [60, 63], "high": [40, 43],
+  "data_valid_max": 36, "bus_free": 52, "quiet_tail": 100,
+  "operations": ["read-reset", "wrong-address", "wrong-register", "write-restart-read", "stop-write-read"],
+  "open_ended": true, "max_cycles": 8000
+}

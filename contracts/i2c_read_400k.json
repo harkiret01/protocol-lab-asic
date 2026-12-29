@@ -1,0 +1,37 @@
+{
+  "protocol": "i2c_read",
+  "reference": "NXP UM10204 Fast-mode START/STOP, data, acknowledgment and minimum timings at 40 MHz",
+  "scope": "All 112 nonreserved 7-bit addresses and all register bytes; all peer read bytes, matching repeated-START address with R/W high; first NACK at any of three positions or all ACK; shared stretch 0..4 and shared SDA delay 0..3 clocks; stuck SCL and empty TX FIFO",
+  "owner": 3,
+  "open_drain": 3,
+  "bias": 3,
+  "loopback": 3,
+  "tx_bytes": 3,
+  "peer_byte": true,
+  "stretch": [
+    0,
+    4
+  ],
+  "sda_delay": [
+    0,
+    3
+  ],
+  "low_min": 52,
+  "high_min": 24,
+  "period_min": 100,
+  "data_setup": 4,
+  "delimiter_setup": 24,
+  "launch": [
+    52,
+    128
+  ],
+  "fault_window": [
+    400000,
+    400010
+  ],
+  "empty_window": [
+    400000,
+    400200
+  ],
+  "max_cycles": 401000
+}

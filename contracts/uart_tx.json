@@ -1,0 +1,8 @@
+{
+  "protocol": "uart_tx",
+  "reference": "TIA/EIA asynchronous 8N1 framing and the project's exact 40 MHz demo profile",
+  "scope": "Every preloaded TX byte, 8N1 LSB first, exact 347 sampled clocks per cell; empty FIFO timeout",
+  "owner": 1, "pin": 0, "bias": 1, "tx_bytes": 1,
+  "cell": 347, "launch": [2, 128], "tail": [0, 10],
+  "fault_window": [400000, 400004], "max_cycles": 400010
+}
