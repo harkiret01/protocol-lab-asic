@@ -464,6 +464,8 @@ def main():
     print(f"X-only I2C write comparison: {count} words versus 37 with X/Y")
     if PROGRAM_AW >= 7:
         usb_36mhz()
+    if PROGRAM_AW >= 8:
+        usb_receive()
 
 
 def usb_36mhz():
@@ -471,5 +473,14 @@ def usb_36mhz():
     emit("usb_ls_data0_tx_36mhz", source.replace("SYMDIV 27\n", "SYMDIV 24\n"),
          owner=3, open_drain=0, tx_bytes=0, rx_bytes=0,
          protocol="USB low-speed DATA0 TX", mode=2, symbol_ticks=24, clock_hz=36_000_000)
+
+def usb_receive():
+    from usb_ls_firmware import rx_program
+
+    emit("usb_ls_rx_36mhz", rx_program(), owner=0, open_drain=0,
+         tx_bytes=0, rx_bytes=None, clock_hz=36_000_000, mode=1,
+         protocol="USB low-speed streaming raw RX",
+         result="pushes PID and body octets, including FCS; HALT on framing failure")
+
 
 if __name__ == "__main__": main()

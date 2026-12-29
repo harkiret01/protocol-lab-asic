@@ -1,0 +1,177 @@
+; Pins: D+ = 0, D- = 1. Idle J is externally biased. L1 required.
+; WAIT anchors the first K; check all eight SYNC cells.
+idle:
+    WAIT HIGH, 1, 0x7fffff
+    WAIT HIGH, 0, 0x7fffff
+    LDI X, 3
+    WAIT_AT 9
+sync_k:
+    JMP PINLOW, 0, reject
+    JMP PINHIGH, 1, reject
+    WAIT_AT 24
+    JMP PINLOW, 1, reject
+    JMP PINHIGH, 0, reject
+    WAIT_AT 24
+    JMP LOOP, sync_k
+    JMP PINLOW, 0, reject
+    JMP PINHIGH, 1, reject
+    WAIT_AT 24
+    JMP PINLOW, 0, reject
+    JMP PINHIGH, 1, reject
+    LDI X, 8
+    LDI Y, 5
+    LDI ISR, 0
+    WAIT_AT 9
+    JMP k_poll
+
+reject:
+    HALT
+
+; J previous. Each poll slot is one cycle when its branch falls through.
+j_next:
+    WAIT_AT 24
+j_poll:
+    JMP PINLOW, 1, j_edge
+    JMP PINLOW, 1, j_edge
+    JMP PINLOW, 1, j_edge
+    JMP PINLOW, 1, j_edge
+    JMP PINLOW, 1, j_edge
+    JMP PINLOW, 1, j_edge
+    JMP PINLOW, 1, j_edge
+    JMP PINLOW, 1, j_edge
+    JMP PINLOW, 1, j_edge
+    JMP PINLOW, 1, j_edge
+    JMP PINHIGH, 0, reject
+    IN LSB, 1
+    JMP YLOOP, j_one
+    JMP LOOP, j_stuff_next
+    PUSH
+    LDI X, 8
+    JMP j_stuff_next
+j_one:
+    JMP LOOP, j_next
+    PUSH
+    LDI X, 8
+    JMP j_next
+
+j_edge:
+    MARK
+    JMP PINLOW, 0, eop
+    IN LSB, 1
+    LDI Y, 6
+    JMP LOOP, k_shifted
+    PUSH
+    LDI X, 8
+k_shifted:
+    WAIT_AT 16
+    JMP k_poll
+
+; Skip the mandatory transition after six ones. X and ISR are untouched.
+j_stuff_next:
+    WAIT_AT 24
+    JMP PINLOW, 1, j_stuff_edge
+    JMP PINLOW, 1, j_stuff_edge
+    JMP PINLOW, 1, j_stuff_edge
+    JMP PINLOW, 1, j_stuff_edge
+    JMP PINLOW, 1, j_stuff_edge
+    JMP PINLOW, 1, j_stuff_edge
+    JMP PINLOW, 1, j_stuff_edge
+    JMP PINLOW, 1, j_stuff_edge
+    JMP PINLOW, 1, j_stuff_edge
+    JMP PINLOW, 1, j_stuff_edge
+    JMP reject
+j_stuff_edge:
+    MARK
+    JMP PINLOW, 0, reject
+    LDI Y, 6
+    JMP k_shifted
+
+; K previous. Each poll slot is one cycle when its branch falls through.
+k_next:
+    WAIT_AT 24
+k_poll:
+    JMP PINLOW, 0, k_edge
+    JMP PINLOW, 0, k_edge
+    JMP PINLOW, 0, k_edge
+    JMP PINLOW, 0, k_edge
+    JMP PINLOW, 0, k_edge
+    JMP PINLOW, 0, k_edge
+    JMP PINLOW, 0, k_edge
+    JMP PINLOW, 0, k_edge
+    JMP PINLOW, 0, k_edge
+    JMP PINLOW, 0, k_edge
+    JMP PINHIGH, 1, reject
+    IN LSB, 0
+    JMP YLOOP, k_one
+    JMP LOOP, k_stuff_next
+    PUSH
+    LDI X, 8
+    JMP k_stuff_next
+k_one:
+    JMP LOOP, k_next
+    PUSH
+    LDI X, 8
+    JMP k_next
+
+k_edge:
+    MARK
+    JMP PINLOW, 1, eop
+    IN LSB, 0
+    LDI Y, 6
+    JMP LOOP, j_shifted
+    PUSH
+    LDI X, 8
+j_shifted:
+    WAIT_AT 16
+    JMP j_poll
+
+; Skip the mandatory transition after six ones. X and ISR are untouched.
+k_stuff_next:
+    WAIT_AT 24
+    JMP PINLOW, 0, k_stuff_edge
+    JMP PINLOW, 0, k_stuff_edge
+    JMP PINLOW, 0, k_stuff_edge
+    JMP PINLOW, 0, k_stuff_edge
+    JMP PINLOW, 0, k_stuff_edge
+    JMP PINLOW, 0, k_stuff_edge
+    JMP PINLOW, 0, k_stuff_edge
+    JMP PINLOW, 0, k_stuff_edge
+    JMP PINLOW, 0, k_stuff_edge
+    JMP PINLOW, 0, k_stuff_edge
+    JMP reject
+k_stuff_edge:
+    MARK
+    JMP PINLOW, 1, reject
+    LDI Y, 6
+    JMP j_shifted
+
+; Observe SE0 in its second cell and J in its third, then verify alignment.
+eop:
+    WAIT_AT 31
+    JMP PINHIGH, 0, reject
+    JMP PINHIGH, 1, reject
+    WAIT_AT 24
+    JMP PINHIGH, 0, reject
+    JMP PINLOW, 1, reject
+    JMP LOOP, eop_1
+    JMP reject
+eop_1:
+    JMP LOOP, eop_2
+    JMP reject
+eop_2:
+    JMP LOOP, eop_3
+    JMP reject
+eop_3:
+    JMP LOOP, eop_4
+    JMP reject
+eop_4:
+    JMP LOOP, eop_5
+    JMP reject
+eop_5:
+    JMP LOOP, eop_6
+    JMP reject
+eop_6:
+    JMP LOOP, eop_7
+    JMP reject
+eop_7:
+    JMP idle

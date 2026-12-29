@@ -787,3 +787,33 @@ async def test_usb_36mhz_data0_tx(dut):
     assert abs(se0_ns - 2 * bit_ns) < 0.001
     assert abs(j_ns - bit_ns) < 0.001
     assert await symbol_host(dut, 6) == 0
+
+
+async def usb_drive(dut, cells, *, period_ps=666_672):
+    for line in cells:
+        dut.uio_in.value = line
+        await Timer(period_ps, unit="ps")
+    dut.uio_in.value = 2
+
+
+@cocotb.test()
+async def test_usb_36mhz_raw_rx(dut):
+    symbol_decoder()  # Also makes the wire fixtures importable from test/.
+    from usb_ls_stimulus import data, symbols
+
+    await load_program(dut, "usb_ls_rx_36mhz", [], period_ps=27_778)
+    dut.uio_in.value = 2
+    await symbol_host(dut, 0x0e, data=1)
+    await symbol_host(dut, 4)
+    packet = data(0xc3, b"\xff\x7e")
+    cells, _ = symbols(packet)
+    # Minimum two bits after SE0-to-J before the next SOP.
+    ack, _ = symbols(b"\xd2")
+    await usb_drive(dut, cells + [0, 0, 2, 2] + ack + [0, 0, 2])
+    await ClockCycles(dut.clk, 48)
+    expected = packet + b"\xd2"
+    status, *received = await host_commands(dut, [(6, 0, 0)] + [(8, 0, 0)] * len(expected))
+    assert status >> 16 == len(expected)
+    assert status & 1 and int(dut.uio_oe.value) == 0
+    assert bytes(word & 0xff for word in received) == expected
+    await symbol_host(dut, 5)
