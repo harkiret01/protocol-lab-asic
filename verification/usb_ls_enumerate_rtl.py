@@ -3,7 +3,7 @@ from fractions import Fraction
 
 import cocotb
 from cocotb.clock import Clock
-from cocotb.triggers import ClockCycles, First, ReadOnly, Timer, ValueChange
+from cocotb.triggers import ClockCycles, Event, First, ReadOnly, Timer, ValueChange
 from cocotb.utils import get_sim_time
 
 from usb_ls_enumerate import ControlEndpoint
@@ -21,6 +21,7 @@ class RtlWire:
         self.trace = None
         self.origin = 0
         self.eop = 0
+        self.stopped = Event()
 
     def propagate(self):
         oe = int(self.dut.uio_oe.value)
@@ -28,8 +29,9 @@ class RtlWire:
         self.dut.uio_in.value = physical
 
     async def monitor(self):
-        while True:
-            await First(ValueChange(self.dut.uio_out), ValueChange(self.dut.uio_oe))
+        while not self.stopped.is_set():
+            await First(ValueChange(self.dut.uio_out), ValueChange(self.dut.uio_oe),
+                        self.stopped.wait())
             await ReadOnly()
             if self.trace is not None:
                 oe = int(self.dut.uio_oe.value) & 3
@@ -108,4 +110,6 @@ async def enumeration(dut, host_frame):
             dut._log.info("EP0 address %d: %d replies, %.3f–%.3f core clocks",
                           address, len(turnarounds), float(min(turnarounds)), float(max(turnarounds)))
     finally:
-        monitor.cancel()
+        # End the monitor normally. Awaiting it also reports any failure it saw.
+        wire.stopped.set()
+        await monitor
