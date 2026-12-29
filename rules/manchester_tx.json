@@ -1,0 +1,60 @@
+{
+  "reference": "Microchip AN2371 section 2.2 polarity; project 1 Mbit/s frame",
+  "clock_hz": 40000000,
+  "units": "clocks",
+  "idle": 0,
+  "launch": [
+    2,
+    128
+  ],
+  "leader": [],
+  "cells": {
+    "0": {
+      "segments": [
+        {
+          "level": 1,
+          "clocks": [
+            20,
+            20
+          ]
+        },
+        {
+          "level": 0,
+          "clocks": [
+            20,
+            20
+          ]
+        }
+      ]
+    },
+    "1": {
+      "segments": [
+        {
+          "level": 0,
+          "clocks": [
+            20,
+            20
+          ]
+        },
+        {
+          "level": 1,
+          "clocks": [
+            20,
+            20
+          ]
+        }
+      ]
+    }
+  },
+  "frame": [
+    {
+      "bits": "0"
+    },
+    {
+      "bytes": 1,
+      "order": "msb"
+    }
+  ],
+  "trailer": [],
+  "quiet": 40
+}
