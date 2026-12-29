@@ -9,7 +9,7 @@ import unittest
 from unittest.mock import patch
 
 from sigrok_capture import Trace
-from sigrok_check import check_case, discrepancies
+from sigrok_check import append_ps2_start, check_case, discrepancies
 from sigrok_vectors import select_cases
 
 
@@ -93,6 +93,24 @@ class DecoderSettingsTest(unittest.TestCase):
         self.assertEqual(discrepancies(case, good), [])
         self.assertTrue(discrepancies(case, good.replace("CRC correct", "CRC should be 1 2")))
         self.assertTrue(discrepancies(case, good + "\nuart-1: 0"))
+
+
+    def test_dmx_rejects_wrong_missing_or_error_text(self):
+        case = select_cases("dmx512")[0]
+        good = annotations("dmx512", "0 / 0x0", "150 / 0x96", "105 / 0x69")
+        self.assertEqual(discrepancies(case, good), [])
+        for wrong in (good.replace("150 / 0x96", "151 / 0x97"), good.rsplit("\n", 1)[0],
+                      good + "\ndmx512-1: Error"):
+            self.assertTrue(discrepancies(case, wrong))
+
+    def test_ps2_next_start_only_extends_an_idle_capture(self):
+        case = select_cases("ps2_host_rx")[0]
+        trace = Trace(((0, 3), (20_000, 2), (40_000, 3)), 50_000)
+        extended = append_ps2_start(case, trace)
+        self.assertEqual(extended.rows[:-1], trace.rows)
+        self.assertEqual(extended.rows[-1], (50_050_000, 0))
+        with self.assertRaises(ValueError):
+            append_ps2_start(case, Trace(((0, 3), (20_000, 2)), 50_000))
 
 
 if __name__ == "__main__":

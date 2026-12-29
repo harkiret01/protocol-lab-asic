@@ -111,10 +111,12 @@ module tb_named_protocols;
           if (next_cycle!=-1 || oe!=0 || fault!=0 || !done)
             $fatal(1,"idle observation requires halted engine and exhausted peer stimulus");
           #(idle_tail_ns);
-          if (bus!==sample[52:45] || running || oe!=0 || fault!=0 || !done)
+          // done is a one-clock pulse, so it must be low again here.
+          if (bus!==sample[52:45] || running || oe!=0 || fault!=0 || done!==0)
             $fatal(1,"pins or engine changed during idle observation");
+          // Keep the halt status that was sampled with the done pulse.
           $fdisplay(trace,"%0d,%0d,%0d,%0d,%0d,%0d,0,0,0,%0d,%0d,%0d",
-            cycle+idle_tail_ns/25,bus,pins,oe,sync2,peer_low,fault,running,done);
+            cycle+idle_tail_ns/25,bus,pins,oe,sync2,peer_low,fault,running,sample[0]);
         end
         $fclose(trace);
         $fclose(stimulus);

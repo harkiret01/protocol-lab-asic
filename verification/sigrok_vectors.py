@@ -57,6 +57,8 @@ class Case:
     freeze: tuple
     options: tuple = ()
     idle_tail_ns: int = 0
+    # Synthetic start of a following PS/2 frame, this long after the capture.
+    next_start_ns: int = 0
     # Each separate run selects one data class and its decoder warnings.
     streams: tuple = ()
 
@@ -192,7 +194,7 @@ def vectors():
             tokens(r"[01]", *(str(bit) for bit in wire)),
             tokens(r"Data:.*", rf"Data: {value:02x}"),
             tokens(r"(?:Start bit|Parity OK|Stop bit)", "Start bit", "Parity OK", "Stop bit"),
-        ), (0, 8))
+        ), (0, 8), next_start_ns=50_000)
     yield Case("i2s", "i2s_tx", "i2s", "named", "i2s_tx_96a5_6996", (0, 2, 1), (
         tokens(r"left(?: channel)?:.*", r"left(?: channel)?:\s*(?:0x)?0*96a5"),
         tokens(r"right(?: channel)?:.*", r"right(?: channel)?:\s*(?:0x)?0*6996"),
@@ -204,8 +206,9 @@ def vectors():
     ), (0, 8))
     yield Case("dmx512", "dmx512_tx", "dmx512", "named", "dmx512_tx_96_69", (0,), (
         # The direct decoder's data stream carries slot 0 followed by channels
-        # 1 and 2. Compare every selected annotation, including errors.
-        tokens(r".*", h(0x00), h(0x96), h(0x69)),
+        # 1 and 2, each as decimal and hex. Compare every selected annotation,
+        # including errors.
+        tokens(r".*", *(rf"{value} / 0x{value:x}" for value in (0x00, 0x96, 0x69))),
     ), (0, 7))
     yield Case("lin", "lin_master", "lin", "named", "lin_master_12_00ff", (0,), (
         tokens(r".*",
@@ -255,6 +258,7 @@ def validate_table():
         assert case.freeze[0] in case.pins and case.freeze[1] > 0
         assert case.stack()
         assert not case.idle_tail_ns or case.runner == "named"
+        assert not case.next_start_ns or case.decoder == "ps2"
         assert not case.streams or len(case.streams) == len(case.expected)
         for selector, patterns in case.expected:
             re.compile(selector)

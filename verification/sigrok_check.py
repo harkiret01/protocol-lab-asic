@@ -132,7 +132,23 @@ def run_decoder(case, path, binary, selection="", stream_name=""):
     return result
 
 
+def append_ps2_start(case, trace):
+    """Add the next frame's start bit, which is not part of the RTL capture.
+
+    The packaged decoder reports a frame at the following falling clock edge,
+    and each program transfers a single frame. Both lines must be idle first.
+    """
+    clock, data = (1 << pin for pin in case.pins)
+    bus = trace.rows[-1][1]
+    if not bus & clock or not bus & data:
+        raise ValueError("PS/2 bus is not idle at the end of the capture")
+    start = trace.end_ps + case.next_start_ns * 1000
+    return type(trace)(trace.rows + ((start, bus & ~clock & ~data),), start + 10_000_000)
+
+
 def check_case(case, trace, build, binary):
+    if case.next_start_ns:
+        trace = append_ps2_start(case, trace)
     base = build / f"{case.name}.vcd"
     defect = build / f"{case.name}.defect.vcd"
     write_vcd(base, trace, case.pins)
@@ -170,6 +186,7 @@ def check_case(case, trace, build, binary):
             "annotations": case.streams or DECODERS[case.decoder].annotations,
             "rtl_runner": case.runner, "fixture": case.fixture, "vcd_tick_ps": VCD_TICK_PS,
             "capture_end_ps": trace.end_ps, "idle_tail_ns": case.idle_tail_ns,
+            "synthetic_next_start_ns": case.next_start_ns,
             "defect_pin_edge": case.freeze, "errors": errors,
             "vcd_sha256": {p.name: sha256(p.read_bytes()).hexdigest() for p in (base, defect)}}
 
