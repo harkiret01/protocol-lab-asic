@@ -12,6 +12,34 @@ finding was identified in this review. The design is not submission-ready:
 physical qualification and release packaging remain open. A configured action,
 a synthetic audit smoke test, or a failed routed candidate cannot close them.
 
+## Status update, 2026-12-26 (not part of the original review)
+
+This section records results produced after the review above. The original
+review text and its R0–R8 table are kept unchanged below as written.
+
+- **R6, physical:** the official Tiny Tapeout flow now passes on this
+  repository. [Run `50982884270`](https://github.com/harkiret01/protocol-lab-asic/actions/runs/50982884270)
+  built `main` at `3667a58` with LibreLane `3.1.0.dev8`. GDS, precheck and the
+  gate-level tests (5 of 5) passed, and the log reports routing DRC and LVS
+  clear and no setup or hold violations in any corner.
+  [Replay run `51954528097`](https://github.com/harkiret01/protocol-lab-asic/actions/runs/51954528097)
+  passed 6 of 6 gate-level tests on the same netlist, including the two-engine
+  I2C controller/device test.
+  [Run `51956474663`](https://github.com/harkiret01/protocol-lab-asic/actions/runs/51956474663)
+  found VPWR and VGND connected on the final database, apart from the 34 known
+  SRAM-gap markers on VPWR. Exact slack, area and electrical figures are in
+  [the write-up](../submission/WRITEUP.md#physical-design-status).
+- **Still open under R6:** the build disables `RUN_IRDROP_REPORT`, so there is
+  no quantitative voltage-drop analysis. The final-ODB synchronizer audit has
+  not been rerun on this layout. Hold margin is about +0.07 ns, so any hardware
+  change, including the approved Core steps, needs a fresh passing build.
+- **Still open under R8:** a source-to-artifact manifest and a review of the
+  exact final revision, which changes if Core lands under `rtl-freeze-2`; the
+  owner's AI-use statement in the write-up; and submission. The repository is
+  public.
+- **R7:** the frozen-hardware challenge still applies to `rtl-freeze-1`. It has
+  to be rerun if the hardware changes.
+
 ## R0–R8 inventory
 
 | Gate | Status | Evidence accepted and limits | Remaining work |
@@ -34,7 +62,7 @@ The four mapped comparisons are explicitly synthesis-only in
 [ppa_results.md](../../physical/ppa_results.md), with no ABC timing target.
 They do not include routed overhead or establish achieved frequency.
 
-## Current physical blockers
+## Physical blockers at the time of this review (superseded by the 2026-12-26 update above)
 
 The [diagnostic archive](../../evidence/checkpoint/README.md) records 614 passing
 post-fill gate checks without timing annotation. Power replay `49663841457`
