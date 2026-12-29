@@ -855,3 +855,14 @@ async def test_usb_36mhz_nak(dut):
     status = await symbol_host(dut, 6)
     assert status >> 8 == 0 and status & 1
     await symbol_host(dut, 5)
+
+
+@cocotb.test()
+async def test_usb_36mhz_enumerate(dut):
+    import sys
+
+    symbol_decoder()
+    sys.path.insert(0, str(PROGRAMS.parent / "tools"))
+    from usb_ls_enumerate_rtl import enumeration
+
+    await enumeration(dut, host_frame)
