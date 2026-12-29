@@ -2,8 +2,8 @@
 
 At 36 MHz the USB cell is 24 core clocks (666.667 ns). The existing 40 MHz
 DATA0 example uses 27 clocks (675 ns). The archived physical timing evidence
-is for 40 MHz. Board-level USB electrical behavior and RTL enumeration are
-PENDING.
+is for 40 MHz. Enumeration passes in RTL simulation with an idealized
+digital host. Board-level USB electrical behavior is PENDING.
 
 | Image | Words | Modes | Scope |
 |---|---:|---|---|
@@ -83,7 +83,8 @@ one phase shared across a session. The turnaround bound over those
 continuous phase intervals was 65–71 clocks (1.806–1.972 µs) after
 SE0-to-J. The largest management service interval was 22 frames. The
 Cocotb test replays both orders at nominal rate with external pins and
-SPI. Its Icarus runtime is PENDING.
+SPI, and passes in Icarus Verilog: 19 replies at address 42 and 26 at
+address 6, each 66.964–70.964 core clocks after SE0-to-J.
 
 The independent pin judge checks packet contents, CRC, toggle, turnaround,
 EOP and drive release. The replay includes deliberate wrong address,

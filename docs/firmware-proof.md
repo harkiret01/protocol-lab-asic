@@ -77,12 +77,15 @@ of 27 defects and rejects an impossible assumption for every contract.
 
 The previous RTL runner supplied already-synchronized stimuli to an engine
 bench and compared cycle-tagged pins, enables, status and event/FIFO outputs.
-Its archived 88-case report covers 131,280 clocks. All five archived source
-hashes differ from this checkout, including after line-ending normalization.
-A source-matched RTL rerun is pending. The Python results establish behavior of
+Its older archived 88-case report covers 131,280 clocks and earlier sources.
+The current runner compared 200 cases over 273,488 clocks without a difference,
+and all five recorded source hashes match this checkout. That links the
+interpreter to the engine RTL by simulation, not by proof. The Python results
+establish behavior of
 the executable cycle model on the declared inputs. Pad voltages, synchronizer
 metastability, analog timing, host transport, arbitrary bus peers and silicon
 operation are outside that scope.
 
 [Proof and mutation results](../evidence/firmware-proof/proofs.json) ·
-[Differential results](../evidence/firmware-proof/differential.json)
+[Differential results](../evidence/firmware-proof/differential.json) ·
+[RTL and model comparison](../evidence/firmware-proof/rtl-differential.json)

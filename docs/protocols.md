@@ -1,6 +1,6 @@
 # Firmware protocol evidence
 
-All examples run on one engine at 40 MHz with L1 (early fetch) off or on. They leave the Shifter option used by USB and Ethernet send disabled. The evidence covers finite ISA-model transactions. RTL simulation is pending.
+All examples run on one engine at 40 MHz with L1 (early fetch) off or on. They leave the Shifter option used by USB and Ethernet send disabled. The evidence covers finite transactions. All 1,892 cases, 946 with L1 off and 946 with it on, pass in the ISA model and on the engine RTL in Icarus Verilog 12, with cycle-tagged agreement over 39,806,478 clocks. The `firmware` workflow repeats this when the hardware, programs or checks change. "Model" in the table names the source of each case; the same cases ran on the RTL.
 
 Run the complete model corpus with `python3 verification/named_protocols.py`. Run the same cases against the engine RTL with Icarus on PATH using:
 

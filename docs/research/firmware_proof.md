@@ -28,9 +28,9 @@
 - A terminal-condition union checks for silent loss of branches. A
   deliberate mutant that drops a branch reaches some halts but cannot
   satisfy the coverage check. An impossible input predicate is rejected
-  even when the firmware would halt. The retained RTL differential is
-  simulation evidence for its recorded hashes and trace ports. It gives
-  no source-matched guarantee for this checkout. [RTL archive](../../evidence/functional/differential/report.json)
+  even when the firmware would halt. The RTL differential is simulation
+  evidence for its recorded hashes and trace ports. The 200-case report
+  matches this checkout. [RTL and model comparison](../../evidence/firmware-proof/rtl-differential.json)
 
 ## RTL evidence boundary
 
@@ -41,6 +41,5 @@ pin values, START/STOP/reset, TX validity/data, RX full and a 24-bit time.
 The comparison uses the pin and enable outputs, fault/running/done, event
 valid/kind/data/time and FIFO handshakes/data. It does not observe the
 engine's internal registers. The bench bypasses the top-level host,
-synchronizer, SRAM macro and FIFO implementation. Reproducing the RTL
-link for this source requires the current runner with Icarus Verilog and
-its newly generated source-hash report.
+synchronizer, SRAM macro and FIFO implementation. The recorded
+hashes must be compared again after any change to those five files.
