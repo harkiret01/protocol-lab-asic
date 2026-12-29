@@ -66,7 +66,7 @@ module tb_firmware_protocols;
           @(negedge bus[0]);
           if (!slave_byte[bit_index]) begin
             #1 peer_low=1; // Overlap the master low and preserve one DQ pulse.
-            #(read_zero_ns-1) peer_low=0;
+            #(read_zero_ns) peer_low=0; // 1 ns after a clock edge, as above.
           end
         end
       end
