@@ -70,3 +70,5 @@ parity and complement. Other files preload one to three bytes.
   contract. Multi-pin transmission needs per-pin ownership, simultaneous
   update semantics and setup/hold rules. Bidirectional buses also need
   release, contention, turnaround and reactive peer models.
+
+[Recorded results, failure causes, and RTL replay commands](../evidence/rules-to-program/README.md)
