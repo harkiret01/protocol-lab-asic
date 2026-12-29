@@ -14,7 +14,8 @@ import sys
 from firmware_protocols import FIELDS, Machine, Pins, ProtocolError, ROOT, assemble, require
 from differential import compare_rows
 import named_can
-from named_programs import can_rx, can_tx
+import named_swd
+from named_programs import can_rx, can_tx, swd_host
 
 
 @dataclass(frozen=True)
@@ -67,6 +68,35 @@ def can_cases():
                                 rejection = "CAN arbitration release"
                             yield replace(case, name=name+"_defect", source=bad, reject=rejection,
                                           match_artifacts=False)
+
+
+def swd_cases():
+    vectors = ((0x2ba01477, 0x01000000, 1, 1, 0), (0, 0, 1, 1, 0),
+               (0xffffffff, 0xffffffff, 1, 1, 0), (0x80000000, 0x21, 1, 1, 0),
+               (0x2ba01477, 0, 2, 1, 0), (0x2ba01477, 0, 4, 1, 0),
+               (1, 0, 1, 2, 0), (1, 0, 1, 4, 0),
+               (0x80000000, 0, 1, 1, 1), (0, 0, 1, 1, 1))
+    source = swd_host()
+    for index, vector in enumerate(vectors):
+        data, word, rd, wr, bad = vector
+        tx = (*word.to_bytes(4, "little"), named_swd.parity(word)) if rd == wr == 1 and not bad else ()
+        for lag in (0, 4):
+            def peer(d=data, r=rd, w=wr, b=bad, k=lag):
+                return named_swd.Target(d, r, w, b, k)
+
+            def judge(pins, v=vector):
+                return named_swd.check(pins, *v)
+
+            case = Run(f"swd_host_{index}_{lag}", "swd_host", source, peer, judge,
+                       tx=tx, owner=3, bias=2, match_artifacts=True)
+            yield case
+            if lag == 0 and index == 0:
+                yield replace(case, name=case.name+"_write_parity", tx=(*tx[:4], 1-tx[4]),
+                              reject="SWD SELECT parity")
+            if lag == 0 and index == 8:
+                yield replace(case, name=case.name+"_read_parity",
+                              source=source.replace("LDI ISR, 0x80", "LDI ISR, 0x00"),
+                              reject="SWD result or read parity handling", match_artifacts=False)
 
 
 def model_samples(case, words, l1):
@@ -132,6 +162,7 @@ def rtl_samples(case, words, drives, l1, args):
 
 def cases():
     yield from can_cases()
+    yield from swd_cases()
 
 
 def main():

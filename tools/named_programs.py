@@ -105,3 +105,57 @@ def emit_can(emit):
                  owner=1, open_drain=0, tx_bytes=0, rx_bytes=1,
                  protocol=f"Classical CAN base data frame {role}", rate=rate,
                  identifier=identifier, payload=list(payload))
+
+
+def swd_host():
+    """Start in SWJ-DP JTAG mode, read DPIDR, and write DP SELECT."""
+    rise = "STAGE 1, 1, 1\nCOMMIT_AT 20\n"
+    fall = "STAGE 1, 0, 1\nCOMMIT_AT 20\n"
+
+    def fixed_clock(label, count, data):
+        return (f"PINS 2, {2*data}, 2\nLDI X, {count}\n{label}:\n"
+                + rise + fall + f"JMP LOOP, {label}\n")
+
+    def shift_out(label):
+        return (f"LDI X, 8\n{label}:\nOUT LSB, 1\n" + rise + fall
+                + f"JMP LOOP, {label}\n")
+
+    def request(label, header):
+        return (f"LDI OSR, {header}\n" + shift_out(label)
+                + "PINS 2, 0, 0\n" + rise + fall
+                + f"LDI X, 3\n{label}_ack:\n" + rise + "IN MSB, 1\n" + fall
+                + f"JMP LOOP, {label}_ack\nXOR ISR, 4\nJMP NONZERO, nack\n"
+                + "LDI ISR, 4\nPUSH\n")
+
+    code = "; SWCLK0/SWDIO1. Each ACK is pushed in observed wire order.\n"
+    code += "; TX FIFO contains little-endian SELECT and one parity bit.\nPINS 1, 0, 1\nMARK\n"
+    code += fixed_clock("reset_one", 56, 1)
+    code += "LDI OSR, 0x9e\n" + shift_out("select_lo")
+    code += "LDI OSR, 0xe7\n" + shift_out("select_hi")
+    code += fixed_clock("reset_two", 56, 1)
+    code += fixed_clock("idle_before_read", 2, 0)
+    code += request("read_request", "0xa5")
+    code += "LDI Y, 4\n"
+    for state, other in (("even", "odd"), ("odd", "even")):
+        code += (f"{state}_byte:\nLDI X, 8\n{state}_bit:\n" + rise + "IN LSB, 1\n"
+                 + f"JMP PINHIGH, 1, {other}_finish_bit\n{state}_finish_bit:\n" + fall
+                 + f"JMP LOOP, {state}_bit\nPUSH\nJMP YLOOP, {state}_byte\n"
+                 + f"JMP {state}_parity\n")
+    for state, bad in (("even", "HIGH"), ("odd", "LOW")):
+        code += (f"{state}_parity:\n" + rise + f"JMP PIN{bad}, 1, bad_parity\n" + fall
+                 + "JMP read_turn\n")
+    code += "bad_parity:\n" + fall + rise + fall + "LDI ISR, 0x80\nPUSH\nJMP idle_end\n"
+    code += "read_turn:\n" + rise + fall + "LDI ISR, 0\nPUSH\n"
+    code += request("write_request", "0xb1")
+    code += rise + fall  # target-to-host turnaround
+    code += "LDI Y, 4\nwrite_byte:\nPULL 20000\n" + shift_out("write_bit")
+    code += "JMP YLOOP, write_byte\nPULL 20000\nOUT LSB, 1\n" + rise + fall + "JMP idle_end\n"
+    code += "nack:\nXOR ISR, 4\nPUSH\n" + rise + fall
+    code += "idle_end:\n" + fixed_clock("idle", 8, 0) + "HALT\n"
+    return code
+
+
+def emit_swd(emit):
+    emit("swd_host", swd_host(), owner=3, open_drain=0, tx_bytes=5, rx_bytes=7,
+         protocol="SWJ-DP switch, DPIDR read, DP SELECT write", rate=1_000_000,
+         tx_example=[0x00, 0x00, 0x00, 0x01, 1])
