@@ -42,3 +42,13 @@ The same generic synthesis flow was run on three preserved sources after the las
 All three passed synthesis `check`. [comparison.json](../../evidence/architecture/byte_ops/comparison.json) records the tool, exact source hashes and command, alongside raw statistics and source snapshots. Generic synthesis can restructure unrelated logic, so these deltas are observed mapping results rather than a transistor-level additive cost model. IHP timing and area still require the actual target flow.
 
 The independent core suite passed311 cases and3833 checks with this extension. It checked all256 input bytes with XOR0x5A, MOV, eight serial OUT operations and a PUSH that confirms ISR is preserved by MOV/OUT. Reserved-field and unknown-suboperation encodings fault, as do MOV/XOR at the final physical slot. Model/RTL differential coverage and actual autonomous protocol programs are separate follow-up evidence requirements; this instruction test alone does not establish them.
+
+## Packed symbol TX
+
+The Core D proposal's SRAM schedule and the RP2040 PIO shifter's separation of
+instruction work from pin cadence inform the packed-word playback. Refill the
+next synchronous word during the active word's hold intervals and discard
+instruction-read eligibility across the stream. The architecture uses bounded
+preloaded data. Continuous host-fed TX would add arbitration and service
+dependencies. The divide-by-one test alternates pin states across a partial
+second word. Delaying prefetch until the boundary must shift an observed edge.

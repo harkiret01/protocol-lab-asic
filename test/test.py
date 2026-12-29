@@ -416,6 +416,16 @@ wired_i2c_bus.last_low = 0
 @cocotb.test()
 async def test_i2c_controller_and_device(dut):
     """One engine is the I2C controller and the other is the device."""
+    await i2c_controller_and_device(dut)
+
+
+@cocotb.test()
+async def test_i2c_controller_and_device_l1(dut):
+    """Run both I2C lanes with L1 (early fetch) enabled."""
+    await i2c_controller_and_device(dut, l1=True)
+
+
+async def i2c_controller_and_device(dut, *, l1=False):
     cocotb.start_soon(Clock(dut.clk, 25, unit="ns").start())
     dut.ena.value = 1
     dut.ui_in.value = 1
@@ -442,6 +452,10 @@ async def test_i2c_controller_and_device(dut):
 
     frames = []
     await load_lane(dut, "i2c_device", 1)
+    if l1:
+        for lane in (0, 1):
+            await lane_command(dut, 0x0E, data=1, lane=lane)
+            assert await lane_command(dut, 6, address=6, lane=lane) == 1
     cocotb.start_soon(wired_i2c_bus(dut, frames))
     await lane_command(dut, 4, lane=1)
 
@@ -460,3 +474,298 @@ async def test_i2c_controller_and_device(dut):
     assert status & 1 and status >> 24 == 0, f"I2C device stopped or faulted: {status:08x}"
     await lane_command(dut, 5, lane=1)
     assert not int(dut.uio_oe.value) & 4, "I2C device held SDA after host STOP"
+
+
+@cocotb.test()
+async def test_l1_fetch(dut):
+    """Exercise the L1 host contract and observe cadence at the external pins."""
+    cocotb.start_soon(Clock(dut.clk, 25, unit="ns").start())
+    dut.ena.value = 1
+    dut.ui_in.value = 1
+    dut.uio_in.value = 0xff
+    dut.rst_n.value = 0
+    await ClockCycles(dut.clk, 10)
+    dut.rst_n.value = 1
+    await ClockCycles(dut.clk, 12)
+    await Timer(1, unit="ns")
+
+    async def command(op, address=0, data=0, *, lane=0, status=0):
+        await host_frame(dut, (op << 56) | (lane << 48) | (address << 32) | data)
+        response = await host_frame(dut, 0)
+        assert response >> 48 == 0xa500 | status, f"L1 host response {response:016x}"
+        return response & 0xffffffff
+
+    async def load(words):
+        await host_commands(dut, [(13, 0, 0), (10, 0, 0),
+                                  *((1, addr, word) for addr, word in words.items())])
+
+    async def observe_run():
+        cycle = None
+        transitions = []
+        previous = None
+        for _ in range(1400):
+            out, oe = await sample_pins(dut)
+            if int(dut.uo_out.value) & ENGINE_0_RUNNING:
+                cycle = 0 if cycle is None else cycle + 1
+                if oe and out != previous:
+                    transitions.append((cycle, out))
+                    previous = out
+            elif cycle is not None:
+                assert oe == 0
+                return cycle + 2, transitions  # Count START and the terminal edge.
+        raise AssertionError("L1 run did not terminate")
+
+    async def run(*, fault=0):
+        observer = cocotb.start_soon(observe_run())
+        await command(4)
+        counts = await observer
+        status = await command(6)
+        assert status >> 24 == fault
+        assert (status >> 16) & 255 == 0, "A speculative PUSH reached RX"
+        return counts
+
+    high, low, halt, push = 0x10010101, 0x10010001, 0, 0x80000000
+    capabilities = await command(6, address=5)
+    assert capabilities & 1
+    assert await command(6, address=6) == 0
+    # Bit 1 enables the symbol shifter where it exists, so probe a reserved bit.
+    await command(0x0e, data=4 if capabilities & 2 else 2, status=2)
+    await command(0x0e, address=1, data=1, status=2)
+    await command(3, data=1)
+    await load(dict(enumerate([high, low] * 16 + [halt])))
+    legacy_cycles, legacy_edges = await run()
+    assert legacy_edges == [(2 + 2*i, 1 - i % 2) for i in range(32)]
+    await command(0x0e, data=1)
+    assert await command(6, address=6) == 1
+    assert await command(6, address=6, lane=1) == 0
+    l1_cycles, l1_edges = await run()
+    assert l1_edges == [(2 + i, 1 - i % 2) for i in range(32)]
+    assert (legacy_cycles, l1_cycles) == (67, 35)
+    dut._log.info("M RTL straight-line benchmark: START through HALT %d -> %d clocks, pin spacing 2 -> 1 clocks",
+                  legacy_cycles, l1_cycles)
+
+    # JMP NONZERO falls through with ISR reset. JMP to word 5 skips PUSH.
+    await load(dict(enumerate([high, 0x55000005, low, 0x50000005, push, high, halt])))
+    assert (await run())[1] == [(2, 1), (4, 0), (7, 1)]
+
+    # DELAY 3, an immediately high WAIT on pin 1, and a scheduled WAIT_AT.
+    await load(dict(enumerate([high, 0x60000003, low, 0x74800010, high, 0xb0000004, low, halt])))
+    assert (await run())[1] == [(2, 1), (8, 0), (11, 1), (15, 0)]
+
+    # Invalid speculative words fault only when the architectural path needs them.
+    await load({0: high, 1: 0x50000003, 3: low, 4: halt})
+    assert (await run())[1] == [(2, 1), (5, 0)]
+    await load({0: high})
+    assert await run(fault=2) == (4, [(2, 1)])
+
+    # An empty PULL times out, and the prefetched PUSH must never retire.
+    await load({0: high, 1: 0x90000008, 2: push})
+    assert await run(fault=6) == (12, [(2, 1)])
+
+    # Last-slot PUSH faults before any effects, with either mode.
+    await load({0: 0x500000ff, 255: push})
+    assert await run(fault=2) == (5, [])
+    await command(0x0e)
+    assert await run(fault=2) == (5, [])
+    await command(0x0e, data=1)
+
+    # STOP during a blocked PULL, then reload and obtain a fresh instruction.
+    await load({0: high, 1: 0x907fffff, 2: push})
+    await command(4)
+    assert int(dut.uo_out.value) & ENGINE_0_RUNNING
+    await command(0x0e, status=1)
+    await command(4, status=1)
+    await command(1, data=0, status=1)
+    await command(13, status=1)
+    await command(5)
+    assert not (int(dut.uo_out.value) & ENGINE_0_RUNNING)
+    assert int(dut.uio_oe.value) == 0
+    await load({0: high, 1: halt, 2: push})
+    assert await run() == (4, [(2, 1)])
+
+    dut.rst_n.value = 0
+    await ClockCycles(dut.clk, 4)
+    dut.rst_n.value = 1
+    await ClockCycles(dut.clk, 12)
+    await Timer(1, unit="ns")
+    assert await command(6, address=6) == 0
+
+
+async def symbol_host(dut, op, address=0, data=0, *, lane=0, status=0):
+    await host_frame(dut, (op << 56) | (lane << 48) | (address << 32) | data)
+    response = await host_frame(dut, 0)
+    assert response >> 48 == 0xa500 | status, f"Symbol host response {response:016x}"
+    return response & 0xffffffff
+
+
+async def capture_symbols(dut, *, bias=0):
+    """Sample external pins every 25 ns, relative to externally visible START."""
+    samples = []
+    for _ in range(4500):
+        pins, oe = await sample_pins(dut)
+        running = int(dut.uo_out.value) & ENGINE_0_RUNNING
+        if running or samples:
+            samples.append((pins | (bias & ~oe), oe))
+            if not running:
+                assert oe == 0
+                return samples
+    raise AssertionError("Symbol program did not terminate")
+
+
+async def start_symbol_capture(dut, *, bias=0):
+    observer = cocotb.start_soon(capture_symbols(dut, bias=bias))
+    await symbol_host(dut, 4)
+    return await observer
+
+
+def symbol_edges(samples):
+    return [(cycle * 25, pins, oe) for cycle, (pins, oe) in enumerate(samples)
+            if cycle == 0 or samples[cycle] != samples[cycle - 1]]
+
+
+def symbol_decoder():
+    # The same monitor is importable from RTL and gate-level runs in test/.
+    import sys
+    sys.path.insert(0, str(PROGRAMS.parent / "verification"))
+    import symbol_pin_checks
+    return symbol_pin_checks
+
+
+@cocotb.test()
+async def test_usb_ls_data0_tx(dut):
+    await load_program(dut, "usb_ls_data0_tx", [])
+    await symbol_host(dut, 0x0e, data=2)
+    trace = symbol_edges(await start_symbol_capture(dut, bias=2))
+    pid, payload, bit_ns, stuffed, se0_ns, j_ns = symbol_decoder().usb(trace)
+    assert (pid, payload, bit_ns, stuffed, se0_ns, j_ns) == (0xc3, b"\xff\x7e", 675, 3, 1350, 675)
+    assert await symbol_host(dut, 6) == 0
+    dut._log.info("M simulation USB DATA0 PASS: SYNC, PID, CRC16, %d stuffed bits, "
+                  "%d ns bit, %d ns SE0, %d ns J", stuffed, bit_ns, se0_ns, j_ns)
+
+
+@cocotb.test()
+async def test_eth10_tx_frame(dut):
+    await load_program(dut, "eth10_tx_frame", [])
+    await symbol_host(dut, 0x0e, data=3)
+    trace = symbol_edges(await start_symbol_capture(dut))
+    frame, half_ns, tail_ns = symbol_decoder().ethernet(trace)
+    assert frame[:-4] == bytes.fromhex("ff ff ff ff ff ff 02 00 00 00 00 01 88 b5") + bytes(range(45)) + b"\0"
+    assert half_ns == 50
+    assert tail_ns == 300
+    assert await symbol_host(dut, 6) == 0
+    dut._log.info("M simulation Ethernet PASS: Manchester, PRE/SFD, %d-byte frame, FCS, "
+                  "%d ns half-cell, %d ns TP_IDL positive hold", len(frame), half_ns, tail_ns)
+
+
+async def reset_symbol_host(dut):
+    cocotb.start_soon(Clock(dut.clk, 25, unit="ns").start())
+    dut.ena.value = 1
+    dut.ui_in.value = 1
+    dut.uio_in.value = 0xff
+    dut.rst_n.value = 0
+    await ClockCycles(dut.clk, 10)
+    await Timer(1, unit="ns")
+    dut.rst_n.value = 1
+    await ClockCycles(dut.clk, 12)
+    await Timer(1, unit="ns")
+
+
+async def load_symbol_words(dut, words):
+    await host_commands(dut, [(13, 0, 0), (10, 0, 0),
+                              *((1, addr, word) for addr, word in words.items())])
+
+
+@cocotb.test()
+async def test_symbol_divide_by_one(dut):
+    await reset_symbol_host(dut)
+    await symbol_host(dut, 3, data=3)
+    words = [0xf3030103, 0xf4030203, 0xf7000001, 0xf8000011,
+             0x44444444, 0xfffffffc, 0x10030303, 0]
+    for l1, first in ((0, 10), (1, 7)):
+        await symbol_host(dut, 0x0e, data=2 | l1)
+        await load_symbol_words(dut, dict(enumerate(words)))
+        samples = await start_symbol_capture(dut)
+        expected = [(0, 0)] * first + [(1 + i % 2, 3) for i in range(17)]
+        assert samples[:first + 17] == expected, f"divide-by-one or word boundary stretched a symbol (L1={l1})"
+        assert samples[first + 17:first + 20] == [(1, 3), (1, 3), (3, 3)], "wrong resume PC or cadence"
+        assert samples[-1] == (0, 0)
+        assert await symbol_host(dut, 6) == 0
+        assert await symbol_host(dut, 6, address=3) == 7
+        assert await symbol_host(dut, 6, address=4) == 3  # stream event, PINS, HALT
+        event = await symbol_host(dut, 0x0b)
+        assert event == 0x01030100, f"wrong final stream pins/OE/data: {event:08x}"
+        event_hi = await symbol_host(dut, 0x0c)
+        assert (event_hi >> 4) & 15 == 1
+        dut._log.info("M simulation divide-by-one L1=%d: 17 symbols, 1 clock (25 ns) across the word boundary", l1)
+
+
+@cocotb.test()
+async def test_symbol_host_faults_and_stop(dut):
+    await reset_symbol_host(dut)
+    assert await symbol_host(dut, 6, address=5) & 2
+    assert await symbol_host(dut, 6, address=6) == 0
+    await symbol_host(dut, 0x0e, data=4, status=2)
+    await symbol_host(dut, 3, data=1)
+
+    async def faults(words, code, driven=0):
+        await load_symbol_words(dut, words)
+        samples = await start_symbol_capture(dut)
+        assert await symbol_host(dut, 6) >> 24 == code
+        assert sum(bool(oe) for _, oe in samples) == driven
+
+    for word in (0xf3010101, 0xf4010101, 0xf5010101, 0xf6010101, 0xf7000001, 0xf8000001):
+        await faults({0: word, 1: 0, 2: 0}, 1)
+
+    await symbol_host(dut, 0x0e, data=2)
+    assert await symbol_host(dut, 6, address=6) == 2
+    assert await symbol_host(dut, 6, address=6, lane=1) == 0
+    for word in (0xf3010201, 0xf7000000, 0xf7010001, 0xf8000000, 0xf8001001):
+        await faults({0: word, 1: 0, 2: 0}, 1)
+    await faults({0: 0xf3020202, 1: 0}, 3)
+    await faults({0: 0xf3010101, 1: 0x500000fe, 254: 0xf8000001, 255: 0}, 2)
+    await faults({0: 0xf3010101, 1: 0xf8000001, 3: 0}, 2)
+    await faults({0: 0xf3010101, 1: 0xf8000011, 2: 0, 4: 0}, 2, driven=16)
+
+    await load_symbol_words(dut, {0: 0xf3010101, 1: 0xf700ffff, 2: 0xf8000001, 3: 0, 4: 0})
+    await symbol_host(dut, 4)
+    assert (int(dut.uio_out.value), int(dut.uio_oe.value)) == (1, 1)
+    await symbol_host(dut, 0x0e, data=3, status=1)
+    assert await symbol_host(dut, 6, address=6) == 2
+    await symbol_host(dut, 5)
+    assert int(dut.uio_oe.value) == 0
+    assert await symbol_host(dut, 6, address=4) == 0
+
+
+@cocotb.test()
+async def test_symbol_lane_independence(dut):
+    await reset_symbol_host(dut)
+    await symbol_host(dut, 3, data=1)
+    await symbol_host(dut, 3, data=2, lane=1)
+    await symbol_host(dut, 0x0e, data=2)
+    await symbol_host(dut, 0x0e, data=3, lane=1)
+
+    # Lane 0 stays active while lane 1 is written, read back and started.
+    slow = [0xf3010101, 0xf700ffff, 0xf8000001, 0, 0]
+    await load_symbol_words(dut, dict(enumerate(slow)))
+    await symbol_host(dut, 4)
+    fast = [0xf3020202, 0xf7000001, 0xf8000001, 0, 0]
+    for address, word in enumerate(fast):
+        await symbol_host(dut, 1, address, word, lane=1)
+        assert await symbol_host(dut, 2, address, lane=1) == word
+
+    async def observe_lane_one():
+        lane_one = []
+        for _ in range(1300):
+            pins, oe = await sample_pins(dut)
+            assert (pins & 1, oe & 1) == (1, 1)
+            if int(dut.uo_out.value) & 4:
+                lane_one.append((pins >> 1, oe >> 1))
+            elif lane_one:
+                return lane_one
+        raise AssertionError("Lane 1 did not execute")
+
+    observer = cocotb.start_soon(observe_lane_one())
+    await symbol_host(dut, 4, lane=1)
+    assert await observer == [(0, 0)] * 6 + [(1, 1)] * 3
+    assert await symbol_host(dut, 6, lane=1) == 0
+    await symbol_host(dut, 5)

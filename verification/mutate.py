@@ -13,6 +13,8 @@ import shutil
 import sys
 from run import ROOT, SUITES, digest, execute
 
+SUITES = {**SUITES, "symbol": ("tb_symbol", ["src/pl_engine.v", "verification/tb_symbol.sv"])}
+
 MUTATIONS = [
     ("delay_plus_one", "core", "src/pl_engine.v", "4'h6: begin\n                                    deadline <= time_i + interval;", "4'h6: begin\n                                    deadline <= time_i + interval + 1'b1;", 1),
     ("timeout_beats_match", "core", "src/pl_engine.v", "if (wait_match) begin", "if (wait_match && time_i != deadline) begin", 1),
@@ -22,6 +24,18 @@ MUTATIONS = [
     ("wrong_input_pin", "protocols", "src/pl_engine.v", "pins_i[bit_pin]", "pins_i[bit_pin ^ 3'b001]", 2),
     ("open_drain_release_disabled", "protocols", "src/pl_engine.v", "oe_o[bit_pin] <= !(open_drain[bit_pin] && osr_bit);", "oe_o[bit_pin] <= 1'b1;", 1),
     ("clock_stretch_ignored", "protocols", "src/pl_engine.v", "(imem_data_i[27:26] == 1 && pins_i[imem_data_i[25:23]]))", "(imem_data_i[27:26] == 1 && 1'b1))", 1),
+    ("l1_skip_tag", "l1", "src/pl_engine.v", "read_eligible && read_tag == pc", "read_eligible", 1),
+    ("l1_keep_taken", "l1", "src/pl_engine.v",
+     "pc <= imem_data_i[IMEM_AW-1:0];\n                                        state <= FETCH;",
+     "pc <= imem_data_i[IMEM_AW-1:0];\n                                        state <= l1 ? EXEC : FETCH;\n                                        read_eligible <= l1;", 1),
+    ("symbol_divider_plus_one", "symbol", "src/pl_engine.v",
+     "stream_wait <= symbol_period;", "stream_wait <= symbol_period + 1'b1;", 1),
+    ("symbol_refill_late", "symbol", "src/pl_engine.v",
+     "if (stream_prefetch && stream_read_ready) begin",
+     "if (stream_prefetch && stream_read_ready && stream_left == 0) begin", 1),
+    ("symbol_ownership_ignored", "symbol", "src/pl_engine.v",
+     "if (|(mask & ~owner)) begin // Symbol ownership check.",
+     "if (1'b0) begin // Symbol ownership check.", 1),
     ("fifo_full_early", "fifo", "src/pl_fifo.v", "assign full_o = (level == DEPTH);", "assign full_o = (level == DEPTH-1);", 1),
     ("fifo_wrong_head", "fifo", "src/pl_fifo.v", "storage[rd_ptr];", "storage[wr_ptr];", 1),
 ]
