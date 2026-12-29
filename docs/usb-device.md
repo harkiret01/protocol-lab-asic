@@ -28,8 +28,8 @@ alternate signaling scheme. Only two pins are spare, so separate jumpers
 for all four feedback signals exceed the pin budget. An external low-speed
 transceiver and J bias are assumed.
 
-The token lane validates SYNC, PID, address, endpoint zero, token CRC5 and
-EOP. The data lane captures eight SETUP bytes into its eight-entry FIFO and
+The token lane validates SYNC, PID, address, endpoint zero and token CRC5,
+and checks SE0-to-J framing. The data lane captures eight SETUP bytes into its eight-entry FIFO and
 replies with ACK. It checks the DATA1 zero-length status OUT, including
 CRC16, and replies with ACK. IN transmits the currently installed packet
 with Shifter. Repeating IN after a lost ACK produces the same bytes and
@@ -75,6 +75,15 @@ ordering. Standalone ACKs outside that sequence can advance management
 state. After a WAIT timeout of about 233 ms the management host must
 restart the affected lane. Board timing, arbitrary host compatibility and
 USB compliance are outside the demonstrated result.
+
+The Python 3.9.6 model at `a688547` completed 1,012 sessions with 22,798
+replies. Both request orders used nominal rate, ±0.25% and ±1.5%. At
+each rate, the sweep covered every distinct sampled edge alignment for
+one phase shared across a session. The turnaround bound over those
+continuous phase intervals was 65–71 clocks (1.806–1.972 µs) after
+SE0-to-J. The largest management service interval was 22 frames. The
+Cocotb test replays both orders at nominal rate with external pins and
+SPI. Its Icarus runtime is PENDING.
 
 The independent pin judge checks packet contents, CRC, toggle, turnaround,
 EOP and drive release. The replay includes deliberate wrong address,
