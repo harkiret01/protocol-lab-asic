@@ -116,7 +116,7 @@ def lcd(pins, command, character):
         data.append(sum(pins.level(pin, end) << (pin-2) for pin in range(2, 6)))
     require(registers == [0, 0, 1, 1], "LCD RS command/data")
     require((16*data[0]+data[1], 16*data[2]+data[3]) == (command, character), "LCD nibble order or payload")
-    require(edges[4][0]-edges[3][0] >= 37_000 and pins.end-edges[-1][0] >= 37_000,
+    require(edges[4][0]-edges[3][0] >= 53_000 and pins.end-edges[-1][0] >= 53_000,
             "LCD instruction execution gap")
     return {"address": command & 127, "data": character}
 

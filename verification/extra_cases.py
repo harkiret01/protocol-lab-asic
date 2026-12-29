@@ -80,12 +80,15 @@ def extra_cases(Run):
     for command, char in ((0x80, 0x41), (0xa7, 0), (0xe7, 255)):
         case = Run(f"hd44780_write_{command:02x}_{char:02x}", "hd44780_write", source, no_peer,
                    lambda pins, c=command, v=char: judge.lcd(pins, c, v),
-                   tx=(command, char), owner=63, bias=0, limit=5000, match_artifacts=True)
+                   tx=(command, char), owner=63, bias=0, limit=6000, match_artifacts=True)
         yield case
         if command == 0x80:
             yield replace(case, name=case.name+"_short_pulse",
                           source=source.replace("PINS 2, 2, 2\nDELAY 40", "PINS 2, 2, 2\nDELAY 8"),
                           match_artifacts=False, reject="LCD enable high")
+            yield replace(case, name=case.name+"_short_execution_gap",
+                          source=source.replace("DELAY 2400", "DELAY 1600"),
+                          match_artifacts=False, reject="LCD instruction execution gap")
 
     for address, value in ((1, 0x20), (0, 0), (0xff, 0xff)):
         source = dali_forward(address, value)

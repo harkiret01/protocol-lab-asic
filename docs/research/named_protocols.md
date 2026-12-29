@@ -20,7 +20,7 @@ The PS/2 keyboard/mouse link uses open collector lines with the device supplying
 
 ## SPI device
 
-Motorola's SPI formats define idle polarity, the first versus second sample edge, and first-bit preload when CPHA is zero. Unrolling removes the taken branch between edge detection and MISO update. In the synchronized model, an edge applied after core edge C is first visible at C+3 and the following OUT executes at C+5. A five-clock SCK half-period has positive digital margin for any strictly interior peer phase. Six core clocks per half-period leave a full additional 25 ns. The tests apply two interior offsets, vary CS start cycle, check ownership, and reject a four-clock half-period and reversed MOSI assembly. These rates apply to this bounded one-byte program with the documented CS setup and selected-clock profile. [Motorola M68HC11E reference manual](https://www.nxp.com/docs/en/reference-manual/M68HC11E.pdf)
+Motorola's SPI formats define idle polarity, the first versus second sample edge, and first-bit preload when CPHA is zero. Unrolling removes the taken branch between edge detection and MISO update. In the synchronized model, an edge applied after core edge C is first visible at C+3 and the following OUT executes at C+5. A five-clock SCK half-period has positive digital margin for any strictly interior peer phase. Six core clocks per half-period leave a full additional 25 ns. The 4 MHz 0x96/0x69 vector spans all 24 interior integer-nanosecond offsets. Other vectors and the six-clock rate use the endpoint offsets. The cases vary CS start cycle, check ownership, and reject a four-clock half-period and reversed MOSI assembly. These rates apply to this bounded one-byte program with the documented CS setup and selected-clock profile. [Motorola M68HC11E reference manual](https://www.nxp.com/docs/en/reference-manual/M68HC11E.pdf)
 
 ## DShot600, I²S and 74HC595
 
@@ -36,7 +36,7 @@ The RC servo example implements the conventional high pulse and 20 ms refresh us
 
 H10301 uses 24 facility/card bits with leading even and trailing odd parity across 12-bit groups. The example schedules separate open-drain D0 and D1 pulses. The checker verifies the selected pulse timing, excludes overlap, and detects inverted parity. [HID Understanding Card Data Formats](https://www.hidglobal.com/sites/default/files/resource_files/understanding_card_data_formats_wp_en.pdf)
 
-The HD44780U four-bit interface writes the high nibble first and latches data on falling E. Fixed delays meet the example's command/data and enable timing without a busy read. Short E-high falsifies the pin test. The scope is a display already in 4-bit mode. [Hitachi HD44780U datasheet](https://www.sparkfun.com/datasheets/LCD/HD44780.pdf)
+The HD44780U four-bit interface writes the high nibble first and latches data on falling E. Fixed delays meet the example's command/data and enable timing without a busy read. The 60 µs guard allows the datasheet’s 37 µs write execution interval at nominal 270 kHz to scale down to the 190 kHz oscillator limit. Short E-high and insufficient instruction time falsify the pin tests. The scope is a display already in 4-bit mode. [Hitachi HD44780U datasheet](https://www.sparkfun.com/datasheets/LCD/HD44780.pdf)
 
 DALI uses a 16-bit Manchester-coded forward payload, one start bit and an idle stop interval. Digital tests use a logic-level abstraction of the transceiver and reject a shortened stop interval. [DALI Alliance standards directory](https://www.dali-alliance.org/dali/standards.html)
 

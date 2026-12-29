@@ -90,9 +90,9 @@
     },
     {
       "address": 14,
-      "word": "600007d0",
+      "word": "60000960",
       "line": 19,
-      "source": "DELAY 2000"
+      "source": "DELAY 2400"
     },
     {
       "address": 15,
