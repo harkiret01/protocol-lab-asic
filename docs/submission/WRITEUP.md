@@ -3,6 +3,8 @@
 _Owner review draft_
 
 Protocol Lab is a reprogrammable digital protocol emulator for Tiny Tapeout’s IHP SG13CMOS5L shuttle. Two engines run independently from programs loaded over SPI. A program decides when to drive or sample a pin, how to recognize a request, and when to send a reply. UART, all four SPI modes, and I2C use the same instruction set. To test whether that instruction set could handle an unfamiliar request, a reviewer withheld a pulse-width protocol from the implementers until the RTL was frozen. A 20-word program decoded that request and sent a transformed UART reply on the earlier `rtl-freeze-1` design in whole-chip RTL simulation.
+
+A new protocol is a new program, and a program can be checked before it is loaded. `tools/plprove.py` takes the program and a contract that states the input set and the required waveform. It either proves that every input in the set produces the right bits at the right clock, or returns an input that does not. Twelve of the checked-in programs are proved this way.
 <!-- src: README.md, .github/workflows/gds.yaml, docs/review/HELDOUT_CONTRACT.md, docs/review/FUNCTIONAL_ACCEPTANCE.md -->
 
 ## Architecture
@@ -94,6 +96,31 @@ HALT
 The start bit, each data bit, the stop bit and the release all occur two core clocks after their respective reference ticks. The branch executes between ticks, so its instruction cost does not accumulate in the UART bit period.
 <!-- src: programs/uart_tx.plasm, docs/architecture.md (clock-edge semantics), verification/tb_protocols.sv -->
 
+## Checking a program before loading it
+
+A timing check alone can accept a program that sends the wrong data. Change `OUT LSB, 0` to `OUT MSB, 0` in the UART transmitter above and every edge stays on its 347-clock grid. The checker rejects it: with input `0x80`, the first data cell should be low, and at clock 357 the pin is high.
+<!-- src: docs/firmware-proof.md, verification/firmware_proof_cases.py -->
+
+The checker runs the assembled words through the project's cycle model with a Boolean variable for each input bit, so one run covers all values. It checks pins, output enables, received bytes and faults against the contract, and confirms at the end that the completed paths cover the whole input set.
+<!-- src: docs/firmware-proof.md, tools/plprove.py -->
+
+| Proved programs | Input set |
+| --- | --- |
+| UART transmit | All 256 bytes, and the empty-queue timeout |
+| SPI controller, modes 0–3 | All 65,536 byte pairs in each mode, with target reply delays of 0–4 clocks on each bit |
+| WS2812B | All 48 bits of two pixels |
+| Manchester, NEC | All data bytes |
+| I2C write and read, 400 kHz | Every permitted byte, each first-NACK position, target data delays, and one clock-stretch setting per transaction |
+| UART receive | Bit lengths of 340–354 clocks at any phase in the stated launch range |
+| Held-out pulse program | Its pulse train and three timeouts at the stated launch clocks |
+<!-- src: docs/firmware-proof.md, evidence/firmware-proof/proofs.json, contracts/ -->
+
+Twenty-seven deliberate program defects are all rejected. The proofs cover the cycle model with both options off and the digital inputs each contract states. They do not cover pads, analog timing or silicon. Simulation, not proof, links the model to the engine RTL: 200 test cases agree over 273,488 clocks. The two-engine I2C device stays undecided, because its controller can talk forever, and it relies on simulation.
+<!-- src: evidence/firmware-proof/proofs.json, evidence/firmware-proof/differential.json, evidence/firmware-proof/rtl-differential.json, docs/firmware-proof.md -->
+
+A browser page in [demo/](../../demo/README.md) runs the same Python files. A reader can break a program, press Prove, and see the failing input on the waveform.
+<!-- src: demo/README.md, demo/build.py, demo/test_demo.py -->
+
 ## Protocols demonstrated
 
 | Firmware | Demonstrated behavior | Digital evidence |
@@ -124,6 +151,23 @@ We repeated all 777 cases on the final hardware candidate in whole-chip RTL simu
 _One simulated exchange. The incoming byte is `0x3C`, the returned byte is `0x99`, and the shaded interval marks the allowed response-start window._
 <!-- src: docs/DEMONSTRATION.md, docs/figures/manifest.json, evidence/functional/heldout-complete/external_pins.csv -->
 
+### Added as firmware on the final hardware
+
+These programs need no hardware change. Each has a wire monitor written from the protocol's rules, and each monitor must also reject deliberately wrong waveforms.
+
+| Group | Programs |
+| --- | --- |
+| Named in the contest | CAN transmit and match-and-acknowledge at 125 and 500 kbit/s, JTAG host, SWD host, PS/2 host and keyboard |
+| Buses and devices | SPI device modes 0–3, I²S transmit, 74HC595 chain, HD44780 display, LIN master, Modbus RTU request |
+| Signalling | DShot600, servo PWM, Wiegand, DALI, SENT, DMX512, MIDI |
+<!-- src: docs/protocols.md, verification/named_protocols.py -->
+
+All 1,892 cases pass on the engine RTL, half of them with L1 on, and match the model over 39,806,478 clocks. Each program handles a bounded transaction. For example, the CAN receiver matches one precompiled frame, and it has no resynchronization or retry. The [protocol table](../protocols.md) gives the limits of each.
+<!-- src: docs/protocols.md, .github/workflows/firmware.yaml -->
+
+**Low-speed USB device.** At a 36 MHz core clock a low-speed bit is exactly 24 clocks. One engine listens for tokens while the other captures SETUP data and sends replies. In whole-chip RTL simulation, an idealized host resets the device, reads its descriptors, assigns an address and selects its configuration, in two request orders. All 45 replies are correct and start 67–71 clocks after the host's packet ends, about 1.9 µs. The management host prepares descriptor data and address changes over SPI. This is not a compliant device: a corrupted SETUP CRC16 can still be acknowledged, addresses are limited, no interrupt endpoint is served, and it has not met a real USB host or transceiver.
+<!-- src: docs/usb-device.md, test/test.py (test_usb_36mhz_enumerate), verification/usb_ls_enumerate_sweep.py -->
+
 ## What a new protocol needs
 
 Write the pin and timing sequence in assembly, assemble it to instruction words, and upload it over SPI. The host configures the pins and preloads any data the program needs. A peer or wire monitor can then judge the new behavior using that protocol’s own timing and framing rules. The withheld extension used that workflow on the same engines, instruction set, memory and pin interface.
@@ -144,6 +188,9 @@ Timing is defined at the internal counter and synchronized inputs. An asynchrono
 
 **RTL simulation.** Directed tests check instruction timing, timeout precedence, FIFO boundaries, cancellation, ownership and a complete counter wrap. Whole-top tests cover host framing, program readback and invalidation, lane isolation and trace loss with both the register-store backend and the IHP SRAM functional model. The I2C peer caught a concrete firmware error. The high and low phases met their individual minima, yet their sum allowed an SCL frequency above the mode limit. The corrected program budgets a full nominal period, and the monitor checks rise-to-rise timing.
 <!-- src: verification/README.md, evidence/functional/verification/report-all.json, docs/review/FUNCTIONAL_ACCEPTANCE.md -->
+
+**An outside decoder.** The programs and our monitors share authors, so a shared misreading of a rule could pass both. sigrok's packaged decoders were written by other people. They read 43 RTL waveforms across 18 protocol families and match the expected fields in all of them, and they reject a damaged copy of each. The first run also showed that our simulated 1-Wire sensor released the line in the middle of a read slot. The program was correct and the simulated sensor was fixed. PS/2 host-to-device frames, SENT and six other programs have no suitable packaged decoder.
+<!-- src: docs/research/sigrok_pin_decode.md, .github/workflows/sigrok.yaml, verification/sigrok_vectors.py -->
 
 **Differential simulation.** A separate Python model implements the instruction contract. The archived run compares pins and enables, events, faults and queue handshakes against RTL across 88 test cases and 131,280 cycles of synchronized digital stimulus. The wire peers independently check protocol timing and transaction semantics.
 
@@ -212,6 +259,11 @@ python physical/fetch_sram_views.py --models-only
 python verification/run.py --suite all --timeout 300
 python tools/differential.py
 python verification/service.py
+
+python tools/plprove.py programs/uart_tx.plasm contracts/uart_tx.json
+python verification/firmware_proof_cases.py
+python verification/named_protocols.py --run-rtl
+python verification/sigrok_check.py   # needs sigrok-cli
 ```
 <!-- src: docs/toolchain.md (rebuild and check), README.md (reproduce), verification/README.md -->
 
