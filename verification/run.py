@@ -35,7 +35,7 @@ def execute(argv: list[str], env: dict[str, str], timeout: int) -> dict:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--suite", choices=[*SUITES, "all"], default="all")
+    parser.add_argument("--suite", choices=[*SUITES, "all", "formal-engine"], default="all")
     parser.add_argument("--tool-dir", type=Path)
     parser.add_argument("--pdk-model-dir", type=Path, help="Directory containing the two unmodified IHP SRAM Verilog models")
     parser.add_argument("--build-dir", type=Path, default=ROOT / "build" / "verification")
@@ -45,6 +45,8 @@ def main() -> int:
     tool_dir = args.tool_dir or ROOT.parents[1] / "work" / "tools" / "oss-cad-suite"
     if tool_dir.is_dir():
         env["PATH"] = os.pathsep.join([str(tool_dir / "bin"), str(tool_dir / "lib"), env.get("PATH", "")])
+    if args.suite == "formal-engine":
+        return subprocess.run([sys.executable, "verification/formal_engine.py", "--check-top"], cwd=ROOT, env=env).returncode
     iv = shutil.which("iverilog", path=env.get("PATH"))
     vv = shutil.which("vvp", path=env.get("PATH"))
     args.build_dir.mkdir(parents=True, exist_ok=True)

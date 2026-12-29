@@ -22,6 +22,20 @@ Expected precedence must be tested at boundaries: reset versus scheduled commit;
 
 Native Icarus simulation is the first execution path. Python's standard library orchestrates compilation and gathers hashes and transcripts. Tiny Tapeout cocotb integration is retained separately for the official flow. Test simulation does not establish gate-level, physical, FPGA or fabricated-silicon performance. Asynchronous input behavior in a two-state digital simulator cannot prove metastability resolution or analog timing margins.
 
+## Engine fetch preflight
+
+- The ILA distinction between architectural behavior and implementation details led to observing the request address at the engine interface. L1 can request its sequential successor and the shifter can request a stream word. Comparing against a particular internal PC would hard-code a fetch strategy. [ILA author manuscript](https://arxiv.org/abs/1801.01114)
+- The RFUZZ coverage and replay approach led to separate reachability queries and saved traces. A reachable authorized address change shows that the rule exercises a real transition. A one-line RTL mutation would test whether the assertion rejects an unauthorized transition after initialization. A failure of the real implementation takes precedence over a mutant result. [RFUZZ paper](https://people.eecs.berkeley.edu/~ksen/papers/rfuzz.pdf)
+- Exercise reset twice to challenge the checker. The first edge establishes initialized state, so a comparison involving its arbitrary pre-edge address is spurious. A later reset while idle with a nonzero address is inside the contract. Keep that trace if the literal rule fails. [Yosys SAT command reference](https://yosys.readthedocs.io/projects/yosys/en/latest/cmd/sat.html)
+
+## Running the engine gate
+
+Run `python3 verification/run.py --suite formal-engine` with Yosys on PATH. The suite runs independently of the RTL simulation suites. Run `python3 verification/formal_engine.py --rtl path/to/src` to check a different engine. The runner enables all capabilities declared by the engine and leaves the per-START feature controls free. CI records the original RTL and harness hashes, solver version, induction depth or bounded horizon, and named cover and mutation outcomes under `build/formal-engine/`.
+
+The suite also proves the two-lane top level (`--check-top`): gated pads stay at zero, and the two engines never enable the same pin. This needs Icarus for the SPI replay. The proofs replace the completed transaction and store responses with free inputs in the formal copy and leave the transaction decoder and ownership logic intact. The replay exercises the unmodified top through SPI to show that a stopped engine can keep a stale owner mask after its pin is handed to the other lane. That is harmless: its output enables are zero, START reloads the mask, and the contention proof does not rely on the masks being disjoint.
+
+Archived results: [current engine](../../evidence/functional/formal-engine/report.json), [L1, early fetch](../../evidence/functional/formal-engine/report-l1.json) at `4c0c592`, and [the symbol shifter](../../evidence/functional/formal-engine/report-shifter.json) at `fe49b10`. Each one proves 14 engine rules and 3 two-lane rules by induction, reaches every cover, and rejects every one-line defect.
+
 ## Attribution
 
 Verification code written for this project is original. The Tiny Tapeout harness retains its Apache-2.0 attribution. The links above cite reviewed ideas and standards; they are not redistributed paper copies or incorporated source code.
