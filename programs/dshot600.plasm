@@ -1,0 +1,19 @@
+; DShot600 on pin0. TX FIFO contains a complete MSB-first packet.
+PINS 1, 0, 1
+DELAY 2000
+LDI Y, 2
+MARK
+byte:
+PULL 20000
+LDI X, 8
+bit:
+STAGE 1, 1, 1
+COMMIT_AT 17
+WAIT_AT 23
+OUT MSB, 0
+STAGE 1, 0, 1
+COMMIT_AT 27
+JMP LOOP, bit
+JMP YLOOP, byte
+DELAY 2000
+HALT

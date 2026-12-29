@@ -48,6 +48,7 @@ class Case:
     slave_byte: int = 0
     mutation: tuple[str, str] | None = None
     reject: str | None = None
+    read_zero_ns: int = 15_000  # From the master falling edge.
 
     @property
     def open_drain(self):
@@ -57,10 +58,11 @@ class Case:
 class OneWirePeer:
     """Digital slave tracking DQ. Times are quantized to core clock edges."""
 
-    def __init__(self, wait_ns, width_ns, byte):
+    def __init__(self, wait_ns, width_ns, byte, read_zero_ns):
         self.wait = wait_ns // TICK_NS
         self.width = width_ns // TICK_NS
         self.byte = byte
+        self.read_zero = read_zero_ns // TICK_NS
         self.low = False
         self.change = None
         self.phase = "reset_fall"
@@ -89,25 +91,26 @@ class OneWirePeer:
                     self.phase = "read" if self.command == 0x33 else "done"
         elif self.phase == "read" and falling:
             if not (self.byte >> self.read_count & 1):
-                self.change = cycle + 7_000 // TICK_NS
+                self.low = True  # Overlap the master low so DQ never rises mid-slot.
+                self.change = cycle + self.read_zero
             self.read_count += 1
             if self.read_count == 8:
                 self.phase = "done"
         if cycle == self.change:
             self.low = not self.low
             if self.low:
-                width = self.width if self.phase == "presence" else 8_000 // TICK_NS
-                self.change = cycle + width
+                self.change = cycle + self.width
             else:
                 self.change = None
                 if self.phase == "presence":
                     self.phase = "write"
 
 
-def model_samples(case, words):
-    machine = Machine(words, owner=case.owner, open_drain=case.open_drain)
+def model_samples(case, words, *, l1=False):
+    machine = Machine(words, owner=case.owner, open_drain=case.open_drain, l1=l1)
     machine.tx.extend(case.tx)
-    peer = OneWirePeer(*case.presence, case.slave_byte) if case.presence[0] else None
+    peer = (OneWirePeer(*case.presence, case.slave_byte, case.read_zero_ns)
+            if case.presence[0] else None)
     bus = sync1 = sync2 = case.bias
     previous = None
     rows = []
@@ -328,6 +331,7 @@ def cases():
     ir = Case("nec", "nec_tx", (0x27, 0x92), 7, 2_800_000)
     man = Case("manchester", "manchester_tx", (0x96,), 3, 1000)
     yield wire
+    yield replace(wire, name="onewire_max_read_zero", read_zero_ns=60_000)
     yield replace(wire, name="onewire_min_presence", presence=(15_000, 60_000), slave_byte=0xa5)
     yield replace(wire, name="onewire_max_presence", presence=(60_000, 240_000), slave_byte=0x5a)
     yield replace(wire, name="onewire_no_presence", presence=(0, 0), reject="1-Wire presence missing")
@@ -388,7 +392,7 @@ def rtl_samples(case, words, output, vvp, executable):
             f"+LIMIT={case.limit}", f"+OWNER={case.owner}", f"+OD={case.open_drain}",
             f"+BIAS={case.bias}", f"+TX_COUNT={len(case.tx)}",
             f"+PRESENCE_WAIT={case.presence[0]}", f"+PRESENCE_WIDTH={case.presence[1]}",
-            f"+SLAVE_BYTE={case.slave_byte}"]
+            f"+SLAVE_BYTE={case.slave_byte}", f"+READ_ZERO_NS={case.read_zero_ns}"]
     run = subprocess.run(argv, cwd=ROOT, capture_output=True, text=True, timeout=100)
     if run.returncode or "PASS tb_firmware_protocols" not in run.stdout:
         raise RuntimeError(f"{case.name}: {run.stdout}{run.stderr}")

@@ -77,10 +77,12 @@ class Monitor:
 class Firmware:
     """Run an unchanged controller program on the other engine."""
 
-    def __init__(self, name, tx, delay):
+    def __init__(self, name, tx, delay, *, l1=False, source=None):
         meta = json.loads((ROOT / f"programs/{name}.json").read_text())
-        words, _ = assemble((ROOT / f"programs/{name}.plasm").read_text(), aw=8)
-        self.machine = Machine(words, owner=meta["owner"], open_drain=meta["open_drain"])
+        if source is None:
+            source = (ROOT / f"programs/{name}.plasm").read_text()
+        words, _ = assemble(source, aw=8)
+        self.machine = Machine(words, owner=meta["owner"], open_drain=meta["open_drain"], l1=l1)
         self.machine.tx.extend(tx)
         self.delay, self.done = delay, False
 
@@ -174,9 +176,9 @@ class External:
 class Bus:
     """Two-flop synchronizers, optional pin skew, and slow open-drain rises."""
 
-    def __init__(self, source=DEVICE, *, rise=0, skew=None):
+    def __init__(self, source=DEVICE, *, rise=0, skew=None, l1=False):
         words, _ = assemble(source, aw=8)
-        self.device = Machine(words, owner=4, open_drain=4)
+        self.device = Machine(words, owner=4, open_drain=4, l1=l1)
         self.monitor, self.t = Monitor(), 0
         self.rise, self.skew = rise, skew
         self.released = [-100, -100]
@@ -214,35 +216,37 @@ class Bus:
         return controller.result
 
 
-def firmware_write(bus, value, delay=80):
-    return bus.run(Firmware("i2c_write_400k", [0xA0, 0x10, value], delay))
+def firmware_write(bus, value, delay=80, *, l1=False):
+    return bus.run(Firmware("i2c_write_400k", [0xA0, 0x10, value], delay, l1=l1))
 
 
-def firmware_read(bus, delay=80):
-    return bus.run(Firmware("i2c_read_400k", [0xA0, 0x10, 0xA1], delay))
+def firmware_read(bus, delay=80, *, l1=False):
+    return bus.run(Firmware("i2c_read_400k", [0xA0, 0x10, 0xA1], delay, l1=l1))
 
 
 def expect(actual, wanted, message):
     require(actual == wanted, f"{message}: expected {wanted}, got {actual}")
 
 
-def check_firmware(source=DEVICE, values=(0x00, 0xFF, 0x3C, 0xA5, 0x01, 0x80)):
+def check_firmware(source=DEVICE, values=(0x00, 0xFF, 0x3C, 0xA5, 0x01, 0x80), *, device_l1=False, controller_l1=False):
+    latency = 0
     for index, value in enumerate(values):
-        bus = Bus(source, rise=(0, 4, 11)[index % 3])
-        expect(firmware_read(bus, 80 + index), [0, 0], "power-on read")
-        expect(firmware_write(bus, value), [0], "write status")
+        bus = Bus(source, rise=(0, 4, 11)[index % 3], l1=device_l1)
+        expect(firmware_read(bus, 80 + index, l1=controller_l1), [0, 0], "power-on read")
+        expect(firmware_write(bus, value, l1=controller_l1), [0], "write status")
         for _ in range(2):
-            expect(firmware_read(bus), [value, 0], "readback")
+            expect(firmware_read(bus, l1=controller_l1), [value, 0], "readback")
         frame = [(0xA0, "A"), (0x10, "A")]
         expect(bus.monitor.frames[-14:],
                2 * ["S", *frame, "S", (0xA1, "A"), (value, "N"), "P"], "wire frames")
-    return bus.latency
+        latency = max(latency, bus.latency)
+    return latency
 
 
-def check_external(source=DEVICE, seeds=range(12)):
+def check_external(source=DEVICE, seeds=range(12), *, l1=False):
     for seed in seeds:
         rng = random.Random(seed)
-        bus = Bus(source, rise=rng.choice((0, 5, 11)), skew=rng if seed % 2 else None)
+        bus = Bus(source, rise=rng.choice((0, 5, 11)), skew=rng if seed % 2 else None, l1=l1)
 
         def go(*script):
             return bus.run(External(script, rng))
@@ -260,13 +264,13 @@ def check_external(source=DEVICE, seeds=range(12)):
         expect(go(*pointer, begin, ("send", 0xA1), ("read", 1), end), ["A", "A", "A", value], "values kept")
 
 
-def check_aborts(source=DEVICE, seeds=range(2)):
+def check_aborts(source=DEVICE, seeds=range(2), *, l1=False):
     """Cut a write short after every bit, then require the old value."""
     for seed in seeds:
         rng = random.Random(1000 + seed)
         for count in range(8):
             for ending in ("stop", "start"):
-                bus = Bus(source, rise=rng.choice((0, 11)))
+                bus = Bus(source, rise=rng.choice((0, 11)), l1=l1)
                 # Cut transfers are illegal framing for a normal controller.
                 bus.monitor.step = lambda t, scl, sda, low, m=bus.monitor: track_fall(m, t, scl)
                 bits = [rng.randrange(2) for _ in range(count)]

@@ -48,7 +48,7 @@ module tb_firmware_protocols;
   // Respond to resolved DQ edges. Sample each write at 30 us. Only a
   // successful READ ROM command makes the slave return its first byte.
   // Shift peer transitions 1 ns after the master clock edge for determinism.
-  integer presence_wait=0, presence_width=0, slave_byte=0;
+  integer presence_wait=0, presence_width=0, slave_byte=0, read_zero_ns=15000;
   reg [7:0] command;
   initial begin
     @(posedge start);
@@ -65,8 +65,8 @@ module tb_firmware_protocols;
         for (integer bit_index=0; bit_index<8; bit_index=bit_index+1) begin
           @(negedge bus[0]);
           if (!slave_byte[bit_index]) begin
-            #7001 peer_low=1;
-            #8000 peer_low=0; // Read data is guaranteed through 15 us.
+            #1 peer_low=1; // Overlap the master low and preserve one DQ pulse.
+            #(read_zero_ns) peer_low=0; // 1 ns after a clock edge, as above.
           end
         end
       end
@@ -87,6 +87,7 @@ module tb_firmware_protocols;
     unused=$value$plusargs("PRESENCE_WAIT=%d",presence_wait);
     unused=$value$plusargs("PRESENCE_WIDTH=%d",presence_width);
     unused=$value$plusargs("SLAVE_BYTE=%d",slave_byte);
+    unused=$value$plusargs("READ_ZERO_NS=%d",read_zero_ns);
     $readmemh(program_file,mem);
     $readmemh(tx_file,tx);
     trace=$fopen(trace_file,"w");

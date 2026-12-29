@@ -1,0 +1,39 @@
+; Modbus RTU 19.2 kbit/s 8E1, TXD0 and active-high DE1.
+; Eight preloaded bytes, including little-endian CRC-16.
+PINS 3, 1, 3
+DELAY 80209
+PINS 2, 2, 2
+LDI Y, 8
+byte:
+PULL 40000
+LDI X, 8
+MARK
+PINS 1, 0, 1
+even_bit:
+WAIT_AT 2083
+OUT LSB, 0
+DELAY 4
+JMP PINHIGH, 0, odd_count
+even_count:
+JMP LOOP, even_bit
+WAIT_AT 2083
+PINS 1, 0, 1
+JMP parity_sent
+odd_bit:
+WAIT_AT 2083
+OUT LSB, 0
+DELAY 4
+JMP PINHIGH, 0, even_count
+odd_count:
+JMP LOOP, odd_bit
+WAIT_AT 2083
+PINS 1, 1, 1
+JMP parity_sent
+parity_sent:
+WAIT_AT 2083
+PINS 1, 1, 1
+WAIT_AT 2083
+JMP YLOOP, byte
+PINS 2, 0, 2
+DELAY 80209
+HALT

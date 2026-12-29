@@ -102,3 +102,66 @@ The WS2812B example targets the original timing table. NEC sends a single
 initial frame. Manchester implements a one-byte framing convention for this
 demo. See [firmware extension evidence](research/protocol_firmware_extensions.md)
 for specifications, arithmetic, scope and replay commands.
+
+## Compatibility with L1 (early fetch)
+
+L1 (early fetch) changes ordinary-instruction cadence. The table covers the
+unchanged images in `programs/` using the cycle model and digital wire checks
+at 40 MHz. “Safe” means the stated scenarios met their existing digital
+contract. Leave L1 (early fetch) off for any program marked unsafe.
+
+| Program | Safe with L1 on | Cycle-model result |
+|---|---|---|
+| `uart_rx` | Yes | All 256 bytes decoded. The alternate peer rates, bad stop and false start checks passed. |
+| `uart_tx`, `uart_echo`, `uart_echo_service`, `uart_transform`, `uart_addressed` | No | The first post-start transition is one clock late relative to the exact 347-clock grid. For example, `uart_transform` with request `0x00` drove the start at cycle 3541 and the next edge at 3889. The existing check requires 3888. |
+| `pulse_uart_heldout` | No | All 768 replies violated the exact 80-clock UART grid. All nine timeouts passed. Reply starts ranged from 37.24 to 60.88 clocks after the last request fall and the latest fault-and-release was 465.88 clocks. For byte `0x00` at 3 ns phase, the first two reply edges were 81 clocks apart. |
+| `spi_mode0` through `spi_mode3` | Yes | Eight patterns per mode passed with a reactive full-duplex peer. |
+| `i2c_write_100k`, `i2c_read_100k`, `i2c_write_400k`, `i2c_read_400k` | Yes | The device with L1 off ACKed writes and returned data on repeated-START reads. Each controller met its clock and data-setup limits. |
+| `i2c_device`, device with L1 on and 400 kHz controllers with L1 off | Yes | Reads and writes passed. Maximum SDA response was 13 clocks after SCL fell. |
+| `i2c_device`, device with L1 on and 400 kHz controllers with L1 on | Yes | Reads and writes passed, with the same 13-clock maximum. The L1-on device also passed checks with a randomized external controller and interrupted writes. The two-engine test also passed in whole-chip RTL simulation with L1 on in both engines. |
+| `onewire_read_byte` | Yes | Nominal and boundary presence cases passed. Reset low was 499.975 µs. |
+| `ws2812b_tx` | Yes | Both pixels decoded. Cells measured 1,225 ns and the latch low lasted 300.175 µs. |
+| `nec_tx` | Yes | Both bytes and their complements decoded. Leader and carrier timing stayed within the monitor limits. |
+| `manchester_tx` | No | The first half-cell measured 475 ns against the exact 500 ns grid. The driven idle tail also ended before the monitor's 1 µs requirement. |
+| `usb_ls_data0_tx` | Yes, with Shifter (USB and Ethernet send) enabled | DATA0, payload, CRC16 and three stuffed bits decoded with 675 ns cells. |
+| `eth10_tx_frame` | Yes, with Shifter (USB and Ethernet send) enabled | Preamble, 64-byte frame and FCS decoded with 50 ns half-cells and a 300 ns positive end hold. |
+
+Run `PYTHONPATH=tools python3 verification/l1_programs.py` to reproduce the
+table, source hashes and first held-out failure trace in
+`build/verification/l1-programs.json`. The whole-chip regression of the
+withheld program gave the same L1 (early fetch) result and passed all 777 cases
+with both options off and with the Shifter on. Its
+[report](../evidence/functional/heldout-candidate/report.json) lists all three.
+
+“No” is a strict verdict. The UART programs miss an exact clock grid by one
+clock in a 347-clock bit, which is about 0.3% of a bit. Their digital check
+requires the exact grid, so the table does not call them safe.
+
+The named firmware examples include CAN, SWD, JTAG, PS/2, SPI device and additional signalling protocols. The protocol table lists the pin setup, host preparation and bounded evidence for each example. [Protocol firmware table](protocols.md)
+
+## Firmware waveform proofs
+
+Run `python3 tools/plprove.py programs/uart_tx.plasm contracts/uart_tx.json`
+to check the exact digital waveform, receive pushes and terminal fault
+behavior for the contract's complete input set. The [firmware proof
+guide](firmware-proof.md) describes inputs, replays and limits.
+
+## Running the existing images at 36 MHz
+
+Unchanged SPI and I²C clock rates scale to about 900 kHz and 90/360 kHz
+respectively. These are usable with peers that support the slower clock.
+The nominal 1-Wire read sample moves from 12 to 13.33 µs, within the 15 µs
+window. WS2812B moves to a 1.389 µs cell, within the original 1.25 ± 0.15 µs
+window, with its high and low pulse widths also within the original limits.
+These are timing calculations for the existing examples. Peer and board
+behavior at 36 MHz is PENDING.
+
+Unchanged UART and Manchester require peers retuned to about 103.75 kbaud and
+900 kbit/s. NEC falls to a 34.19 kHz carrier and exceeds the existing ±5%
+limit. The Ethernet image falls to 9 Mbit/s and needs a 40 MHz clock to meet
+its 10BASE-T bit rate. For low-speed USB use the new 24-clock image at
+36 MHz. [USB firmware and replay commands](usb-device.md)
+
+The two-engine low-speed USB example uses a timed SPI management host
+for endpoint-zero enumeration. See [USB firmware and replay](usb-device.md)
+for the supported request sequences and limits.

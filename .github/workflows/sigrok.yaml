@@ -1,0 +1,66 @@
+name: Sigrok pin decode
+
+on:
+  workflow_dispatch:
+    inputs:
+      case:
+        description: Optional case name, decoder group, or case prefix
+        type: string
+  push:
+    paths:
+      - 'src/**'
+      - 'programs/**'
+      - 'tools/**'
+      - 'test/**'
+      - 'verification/**'
+      - '.github/workflows/sigrok.yaml'
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'programs/**'
+      - 'tools/**'
+      - 'test/**'
+      - 'verification/**'
+      - '.github/workflows/sigrok.yaml'
+
+permissions:
+  contents: read
+
+jobs:
+  decode:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - name: Install Ubuntu simulator and sigrok packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y iverilog sigrok-cli libsigrokdecode4
+          dpkg-query -W 'libsigrok*' sigrok-cli iverilog
+      - name: Install the existing top-level RTL test dependency
+        run: python -m pip install -r test/requirements.txt
+      - name: Unit-test VCD output and annotation comparison
+        run: python -m unittest discover -s verification -p 'test_sigrok*.py' -v
+      - name: Decode RTL pin captures and their corruptions
+        env:
+          CASE_FILTER: ${{ inputs.case }}
+        shell: bash
+        run: |
+          args=()
+          if [[ -n "$CASE_FILTER" ]]; then
+            args+=(--case "$CASE_FILTER")
+          fi
+          python verification/sigrok_check.py "${args[@]}"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: sigrok-pin-captures
+          path: |
+            build/sigrok/*.json
+            build/sigrok/*.vcd
+            build/sigrok/*.txt
+            build/sigrok/*.log
+            build/sigrok/*.xml

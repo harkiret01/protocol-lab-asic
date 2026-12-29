@@ -1,0 +1,118 @@
+{
+  "symbols": {
+    "byte": 4,
+    "bit": 6
+  },
+  "listing": [
+    {
+      "address": 0,
+      "word": "10010001",
+      "line": 2,
+      "source": "PINS 1, 0, 1"
+    },
+    {
+      "address": 1,
+      "word": "600007d0",
+      "line": 3,
+      "source": "DELAY 2000"
+    },
+    {
+      "address": 2,
+      "word": "23000002",
+      "line": 4,
+      "source": "LDI Y, 2"
+    },
+    {
+      "address": 3,
+      "word": "a0000000",
+      "line": 5,
+      "source": "MARK"
+    },
+    {
+      "address": 4,
+      "word": "90004e20",
+      "line": 7,
+      "source": "PULL 20000"
+    },
+    {
+      "address": 5,
+      "word": "21000008",
+      "line": 8,
+      "source": "LDI X, 8"
+    },
+    {
+      "address": 6,
+      "word": "c0010101",
+      "line": 10,
+      "source": "STAGE 1, 1, 1"
+    },
+    {
+      "address": 7,
+      "word": "d0000011",
+      "line": 11,
+      "source": "COMMIT_AT 17"
+    },
+    {
+      "address": 8,
+      "word": "b0000017",
+      "line": 12,
+      "source": "WAIT_AT 23"
+    },
+    {
+      "address": 9,
+      "word": "38000000",
+      "line": 13,
+      "source": "OUT MSB, 0"
+    },
+    {
+      "address": 10,
+      "word": "c0010001",
+      "line": 14,
+      "source": "STAGE 1, 0, 1"
+    },
+    {
+      "address": 11,
+      "word": "d000001b",
+      "line": 15,
+      "source": "COMMIT_AT 27"
+    },
+    {
+      "address": 12,
+      "word": "51000006",
+      "line": 16,
+      "source": "JMP LOOP, bit"
+    },
+    {
+      "address": 13,
+      "word": "56000004",
+      "line": 17,
+      "source": "JMP YLOOP, byte"
+    },
+    {
+      "address": 14,
+      "word": "600007d0",
+      "line": 18,
+      "source": "DELAY 2000"
+    },
+    {
+      "address": 15,
+      "word": "00000000",
+      "line": 19,
+      "source": "HALT"
+    }
+  ],
+  "words": 16,
+  "address_width": 8,
+  "owner": 1,
+  "open_drain": 0,
+  "tx_bytes": 2,
+  "rx_bytes": 0,
+  "protocol": "DShot600 unidirectional transmit",
+  "tx_example": [
+    125,
+    10
+  ],
+  "padded_words": 256,
+  "clock_hz": 40000000,
+  "status": "generated; consult verification evidence for tested capabilities"
+}

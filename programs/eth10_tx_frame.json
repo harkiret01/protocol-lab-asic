@@ -1,0 +1,491 @@
+{
+  "symbols": {},
+  "listing": [
+    {
+      "address": 0,
+      "word": "f3030003",
+      "line": 1,
+      "source": "SYMCFG 0, 3, 0, 3"
+    },
+    {
+      "address": 1,
+      "word": "f4030103",
+      "line": 2,
+      "source": "SYMCFG 1, 3, 1, 3"
+    },
+    {
+      "address": 2,
+      "word": "f5030203",
+      "line": 3,
+      "source": "SYMCFG 2, 3, 2, 3"
+    },
+    {
+      "address": 3,
+      "word": "f7000002",
+      "line": 4,
+      "source": "SYMDIV 2"
+    },
+    {
+      "address": 4,
+      "word": "f8000486",
+      "line": 5,
+      "source": "SYMOUT 1158"
+    },
+    {
+      "address": 5,
+      "word": "96969696",
+      "line": 6,
+      "source": ".word 0x96969696"
+    },
+    {
+      "address": 6,
+      "word": "96969696",
+      "line": 7,
+      "source": ".word 0x96969696"
+    },
+    {
+      "address": 7,
+      "word": "96969696",
+      "line": 8,
+      "source": ".word 0x96969696"
+    },
+    {
+      "address": 8,
+      "word": "96969696",
+      "line": 9,
+      "source": ".word 0x96969696"
+    },
+    {
+      "address": 9,
+      "word": "96969696",
+      "line": 10,
+      "source": ".word 0x96969696"
+    },
+    {
+      "address": 10,
+      "word": "96969696",
+      "line": 11,
+      "source": ".word 0x96969696"
+    },
+    {
+      "address": 11,
+      "word": "96969696",
+      "line": 12,
+      "source": ".word 0x96969696"
+    },
+    {
+      "address": 12,
+      "word": "66969696",
+      "line": 13,
+      "source": ".word 0x66969696"
+    },
+    {
+      "address": 13,
+      "word": "66666666",
+      "line": 14,
+      "source": ".word 0x66666666"
+    },
+    {
+      "address": 14,
+      "word": "66666666",
+      "line": 15,
+      "source": ".word 0x66666666"
+    },
+    {
+      "address": 15,
+      "word": "66666666",
+      "line": 16,
+      "source": ".word 0x66666666"
+    },
+    {
+      "address": 16,
+      "word": "66666666",
+      "line": 17,
+      "source": ".word 0x66666666"
+    },
+    {
+      "address": 17,
+      "word": "66666666",
+      "line": 18,
+      "source": ".word 0x66666666"
+    },
+    {
+      "address": 18,
+      "word": "66666666",
+      "line": 19,
+      "source": ".word 0x66666666"
+    },
+    {
+      "address": 19,
+      "word": "99999969",
+      "line": 20,
+      "source": ".word 0x99999969"
+    },
+    {
+      "address": 20,
+      "word": "99999999",
+      "line": 21,
+      "source": ".word 0x99999999"
+    },
+    {
+      "address": 21,
+      "word": "99999999",
+      "line": 22,
+      "source": ".word 0x99999999"
+    },
+    {
+      "address": 22,
+      "word": "99999999",
+      "line": 23,
+      "source": ".word 0x99999999"
+    },
+    {
+      "address": 23,
+      "word": "99999999",
+      "line": 24,
+      "source": ".word 0x99999999"
+    },
+    {
+      "address": 24,
+      "word": "99999996",
+      "line": 25,
+      "source": ".word 0x99999996"
+    },
+    {
+      "address": 25,
+      "word": "69996999",
+      "line": 26,
+      "source": ".word 0x69996999"
+    },
+    {
+      "address": 26,
+      "word": "69669696",
+      "line": 27,
+      "source": ".word 0x69669696"
+    },
+    {
+      "address": 27,
+      "word": "99999999",
+      "line": 28,
+      "source": ".word 0x99999999"
+    },
+    {
+      "address": 28,
+      "word": "99999996",
+      "line": 29,
+      "source": ".word 0x99999996"
+    },
+    {
+      "address": 29,
+      "word": "99999969",
+      "line": 30,
+      "source": ".word 0x99999969"
+    },
+    {
+      "address": 30,
+      "word": "99999966",
+      "line": 31,
+      "source": ".word 0x99999966"
+    },
+    {
+      "address": 31,
+      "word": "99999699",
+      "line": 32,
+      "source": ".word 0x99999699"
+    },
+    {
+      "address": 32,
+      "word": "99999696",
+      "line": 33,
+      "source": ".word 0x99999696"
+    },
+    {
+      "address": 33,
+      "word": "99999669",
+      "line": 34,
+      "source": ".word 0x99999669"
+    },
+    {
+      "address": 34,
+      "word": "99999666",
+      "line": 35,
+      "source": ".word 0x99999666"
+    },
+    {
+      "address": 35,
+      "word": "99996999",
+      "line": 36,
+      "source": ".word 0x99996999"
+    },
+    {
+      "address": 36,
+      "word": "99996996",
+      "line": 37,
+      "source": ".word 0x99996996"
+    },
+    {
+      "address": 37,
+      "word": "99996969",
+      "line": 38,
+      "source": ".word 0x99996969"
+    },
+    {
+      "address": 38,
+      "word": "99996966",
+      "line": 39,
+      "source": ".word 0x99996966"
+    },
+    {
+      "address": 39,
+      "word": "99996699",
+      "line": 40,
+      "source": ".word 0x99996699"
+    },
+    {
+      "address": 40,
+      "word": "99996696",
+      "line": 41,
+      "source": ".word 0x99996696"
+    },
+    {
+      "address": 41,
+      "word": "99996669",
+      "line": 42,
+      "source": ".word 0x99996669"
+    },
+    {
+      "address": 42,
+      "word": "99996666",
+      "line": 43,
+      "source": ".word 0x99996666"
+    },
+    {
+      "address": 43,
+      "word": "99969999",
+      "line": 44,
+      "source": ".word 0x99969999"
+    },
+    {
+      "address": 44,
+      "word": "99969996",
+      "line": 45,
+      "source": ".word 0x99969996"
+    },
+    {
+      "address": 45,
+      "word": "99969969",
+      "line": 46,
+      "source": ".word 0x99969969"
+    },
+    {
+      "address": 46,
+      "word": "99969966",
+      "line": 47,
+      "source": ".word 0x99969966"
+    },
+    {
+      "address": 47,
+      "word": "99969699",
+      "line": 48,
+      "source": ".word 0x99969699"
+    },
+    {
+      "address": 48,
+      "word": "99969696",
+      "line": 49,
+      "source": ".word 0x99969696"
+    },
+    {
+      "address": 49,
+      "word": "99969669",
+      "line": 50,
+      "source": ".word 0x99969669"
+    },
+    {
+      "address": 50,
+      "word": "99969666",
+      "line": 51,
+      "source": ".word 0x99969666"
+    },
+    {
+      "address": 51,
+      "word": "99966999",
+      "line": 52,
+      "source": ".word 0x99966999"
+    },
+    {
+      "address": 52,
+      "word": "99966996",
+      "line": 53,
+      "source": ".word 0x99966996"
+    },
+    {
+      "address": 53,
+      "word": "99966969",
+      "line": 54,
+      "source": ".word 0x99966969"
+    },
+    {
+      "address": 54,
+      "word": "99966966",
+      "line": 55,
+      "source": ".word 0x99966966"
+    },
+    {
+      "address": 55,
+      "word": "99966699",
+      "line": 56,
+      "source": ".word 0x99966699"
+    },
+    {
+      "address": 56,
+      "word": "99966696",
+      "line": 57,
+      "source": ".word 0x99966696"
+    },
+    {
+      "address": 57,
+      "word": "99966669",
+      "line": 58,
+      "source": ".word 0x99966669"
+    },
+    {
+      "address": 58,
+      "word": "99966666",
+      "line": 59,
+      "source": ".word 0x99966666"
+    },
+    {
+      "address": 59,
+      "word": "99699999",
+      "line": 60,
+      "source": ".word 0x99699999"
+    },
+    {
+      "address": 60,
+      "word": "99699996",
+      "line": 61,
+      "source": ".word 0x99699996"
+    },
+    {
+      "address": 61,
+      "word": "99699969",
+      "line": 62,
+      "source": ".word 0x99699969"
+    },
+    {
+      "address": 62,
+      "word": "99699966",
+      "line": 63,
+      "source": ".word 0x99699966"
+    },
+    {
+      "address": 63,
+      "word": "99699699",
+      "line": 64,
+      "source": ".word 0x99699699"
+    },
+    {
+      "address": 64,
+      "word": "99699696",
+      "line": 65,
+      "source": ".word 0x99699696"
+    },
+    {
+      "address": 65,
+      "word": "99699669",
+      "line": 66,
+      "source": ".word 0x99699669"
+    },
+    {
+      "address": 66,
+      "word": "99699666",
+      "line": 67,
+      "source": ".word 0x99699666"
+    },
+    {
+      "address": 67,
+      "word": "99696999",
+      "line": 68,
+      "source": ".word 0x99696999"
+    },
+    {
+      "address": 68,
+      "word": "99696996",
+      "line": 69,
+      "source": ".word 0x99696996"
+    },
+    {
+      "address": 69,
+      "word": "99696969",
+      "line": 70,
+      "source": ".word 0x99696969"
+    },
+    {
+      "address": 70,
+      "word": "99696966",
+      "line": 71,
+      "source": ".word 0x99696966"
+    },
+    {
+      "address": 71,
+      "word": "99696699",
+      "line": 72,
+      "source": ".word 0x99696699"
+    },
+    {
+      "address": 72,
+      "word": "99999999",
+      "line": 73,
+      "source": ".word 0x99999999"
+    },
+    {
+      "address": 73,
+      "word": "69966666",
+      "line": 74,
+      "source": ".word 0x69966666"
+    },
+    {
+      "address": 74,
+      "word": "96669669",
+      "line": 75,
+      "source": ".word 0x96669669"
+    },
+    {
+      "address": 75,
+      "word": "96969966",
+      "line": 76,
+      "source": ".word 0x96969966"
+    },
+    {
+      "address": 76,
+      "word": "69666696",
+      "line": 77,
+      "source": ".word 0x69666696"
+    },
+    {
+      "address": 77,
+      "word": "00000155",
+      "line": 78,
+      "source": ".word 0x00000155"
+    },
+    {
+      "address": 78,
+      "word": "00000000",
+      "line": 79,
+      "source": "HALT"
+    }
+  ],
+  "words": 79,
+  "address_width": 8,
+  "owner": 3,
+  "open_drain": 0,
+  "tx_bytes": 0,
+  "rx_bytes": 0,
+  "protocol": "10BASE-T minimum frame TX",
+  "mode": 2,
+  "symbol_ticks": 2,
+  "padded_words": 256,
+  "clock_hz": 40000000,
+  "status": "generated; consult verification evidence for tested capabilities"
+}

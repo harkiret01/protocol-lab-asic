@@ -226,6 +226,10 @@ def legacy():
         if name in extension_programs:
             names.append(name)
             continue
+        if any(0xf3 <= word >> 24 <= 0xf8 for word in words):
+            # Core D programs need the opt-in shifter; this sweep runs the legacy model.
+            print(f"SKIP {name}: uses Core D symbol opcodes, checked against RTL by verification/symbol_pin_checks.py")
+            continue
         is_spi = name.startswith("spi_")
         is_i2c = name.startswith("i2c_")
         tx = [0xa6] if is_spi else [0xa0, 0x10, 0xa1 if "read" in name else 0xa5] if is_i2c else []

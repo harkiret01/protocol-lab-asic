@@ -130,8 +130,18 @@ def main():
     else:
         record("Antenna", antenna)
 
-    # None of the handoff artifacts includes a Netgen LVS result.
-    record("LVS", last_step(run, "netgen-lvs"), detail="no backed-up LVS result format")
+    # Both Netgen's verdict and LibreLane's error count must be present and clean.
+    lvs = last_step(run, "netgen-lvs")
+    report = lvs / "reports" / "lvs.netgen.rpt"
+    verdicts = re.findall(r"^Final result: (.+)$", read_text(report), re.M)
+    metrics = read_json(lvs / "state_out.json").get("metrics", {})
+    count = metrics.get("design__lvs_error__count") if isinstance(metrics, dict) else None
+    if len(verdicts) == 1 and type(count) is int and count >= 0:
+        verdict = verdicts[0].strip()
+        record("LVS", report, verdict == "Circuits match uniquely." and count == 0,
+               f"{verdict} {count} errors")
+    else:
+        record("LVS", report)
 
     final = run / "final"
     gds = sorted(path for path in final.rglob("*.gds") if path.is_file())

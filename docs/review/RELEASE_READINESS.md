@@ -12,6 +12,68 @@ finding was identified in this review. The design is not submission-ready:
 physical qualification and release packaging remain open. A configured action,
 a synthetic audit smoke test, or a failed routed candidate cannot close them.
 
+## Status update, 2026-12-26 (not part of the original review)
+
+This section records results produced after the review above. The original
+review text and its R0–R8 table are kept unchanged below as written.
+
+- **R6, physical:** the official Tiny Tapeout flow now passes on this
+  repository. [Run `50982884270`](https://github.com/harkiret01/protocol-lab-asic/actions/runs/50982884270)
+  built `main` at `3667a58` with LibreLane `3.1.0.dev8`. GDS, precheck and the
+  gate-level tests (5 of 5) passed, and the log reports routing DRC and LVS
+  clear and no setup or hold violations in any corner.
+  [Replay run `51954528097`](https://github.com/harkiret01/protocol-lab-asic/actions/runs/51954528097)
+  passed 6 of 6 gate-level tests on the same netlist, including the two-engine
+  I2C controller/device test.
+  [Run `51956474663`](https://github.com/harkiret01/protocol-lab-asic/actions/runs/51956474663)
+  found VPWR and VGND connected on the final database, apart from the 34 known
+  SRAM-gap markers on VPWR. Exact slack, area and electrical figures are in
+  [the write-up](../submission/WRITEUP.md#physical-design-status).
+- **Still open under R6:** the build disables `RUN_IRDROP_REPORT`, so there is
+  no quantitative voltage-drop analysis. The final-ODB synchronizer audit has
+  not been rerun on this layout. Hold margin is about +0.07 ns, so any hardware
+  change, including the approved Core steps, needs a fresh passing build.
+- **Still open under R8:** a source-to-artifact manifest and a review of the
+  exact final revision, which changes if Core lands under `rtl-freeze-2`; the
+  owner's AI-use statement in the write-up; and submission. The repository is
+  public.
+- **R7:** the frozen-hardware challenge still applies to `rtl-freeze-1`. It has
+  to be rerun if the hardware changes.
+
+## Final hardware candidate
+
+The proposed `rtl-freeze-2` includes L1 (early fetch) and the Shifter (USB and
+Ethernet send) from `c106649`. L1 (early fetch) ran the external-pin benchmark
+in 35 clocks versus 67 with both options off. The Shifter (USB and Ethernet send)
+decoded a low-speed USB DATA0 packet at 675 ns per bit and a minimum 10BASE-T
+frame with 50 ns half-cells in RTL simulation. The USB rate is 1.23% slow against
+±1.5%. Demo board clock accuracy is unconfirmed. Both examples send only.
+Ethernet requires an external line driver and transformer. Nothing has been
+measured on silicon. [Verification and physical scope](../submission/WRITEUP.md)
+
+| Gate | Final candidate status |
+|---|---|
+| Engine formal | Archived run `52402463937` passed 14 engine and three two-lane properties by induction on matching engine and top sources. The harness rejected 19 engine mutants. The scope is the stated digital properties at 256-word capacity, with reset and modeled memory. Clean final-commit assurance and independent gate review are **PENDING**. [Shifter proof report](../../evidence/functional/formal-engine/report-shifter.json) |
+| Held-out regression | 777 of 777 cases pass in whole-chip RTL simulation with both options off and with the Shifter (USB and Ethernet send) on. Every recorded pin change, request edge and final status matches the archived `rtl-freeze-1` trace. With L1 (early fetch) on, 768 replies miss the exact 80-clock grid by one clock and the nine timeout cases pass, so the program runs with L1 off. The regression requires the first two modes and reports the third. [Report](../../evidence/functional/heldout-candidate/report.json), [compatibility](../examples.md#compatibility-with-l1-early-fetch) |
+| RTL and docs | Tests, docs and assurance passed on `b50dedf`, including the two-engine I2C test with L1 (early fetch) on in both engines. Final-commit CI is **PENDING**. |
+| Physical | [Public GDS run `52413754861`](https://github.com/harkiret01/protocol-lab-asic/actions/runs/52413754861) on `c106649` passed layout, precheck (10 of 10) and gate-level tests (12 of 12). Setup slack is +6.562 ns and hold slack +0.094 ns, with 0 timing, slew, capacitance, routing DRC, antenna or LVS violations. [Power connectivity `52437859108`](https://github.com/harkiret01/protocol-lab-asic/actions/runs/52437859108) passed with only the 34 known SRAM-gap markers. The [synchronizer audit `52435562501`](https://github.com/harkiret01/protocol-lab-asic/actions/runs/52435562501) found all 12 chains intact. Quantitative voltage drop is still not analyzed because the build disables `RUN_IRDROP_REPORT`. |
+| Provenance and release | [Manifest](../../evidence/release/gds-52413754861.json) recorded: hardware-input hashes, final GDS/LEF/netlist/DEF hashes and check results. It could not read the OpenROAD and KLayout versions from their step logs, so it marks them PENDING. Both come from the pinned LibreLane image. Independent review of the exact revision, owner AI-use confirmation and submission are **PENDING**. |
+
+Generate the manifest from the downloaded GDS artifacts without starting a new
+build. Use the public run metadata to resolve its commit, or supply saved
+GitHub run JSON with `--run-metadata`.
+
+```sh
+python physical/source_artifact_manifest.py --commit HEAD --run 52413754861 \
+  --artifacts path/to/downloaded-artifacts --output build/release-manifest.json
+```
+
+The manifest tool was exercised on saved run `51151931168` at `4c0c592`. It
+verified eight archived source files against Git and hashed the four requested
+outputs. It rejected a request to pair the same run with `c106649`, which
+changed `src/config.json`, `src/pl_engine.v` and `src/project.v`. The offline
+trial had no Actions job metadata or power-connectivity report.
+
 ## R0–R8 inventory
 
 | Gate | Status | Evidence accepted and limits | Remaining work |
@@ -34,7 +96,7 @@ The four mapped comparisons are explicitly synthesis-only in
 [ppa_results.md](../../physical/ppa_results.md), with no ABC timing target.
 They do not include routed overhead or establish achieved frequency.
 
-## Current physical blockers
+## Physical blockers at the time of this review (superseded by the 2026-12-26 update above)
 
 The [diagnostic archive](../../evidence/checkpoint/README.md) records 614 passing
 post-fill gate checks without timing annotation. Power replay `49663841457`
