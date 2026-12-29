@@ -58,13 +58,14 @@ def read_carrier(path):
 class Compiler:
     """Lower sections to a clock grid. Each section enters with anchor T-lead."""
 
-    def __init__(self, rules, structure, lead, rank, launch, carrier):
+    def __init__(self, rules, structure, lead, rank, launch, carrier, looped=False):
         self.rules = rules
         self.structure = structure
         self.lead = lead
         self.rank = rank
         self.launch = launch
         self.carrier = carrier
+        self.looped = looped and not carrier
         self.parity_pin = next(pin for pin in (2, 3) if not carrier or pin != carrier["pin"])
         self.patterns = tuple(fit(cell["segments"], cell.get("total"), rank)
                               for cell in (rules["cells"]["0"], rules["cells"]["1"]))
@@ -198,11 +199,26 @@ class Compiler:
             direction = field["order"].upper()
             parity = field.get("parity")
             capture = field.get("complement", False)
-            for _ in range(field["bytes"]):
+            count = field["bytes"]
+            again = self.label("next_byte") if self.looped and count > 1 else None
+            for _ in range(1 if again else count):
                 self.emit(f"; FIFO byte {self.byte}, {direction} first.")
-                if self.byte:
+                if again:
+                    # X counts bytes, Y counts bits. The first PULL is already done.
+                    self.emit(f"; Repeated for {count} bytes.")
+                    first = self.label("first_byte")
+                    if self.byte:
+                        self.emit(f"LDI X, {count}")
+                    else:
+                        self.lines.insert(prologue, f"LDI X, {count}")
+                        prologue += 1
+                        self.emit(f"JMP {first}")
+                    self.emit(again + ":", "PULL 400000")
+                    if not self.byte:
+                        self.emit(first + ":")
+                elif self.byte:
                     self.emit("PULL 400000")
-                self.byte += 1
+                self.byte += count if again else 1
                 if parity:
                     self.emit("PINS " + pins(int(parity == "odd"), self.parity_pin))
                 self.data_loop(direction, capture, bool(parity))
@@ -213,6 +229,8 @@ class Compiler:
                     self.emit("; Complement formed from the sampled output bits.",
                               "XOR ISR, 255", "MOV OSR, ISR")
                     self.data_loop(direction)
+                if again:
+                    self.emit(f"JMP LOOP, {again}")
         if self.rules.get("trailer"):
             self.emit("; Fixed trailing waveform.")
             self.phases(fit(self.rules["trailer"], None, self.rank), -self.lead)
@@ -259,6 +277,16 @@ def rejects_replay(words, spec, witness):
     return False
 
 
+def needs_loop(rules, structure, launch, carrier):
+    """Use a byte loop only when the straight program cannot fit the store."""
+    if carrier or all(field.get("bytes", 0) < 2 for field in rules["frame"]):
+        return False
+    straight = Compiler(rules, structure, 0, "middle", launch, None)
+    straight.schedule = lambda op, delta: straight.emit(f"{op} {delta}")  # size only
+    source = straight.compile().splitlines()
+    return sum(not line.endswith(":") and not line.startswith(";") for line in source) > 256
+
+
 def search(rules, *, carrier=None, max_candidates=500, max_proofs=40,
            max_steps=None, max_cycles=None):
     started = perf_counter()
@@ -275,6 +303,7 @@ def search(rules, *, carrier=None, max_candidates=500, max_proofs=40,
     ranks = ["middle", "lower", "upper"]
     launch = rules["launch"]
     launches = list(dict.fromkeys([point(launch, "middle"), launch[0], launch[1]]))
+    looped = needs_loop(rules, structures[-1], launches[0], carrier)
     domain = list(product(ranks, launches, structures, leads))
     stored = OrderedDict()
     failures = Counter()
@@ -285,7 +314,8 @@ def search(rules, *, carrier=None, max_candidates=500, max_proofs=40,
     spec = proof_spec(rules)
     report = {"verdict": "NONE FOUND", "scope": spec["scope"],
               "search": {"structures": structures, "setup_clocks": leads, "durations": ranks,
-                         "launch_clocks": launches, "grid_points": len(domain)},
+                         "launch_clocks": launches, "grid_points": len(domain),
+                         "byte_loop": looped},
               "limits": {"candidates": max_candidates, "full_proofs": max_proofs,
                          "steps_per_proof": max_steps,
                          "clocks_per_proof": max_cycles}, "carrier": carrier}
@@ -294,7 +324,7 @@ def search(rules, *, carrier=None, max_candidates=500, max_proofs=40,
             unknown["candidate limit"] += 1
             break
         counters["visited"] += 1
-        compiler = Compiler(rules, structure, lead, rank, launch_clock, carrier)
+        compiler = Compiler(rules, structure, lead, rank, launch_clock, carrier, looped)
         try:
             source = compiler.compile()
             words = tuple(assemble(source)[0])

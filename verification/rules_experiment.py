@@ -86,7 +86,7 @@ def digest(path):
     return sha256(path.read_bytes()).hexdigest()
 
 
-def experiment(seed, count, rules_dir, output):
+def experiment(seed, count, rules_dir, output, max_steps):
     rules_dir.mkdir(parents=True, exist_ok=True)
     rng = random.Random(seed)
     paths = [*ROOT.glob("tools/plproof*.py"), *ROOT.glob("src/*.v"),
@@ -97,7 +97,7 @@ def experiment(seed, count, rules_dir, output):
         seed=seed, cases=count, python=sys.version.split()[0],
         source_commit=subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
         sources_sha256={str(path.relative_to(ROOT)): digest(path) for path in sorted(set(paths))},
-        search_budget=dict(max_proofs=12, max_steps=3000),
+        search_budget=dict(max_proofs=12, max_steps=max_steps),
     )
     totals = Counter()
     checked_vectors = 0
@@ -140,8 +140,10 @@ def main():
     parser.add_argument("--count", type=int, default=100)
     parser.add_argument("--rules-dir", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--max-steps", type=int, default=60000,
+                        help="state steps per proof; the first held-out run used 3000")
     args = parser.parse_args()
-    experiment(args.seed, args.count, args.rules_dir, args.output)
+    experiment(args.seed, args.count, args.rules_dir, args.output, args.max_steps)
 
 
 if __name__ == "__main__":
