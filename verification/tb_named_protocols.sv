@@ -48,17 +48,19 @@ module tb_named_protocols;
   end
 
   string program_file, tx_file, peer_file, trace_file;
-  integer cycle, limit, trace;
+  integer cycle, limit, trace, phase_ns;
   reg [7:0] pre_sync, pre_rx;
   reg pre_pop, pre_push;
   reg [52:0] sample, previous;
   initial begin
     if (!$value$plusargs("PROGRAM=%s",program_file) || !$value$plusargs("TX=%s",tx_file)
         || !$value$plusargs("PEER=%s",peer_file) || !$value$plusargs("L1=%d",l1)
+        || !$value$plusargs("PHASE_NS=%d",phase_ns)
         || !$value$plusargs("TRACE=%s",trace_file) || !$value$plusargs("LIMIT=%d",limit)
         || !$value$plusargs("OWNER=%d",owner) || !$value$plusargs("OD=%d",od)
         || !$value$plusargs("BIAS=%d",bias) || !$value$plusargs("TX_COUNT=%d",tx_count))
       $fatal(1,"missing firmware fixture arguments");
+    if (phase_ns<1 || phase_ns>24) $fatal(1,"invalid stimulus phase");
     if (limit<=0 || limit>1048576) $fatal(1,"invalid stimulus length");
     $readmemh(peer_file,stimulus,0,limit-1);
     $readmemh(program_file,mem);
@@ -75,8 +77,8 @@ module tb_named_protocols;
       pre_pop=tx_pop;
       pre_push=rx_push;
       pre_rx=rx_push ? rx_data : 8'b0;
-      #1 drive=stimulus[cycle];
-      #1;
+      #(phase_ns) drive=stimulus[cycle];
+      #0.1;
       if ((^bus)===1'bx) $fatal(1,"pin contention at cycle %0d",cycle);
       sample={bus,pins,oe,pre_sync,peer_low,pre_pop,pre_push,pre_rx,fault,running,done};
       if (cycle==0 || sample!==previous)

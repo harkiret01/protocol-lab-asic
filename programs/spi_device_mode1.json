@@ -1,0 +1,246 @@
+{
+  "symbols": {},
+  "listing": [
+    {
+      "address": 0,
+      "word": "90009c40",
+      "line": 2,
+      "source": "PULL 40000"
+    },
+    {
+      "address": 1,
+      "word": "71809c40",
+      "line": 3,
+      "source": "WAIT LOW, 3, 40000"
+    },
+    {
+      "address": 2,
+      "word": "74009c40",
+      "line": 4,
+      "source": "WAIT HIGH, 0, 40000"
+    },
+    {
+      "address": 3,
+      "word": "38000002",
+      "line": 5,
+      "source": "OUT MSB, 2"
+    },
+    {
+      "address": 4,
+      "word": "70009c40",
+      "line": 6,
+      "source": "WAIT LOW, 0, 40000"
+    },
+    {
+      "address": 5,
+      "word": "48000001",
+      "line": 7,
+      "source": "IN MSB, 1"
+    },
+    {
+      "address": 6,
+      "word": "74009c40",
+      "line": 8,
+      "source": "WAIT HIGH, 0, 40000"
+    },
+    {
+      "address": 7,
+      "word": "38000002",
+      "line": 9,
+      "source": "OUT MSB, 2"
+    },
+    {
+      "address": 8,
+      "word": "70009c40",
+      "line": 10,
+      "source": "WAIT LOW, 0, 40000"
+    },
+    {
+      "address": 9,
+      "word": "48000001",
+      "line": 11,
+      "source": "IN MSB, 1"
+    },
+    {
+      "address": 10,
+      "word": "74009c40",
+      "line": 12,
+      "source": "WAIT HIGH, 0, 40000"
+    },
+    {
+      "address": 11,
+      "word": "38000002",
+      "line": 13,
+      "source": "OUT MSB, 2"
+    },
+    {
+      "address": 12,
+      "word": "70009c40",
+      "line": 14,
+      "source": "WAIT LOW, 0, 40000"
+    },
+    {
+      "address": 13,
+      "word": "48000001",
+      "line": 15,
+      "source": "IN MSB, 1"
+    },
+    {
+      "address": 14,
+      "word": "74009c40",
+      "line": 16,
+      "source": "WAIT HIGH, 0, 40000"
+    },
+    {
+      "address": 15,
+      "word": "38000002",
+      "line": 17,
+      "source": "OUT MSB, 2"
+    },
+    {
+      "address": 16,
+      "word": "70009c40",
+      "line": 18,
+      "source": "WAIT LOW, 0, 40000"
+    },
+    {
+      "address": 17,
+      "word": "48000001",
+      "line": 19,
+      "source": "IN MSB, 1"
+    },
+    {
+      "address": 18,
+      "word": "74009c40",
+      "line": 20,
+      "source": "WAIT HIGH, 0, 40000"
+    },
+    {
+      "address": 19,
+      "word": "38000002",
+      "line": 21,
+      "source": "OUT MSB, 2"
+    },
+    {
+      "address": 20,
+      "word": "70009c40",
+      "line": 22,
+      "source": "WAIT LOW, 0, 40000"
+    },
+    {
+      "address": 21,
+      "word": "48000001",
+      "line": 23,
+      "source": "IN MSB, 1"
+    },
+    {
+      "address": 22,
+      "word": "74009c40",
+      "line": 24,
+      "source": "WAIT HIGH, 0, 40000"
+    },
+    {
+      "address": 23,
+      "word": "38000002",
+      "line": 25,
+      "source": "OUT MSB, 2"
+    },
+    {
+      "address": 24,
+      "word": "70009c40",
+      "line": 26,
+      "source": "WAIT LOW, 0, 40000"
+    },
+    {
+      "address": 25,
+      "word": "48000001",
+      "line": 27,
+      "source": "IN MSB, 1"
+    },
+    {
+      "address": 26,
+      "word": "74009c40",
+      "line": 28,
+      "source": "WAIT HIGH, 0, 40000"
+    },
+    {
+      "address": 27,
+      "word": "38000002",
+      "line": 29,
+      "source": "OUT MSB, 2"
+    },
+    {
+      "address": 28,
+      "word": "70009c40",
+      "line": 30,
+      "source": "WAIT LOW, 0, 40000"
+    },
+    {
+      "address": 29,
+      "word": "48000001",
+      "line": 31,
+      "source": "IN MSB, 1"
+    },
+    {
+      "address": 30,
+      "word": "74009c40",
+      "line": 32,
+      "source": "WAIT HIGH, 0, 40000"
+    },
+    {
+      "address": 31,
+      "word": "38000002",
+      "line": 33,
+      "source": "OUT MSB, 2"
+    },
+    {
+      "address": 32,
+      "word": "70009c40",
+      "line": 34,
+      "source": "WAIT LOW, 0, 40000"
+    },
+    {
+      "address": 33,
+      "word": "48000001",
+      "line": 35,
+      "source": "IN MSB, 1"
+    },
+    {
+      "address": 34,
+      "word": "75809c40",
+      "line": 36,
+      "source": "WAIT HIGH, 3, 40000"
+    },
+    {
+      "address": 35,
+      "word": "10040000",
+      "line": 37,
+      "source": "PINS 4, 0, 0"
+    },
+    {
+      "address": 36,
+      "word": "80000000",
+      "line": 38,
+      "source": "PUSH"
+    },
+    {
+      "address": 37,
+      "word": "00000000",
+      "line": 39,
+      "source": "HALT"
+    }
+  ],
+  "words": 38,
+  "address_width": 8,
+  "owner": 4,
+  "open_drain": 0,
+  "tx_bytes": 1,
+  "rx_bytes": 1,
+  "protocol": "SPI device mode 1, MSB first",
+  "tx_example": [
+    105
+  ],
+  "padded_words": 256,
+  "clock_hz": 40000000,
+  "status": "generated; consult verification evidence for tested capabilities"
+}

@@ -324,3 +324,27 @@ def emit_ps2(emit):
     emit("ps2_keyboard_command", ps2_keyboard_command(), owner=3, open_drain=3,
          tx_bytes=0, rx_bytes=0, protocol="PS/2 keyboard Enable Scanning command and Resend",
          rate=12_500)
+
+
+def spi_device(mode):
+    if mode not in range(4):
+        raise ValueError("SPI mode must be 0, 1, 2 or 3")
+    idle = "HIGH" if mode & 2 else "LOW"
+    active = "LOW" if mode & 2 else "HIGH"
+    # Unroll the bit loop so WAIT completion can reach OUT without a jump.
+    # A level WAIT can accept an edge already visible when it is armed.
+    lead = f"WAIT {active}, 0, 40000\n"
+    trail = f"WAIT {idle}, 0, 40000\n"
+    send = "OUT MSB, 2\n"
+    receive = "IN MSB, 1\n"
+    bit = lead+send+trail+receive if mode & 1 else send+lead+receive+trail
+    return ("; SPI device SCK0/MOSI1/MISO2/CS3, one selected full-duplex byte.\n"
+            "PULL 40000\nWAIT LOW, 3, 40000\n" + bit*8
+            + "WAIT HIGH, 3, 40000\nPINS 4, 0, 0\nPUSH\nHALT\n")
+
+
+def emit_spi_devices(emit):
+    for mode in range(4):
+        emit(f"spi_device_mode{mode}", spi_device(mode), owner=4, open_drain=0,
+             tx_bytes=1, rx_bytes=1, protocol=f"SPI device mode {mode}, MSB first",
+             tx_example=[0x69])

@@ -16,8 +16,9 @@ from differential import compare_rows
 import named_can
 import named_jtag
 import named_ps2
+import named_spi
 import named_swd
-from named_programs import can_rx, can_tx, jtag_host, ps2_host_rx, ps2_host_tx, ps2_keyboard_command, ps2_keyboard_tx, swd_host
+from named_programs import can_rx, can_tx, jtag_host, ps2_host_rx, ps2_host_tx, ps2_keyboard_command, ps2_keyboard_tx, spi_device, swd_host
 
 
 @dataclass(frozen=True)
@@ -33,6 +34,7 @@ class Run:
     bias: int = 3
     limit: int = 60000
     reject: str = ""
+    phase_ns: int = 1
     match_artifacts: bool = False
 
 
@@ -197,6 +199,39 @@ def ps2_command_cases():
                               match_artifacts=False, reject="PS/2 keyboard ACK/Resend")
 
 
+def spi_cases():
+    for mode in range(4):
+        program = f"spi_device_mode{mode}"
+        source = spi_device(mode)
+        # Sweep both sides of the timing bound. The minimum and maximum
+        # tested subclock offsets share the same synchronized cycle class.
+        for mosi, miso in ((0x96, 0x69), (0, 255), (255, 0), (0x81, 0x7e)):
+            for start in range(16, 20):
+                for phase in (1, 24):
+                    for half in (5, 6):
+                        def peer(m=mode, value=mosi, s=start, h=half):
+                            return named_spi.controller(m, value, s, h)
+
+                        def judge(pins, m=mode, sent=mosi, reply=miso, h=half, k=phase):
+                            return named_spi.check(pins, m, sent, reply, h, k)
+
+                        name = f"{program}_{mosi:02x}_{miso:02x}_{start}_{phase}_{half}"
+                        yield Run(name, program, source, peer, judge, tx=(miso,),
+                                  owner=4, bias=8+(mode >> 1), limit=300,
+                                  match_artifacts=True, phase_ns=phase)
+        case = Run(f"{program}_too_fast", program, source,
+                   lambda m=mode: named_spi.controller(m, 0x96, 16, 4),
+                   lambda pins, m=mode: named_spi.check(pins, m, 0x96, 0x69, 4, 1),
+                   tx=(0x69,), owner=4, bias=8+(mode >> 1), limit=300,
+                   reject="SPI MISO")
+        yield case
+        yield replace(case, name=f"{program}_wrong_order",
+                      peer=lambda m=mode: named_spi.controller(m, 0x96, 16, 6),
+                      judge=lambda pins, m=mode: named_spi.check(pins, m, 0x96, 0x69, 6, 1),
+                      source=source.replace("IN MSB, 1", "IN LSB, 1"),
+                      reject="SPI MOSI sampled data")
+
+
 def model_samples(case, words, l1):
     machine = Machine(words, owner=case.owner, open_drain=case.open_drain, l1=l1)
     machine.tx.extend(case.tx)
@@ -250,7 +285,7 @@ def rtl_samples(case, words, drives, l1, args):
     argv = [args.vvp, str(args.rtl.resolve()), f"+PROGRAM={program}", f"+TX={tx}",
             f"+PEER={stimulus}", f"+TRACE={trace}", f"+LIMIT={len(drives)}",
             f"+OWNER={case.owner}", f"+OD={case.open_drain}", f"+BIAS={case.bias}",
-            f"+TX_COUNT={len(case.tx)}", f"+L1={int(l1)}"]
+            f"+TX_COUNT={len(case.tx)}", f"+L1={int(l1)}", f"+PHASE_NS={case.phase_ns}"]
     run = subprocess.run(argv, cwd=ROOT, capture_output=True, text=True, timeout=30)
     if run.returncode or "PASS tb_named_protocols" not in run.stdout:
         raise RuntimeError(f"{case.name}: {run.stdout}{run.stderr}")
@@ -264,6 +299,7 @@ def cases():
     yield from jtag_cases()
     yield from ps2_cases()
     yield from ps2_command_cases()
+    yield from spi_cases()
 
 
 def main():

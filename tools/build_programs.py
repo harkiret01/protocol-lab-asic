@@ -451,6 +451,8 @@ def main():
         emit_jtag(emit)
         from named_programs import emit_ps2
         emit_ps2(emit)
+        from named_programs import emit_spi_devices
+        emit_spi_devices(emit)
     if PROGRAM_AW >= 7:
         protocol_extensions()
         symbol_tx_programs()
