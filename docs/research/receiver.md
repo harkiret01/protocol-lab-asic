@@ -85,25 +85,49 @@ configurably reversed Manchester polarity and a configurably swapped USB
 pair. No clock-recovery gain improvement is claimed against the coordinator's
 different test population.
 
-The new CI stage runs the pin-level cocotb differential with the portable
-store and with the IHP functional SRAM model. It also invokes
-`verification/formal_receiver.py` for 32 bounded rising edges, with an
-arbitrary Receiver leaf, an engine-interface miter against the base with
-Receiver disabled, a write-window check against independently shadowed bounds,
-a reachable write and one deliberate mutation per property. These RTL and
-SAT outcomes are **PENDING**. The legacy cocotb suite runs with Receiver
-present. Its two reserved-bit probes use the lowest unsupported mode bit.
+The CI stage runs the whole chip beside the Python model through the public
+pins, once with the portable store and once with the IHP functional SRAM
+model. Program counter, fault, ISR, X, Y, pins, output enables, active state
+and every stored word are compared on every clock. Five tests cover:
+
+- the shipped programs on good packets and one bad CRC;
+- 88 captures of jittered, cut, overlong, reversed, short-sync, stuffing-error,
+  random-noise and silent inputs, reusing the words the last capture left;
+- 150 captures with random legal Receiver settings and random signals;
+- host access refusal and STOP during a capture;
+- reset with a stored word still queued.
+
+All five pass on both memories (Icarus Verilog 13.0, cocotb 2.1.0, Python
+3.13, macOS, 2026-12-30). Twenty single defects planted in the Receiver RTL
+were run against the tests: 18 are caught. The other two do not change what
+the chip does: one moves the correction target and the sampling point by the
+same amount, and one removes a write limit that the engine's address check
+enforces again. The 17 original whole-chip tests pass with the Receiver
+present but off. So does the 777-case held-out program with every option off,
+with pin traces identical to `rtl-freeze-1`, and with the Shifter on.
+With L1 on it misses its window by one clock, as it did before the Receiver.
+These are simulations, not measurements of a manufactured chip.
+
+`verification/formal_receiver.py` proves two properties for any number of
+clocks by one-step induction, with the Receiver leaf replaced by arbitrary
+outputs. With Receiver disabled, the engine's registers and outputs equal
+those of the `3c1e9a1` engine. With it enabled, a capture never writes outside
+its reserved window. Both start from one sampled reset edge. A reachable write
+and four seeded-defect searches guard against empty proofs. The properties say
+nothing about whether packets are recovered correctly; the tests above do.
 
 The source count is 940 added register bits for the default two-engine
-build. Existing rising synchronizers are reused. The area estimate is
-86,000–146,000 µm² in standard cells before physical optimization. The
-existing IHP mapped report's sequential area divided by its 2,511 flip-flops
-is about 49 µm² per bit, which gives about 46,000 µm² for the declared
-registers. The remaining 40,000–100,000 µm² is an engineering allowance for
-the two phase paths per lane, timers, masks, feedback, storage muxes and
-register enables. A planning range of 105,000–220,000 µm² after physical
-optimization allows substantial uncertainty. The previous Shifter example
-grew to 83,514 µm² routed from an estimate of 28,000–50,000 µm².
-Receiver has no new memory macro. Its mapped and routed area, setup and
-hold results, and independent final review are **PENDING**.
+build. Existing rising synchronizers are reused and there is no new memory
+macro. Mapped with one generic Yosys gate set, the chip grows from about
+150,000 to 204,000 transistors excluding the memory macros. The same flow
+gives 123,000, 126,000 and 150,000 for the three hardware versions already
+routed at 373,968, 384,745 and 468,259 µm² (3.0–3.1 µm² per transistor, or
+3.4 for the Shifter's increment). On that basis the Receiver should add about
+165,000–185,000 µm². This is an estimate, not a routed result.
+
+The longest generic logic path, with the memory macro removed, grows from 37
+to 44 gates. It is now the Receiver's own clock tracking, from the pin select
+to the sampled cell, so the 40 MHz setup margin may shrink. Registering the
+selected pin first would shorten it at the cost of one clock of latency.
+Routed area, setup and hold results are **PENDING** a full chip build.
 [Mapped-area basis](../../evidence/ppa/two256_sram_mapped/statistics.json)
