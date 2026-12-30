@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]  # Repository location after publication.
 PERIOD = 25.0
 BIT_NS = 80 * PERIOD
-RTL = ['src/project.v','src/pl_engine.v','src/pl_receiver.v','src/pl_store.v','src/pl_ihp_sram.v','src/pl_fifo.v','src/pl_host.v']
+RTL = ['src/project.v','src/pl_engine.v','src/pl_store.v','src/pl_ihp_sram.v','src/pl_fifo.v','src/pl_host.v']
 
 def digest(path): return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
@@ -133,7 +133,10 @@ def main():
     if not iv or not vv:p.error('iverilog/vvp unavailable')
     model_dir=next((d for d in [root/'build/pdk/sram',root.parents[1]/'work/pdk/sram'] if d.is_dir()),root/'build/pdk/sram')
     models=[model_dir/'RM_IHPSG13_1P_256x32_c2_bm_bist.v',model_dir/'RM_IHPSG13_1P_core_behavioral_bm_bist.v']
-    sources=[root/f for f in RTL]+models+[bench]
+    sources=[root/f for f in RTL]
+    receiver = root/'src/pl_receiver.v'
+    if receiver.is_file(): sources.append(receiver)
+    sources += models+[bench]
     exe=out/'heldout.vvp';trace=out/'external_pins.csv'
     compile_cmd=[iv,'-g2012','-Wall','-DSIM','-DFUNCTIONAL','-DPL_USE_IHP_SRAM','-s','tb_heldout','-o',str(exe)]+list(map(str,sources))
     report={'evidence_level':'whole-chip RTL simulation with unmodified actual SRAM functional models',

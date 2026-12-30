@@ -1,0 +1,266 @@
+{
+  "symbols": {
+    "token": 1,
+    "data": 14,
+    "ack": 29
+  },
+  "listing": [
+    {
+      "address": 0,
+      "word": "50000001",
+      "line": 3,
+      "source": "JMP token"
+    },
+    {
+      "address": 1,
+      "word": "f9309a41",
+      "line": 6,
+      "source": "RXLINE 1, 0, 0, 1, 77, 3"
+    },
+    {
+      "address": 2,
+      "word": "fa300187",
+      "line": 7,
+      "source": "RXSYNC 0x0187, 16, 1"
+    },
+    {
+      "address": 3,
+      "word": "fb000005",
+      "line": 8,
+      "source": "RXPOLY 5"
+    },
+    {
+      "address": 4,
+      "word": "28000000",
+      "line": 9,
+      "source": ".word 0x28000000"
+    },
+    {
+      "address": 5,
+      "word": "fc000000",
+      "line": 10,
+      "source": "RXINIT"
+    },
+    {
+      "address": 6,
+      "word": "f8000000",
+      "line": 11,
+      "source": ".word 0xf8000000"
+    },
+    {
+      "address": 7,
+      "word": "fd000000",
+      "line": 12,
+      "source": "RXRES"
+    },
+    {
+      "address": 8,
+      "word": "60000000",
+      "line": 13,
+      "source": ".word 0x60000000"
+    },
+    {
+      "address": 9,
+      "word": "fe000066",
+      "line": 14,
+      "source": "RXFRAME 2, 1, 6, 0, 0"
+    },
+    {
+      "address": 10,
+      "word": "ff07d001",
+      "line": 15,
+      "source": "RXIN 1, 2000"
+    },
+    {
+      "address": 11,
+      "word": "00000000",
+      "line": 16,
+      "source": ".word 0"
+    },
+    {
+      "address": 12,
+      "word": "80000000",
+      "line": 17,
+      "source": "PUSH"
+    },
+    {
+      "address": 13,
+      "word": "00000000",
+      "line": 18,
+      "source": "HALT"
+    },
+    {
+      "address": 14,
+      "word": "f9209a41",
+      "line": 21,
+      "source": "RXLINE 1, 0, 0, 1, 77, 2"
+    },
+    {
+      "address": 15,
+      "word": "fa3001c3",
+      "line": 22,
+      "source": "RXSYNC 0x01c3, 16, 1"
+    },
+    {
+      "address": 16,
+      "word": "fb000010",
+      "line": 23,
+      "source": "RXPOLY 16"
+    },
+    {
+      "address": 17,
+      "word": "80050000",
+      "line": 24,
+      "source": ".word 0x80050000"
+    },
+    {
+      "address": 18,
+      "word": "fc000000",
+      "line": 25,
+      "source": "RXINIT"
+    },
+    {
+      "address": 19,
+      "word": "ffff0000",
+      "line": 26,
+      "source": ".word 0xffff0000"
+    },
+    {
+      "address": 20,
+      "word": "fd000000",
+      "line": 27,
+      "source": "RXRES"
+    },
+    {
+      "address": 21,
+      "word": "800d0000",
+      "line": 28,
+      "source": ".word 0x800d0000"
+    },
+    {
+      "address": 22,
+      "word": "fe000066",
+      "line": 29,
+      "source": "RXFRAME 2, 1, 6, 0, 0"
+    },
+    {
+      "address": 23,
+      "word": "ff07d003",
+      "line": 30,
+      "source": "RXIN 3, 2000"
+    },
+    {
+      "address": 24,
+      "word": "00000000",
+      "line": 31,
+      "source": ".word 0"
+    },
+    {
+      "address": 25,
+      "word": "00000000",
+      "line": 32,
+      "source": ".word 0"
+    },
+    {
+      "address": 26,
+      "word": "00000000",
+      "line": 33,
+      "source": ".word 0"
+    },
+    {
+      "address": 27,
+      "word": "80000000",
+      "line": 34,
+      "source": "PUSH"
+    },
+    {
+      "address": 28,
+      "word": "00000000",
+      "line": 35,
+      "source": "HALT"
+    },
+    {
+      "address": 29,
+      "word": "f9209a41",
+      "line": 38,
+      "source": "RXLINE 1, 0, 0, 1, 77, 2"
+    },
+    {
+      "address": 30,
+      "word": "fa30014b",
+      "line": 39,
+      "source": "RXSYNC 0x014b, 16, 1"
+    },
+    {
+      "address": 31,
+      "word": "fb000000",
+      "line": 40,
+      "source": "RXPOLY 0"
+    },
+    {
+      "address": 32,
+      "word": "00000000",
+      "line": 41,
+      "source": ".word 0x00000000"
+    },
+    {
+      "address": 33,
+      "word": "fc000000",
+      "line": 42,
+      "source": "RXINIT"
+    },
+    {
+      "address": 34,
+      "word": "00000000",
+      "line": 43,
+      "source": ".word 0x00000000"
+    },
+    {
+      "address": 35,
+      "word": "fd000000",
+      "line": 44,
+      "source": "RXRES"
+    },
+    {
+      "address": 36,
+      "word": "00000000",
+      "line": 45,
+      "source": ".word 0x00000000"
+    },
+    {
+      "address": 37,
+      "word": "fe000066",
+      "line": 46,
+      "source": "RXFRAME 2, 1, 6, 0, 0"
+    },
+    {
+      "address": 38,
+      "word": "ff07d000",
+      "line": 47,
+      "source": "RXIN 0, 2000"
+    },
+    {
+      "address": 39,
+      "word": "80000000",
+      "line": 48,
+      "source": "PUSH"
+    },
+    {
+      "address": 40,
+      "word": "00000000",
+      "line": 49,
+      "source": "HALT"
+    }
+  ],
+  "words": 41,
+  "address_width": 8,
+  "owner": 3,
+  "open_drain": 0,
+  "tx_bytes": 0,
+  "rx_bytes": 1,
+  "protocol": "USB low-speed capture after SYNC and expected PID",
+  "mode": 4,
+  "padded_words": 256,
+  "clock_hz": 40000000,
+  "status": "generated; consult verification evidence for tested capabilities"
+}

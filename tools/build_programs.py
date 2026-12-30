@@ -433,6 +433,17 @@ def symbol_tx_programs():
              protocol=protocol, mode=2, symbol_ticks=ticks)
 
 
+def receiver_programs():
+    for name, owner, protocol in (
+        ("eth10_rx", 1, "10BASE-T Manchester capture through FCS"),
+        ("usb_ls_packet_rx", 3, "USB low-speed capture after SYNC and expected PID"),
+        ("invented_rx", 1, "Inverted NRZ capture with 37 payload bits and CRC-7"),
+    ):
+        source = (PROGRAMS / f"{name}.plasm").read_text(encoding="utf-8")
+        emit(name, source, owner=owner, open_drain=0, tx_bytes=0, rx_bytes=1,
+             protocol=protocol, mode=4)
+
+
 def main():
     global PROGRAM_AW
     parser=argparse.ArgumentParser(description=__doc__)
@@ -453,6 +464,7 @@ def main():
         emit_named(emit)
         emit_extras(emit)
     if PROGRAM_AW >= 7:
+        receiver_programs()
         protocol_extensions()
         symbol_tx_programs()
     source=(PROGRAMS/"i2c_write_100k.plasm").read_text().replace("LDI Y, 3\n", "")

@@ -1,0 +1,100 @@
+{
+  "symbols": {},
+  "listing": [
+    {
+      "address": 0,
+      "word": "f9033404",
+      "line": 3,
+      "source": "RXLINE 0, 1, 0, 0, 410, 0"
+    },
+    {
+      "address": 1,
+      "word": "fa4c0d2b",
+      "line": 4,
+      "source": "RXSYNC 0xd2b, 12, 2"
+    },
+    {
+      "address": 2,
+      "word": "fb000007",
+      "line": 5,
+      "source": "RXPOLY 7"
+    },
+    {
+      "address": 3,
+      "word": "8a000000",
+      "line": 6,
+      "source": ".word 0x8a000000"
+    },
+    {
+      "address": 4,
+      "word": "fc000000",
+      "line": 7,
+      "source": "RXINIT"
+    },
+    {
+      "address": 5,
+      "word": "a4000000",
+      "line": 8,
+      "source": ".word 0xa4000000"
+    },
+    {
+      "address": 6,
+      "word": "fd000000",
+      "line": 9,
+      "source": "RXRES"
+    },
+    {
+      "address": 7,
+      "word": "00000000",
+      "line": 10,
+      "source": ".word 0"
+    },
+    {
+      "address": 8,
+      "word": "fe005900",
+      "line": 11,
+      "source": "RXFRAME 0, 0, 0, 1, 44"
+    },
+    {
+      "address": 9,
+      "word": "ff07d002",
+      "line": 12,
+      "source": "RXIN 2, 2000"
+    },
+    {
+      "address": 10,
+      "word": "00000000",
+      "line": 13,
+      "source": ".word 0"
+    },
+    {
+      "address": 11,
+      "word": "00000000",
+      "line": 14,
+      "source": ".word 0"
+    },
+    {
+      "address": 12,
+      "word": "80000000",
+      "line": 15,
+      "source": "PUSH"
+    },
+    {
+      "address": 13,
+      "word": "00000000",
+      "line": 16,
+      "source": "HALT"
+    }
+  ],
+  "words": 14,
+  "address_width": 8,
+  "owner": 1,
+  "open_drain": 0,
+  "tx_bytes": 0,
+  "rx_bytes": 1,
+  "protocol": "Inverted NRZ capture with 37 payload bits and CRC-7",
+  "mode": 4,
+  "padded_words": 256,
+  "clock_hz": 40000000,
+  "status": "generated; consult verification evidence for tested capabilities"
+}
