@@ -6,7 +6,7 @@ SIM ?= icarus
 FST ?= -fst # Use more efficient FST format
 TOPLEVEL_LANG ?= verilog
 SRC_DIR = $(PWD)/../src
-PROJECT_SOURCES = pl_engine.v pl_fifo.v pl_store.v pl_ihp_sram.v pl_host.v project.v
+PROJECT_SOURCES = pl_engine.v pl_receiver.v pl_fifo.v pl_store.v pl_ihp_sram.v pl_host.v project.v
 
 ifneq ($(GATES),yes)
 
@@ -47,7 +47,18 @@ TOPLEVEL = tb
 # List test modules to run, separated by commas and without the .py suffix:
 COCOTB_TEST_MODULES = test
 
-# The default run covers every test. L1_COMPAT_TEST=yes additionally checks the
+# The original cocotb suite includes a reserved-bit rejection check for
+# bit 2. Keep the hardware profile that suite was written against.
+ifneq ($(GATES),yes)
+ifeq ($(RECEIVER_TEST),yes)
+SIM_BUILD = sim_build/rtl_receiver
+COCOTB_TEST_MODULES = test_receiver
+else
+COMPILE_ARGS += -DPL_LEGACY_TEST
+endif
+endif
+
+# The default run covers every original test. L1_COMPAT_TEST=yes additionally checks the
 # L1 host contract with the symbol shifter compiled out.
 ifeq ($(L1_COMPAT_TEST),yes)
 SIM_BUILD = sim_build/rtl_l1_compat

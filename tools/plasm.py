@@ -15,6 +15,20 @@ OPNAMES = ["HALT", "PINS", "LDI", "OUT", "IN", "JMP", "DELAY", "WAIT",
            "PUSH", "PULL", "MARK", "WAIT_AT", "STAGE", "COMMIT_AT", "SAMPLE", "NOP"]
 DEFAULT_AW = 8
 
+# Fields are listed from least to most significant in the 24-bit payload.
+RECEIVER_FORMATS = {
+    0xf9: ("RXLINE", ("code", 2), ("invert", 1), ("pin", 3), ("pair", 3),
+           ("step", 11), ("seed", 4)),
+    0xfa: ("RXSYNC", ("pattern", 16), ("length", 5)),
+    0xfb: ("RXPOLY", ("width", 6)),
+    0xfc: ("RXINIT",),
+    0xfd: ("RXRES",),
+    0xfe: ("RXFRAME", ("end", 2), ("stuff", 2), ("run", 4),
+           ("msb", 1), ("target", 15)),
+    0xff: ("RXIN", ("window", 8), ("timeout", 16)),
+}
+
+
 class AssemblyError(ValueError):
     pass
 
@@ -52,6 +66,30 @@ def bounded(val, bits, what):
     if not 0 <= val < (1 << bits):
         raise AssemblyError(f"{what} must be 0..{(1<<bits)-1}, got {val}")
     return val
+
+def decode_receiver(word):
+    name, *fields = RECEIVER_FORMATS[word >> 24]
+    result = {"op": name, "word": word}
+    payload = word & 0xffffff
+    for name, bits in fields:
+        result[name] = payload & ((1 << bits) - 1)
+        payload >>= bits
+    if payload:
+        raise AssemblyError("reserved Receiver bits set")
+    op = result["op"]
+    legal = {
+        "RXLINE": lambda: result["code"] < 3 and 0 < result["step"] <= 1024,
+        "RXSYNC": lambda: 0 < result["length"] <= 16,
+        "RXPOLY": lambda: result["width"] <= 32,
+        "RXFRAME": lambda: result["end"] < 3 and result["stuff"] < 3 and
+        bool(result["run"]) == bool(result["stuff"]) and
+        bool(result["target"]) == (result["end"] != 2),
+        "RXIN": lambda: result["timeout"] != 0,
+    }
+    if op in legal and not legal[op]():
+        raise AssemblyError(f"illegal {op} fields")
+    return result
+
 
 def encode(mnemonic: str, args: list[str], symbols=None, aw=DEFAULT_AW) -> int:
     validate_aw(aw)
@@ -93,6 +131,16 @@ def encode(mnemonic: str, args: list[str], symbols=None, aw=DEFAULT_AW) -> int:
         if not count:
             raise AssemblyError("symbol count must be positive")
         return 0xf8000000 | count
+    for prefix, (name, *fields) in RECEIVER_FORMATS.items():
+        if op == name:
+            argc(len(fields))
+            word = prefix << 24
+            shift = 0
+            for arg, (field, bits) in zip(args, fields):
+                word |= bounded(n(arg), bits, field) << shift
+                shift += bits
+            decode_receiver(word)
+            return word
     if op not in OPNAMES:
         raise AssemblyError(f"unknown instruction {op}")
     code = OPNAMES.index(op) << 28
@@ -142,7 +190,7 @@ def encode(mnemonic: str, args: list[str], symbols=None, aw=DEFAULT_AW) -> int:
         code |= ticks
     return code
 
-def decode(word: int, aw=DEFAULT_AW, *, shifter=False) -> dict:
+def decode(word: int, aw=DEFAULT_AW, *, shifter=False, receiver=False) -> dict:
     """Validate an instruction for the selected lane mode."""
     validate_aw(aw)
     bounded(word, 32, "word")
@@ -196,6 +244,8 @@ def decode(word: int, aw=DEFAULT_AW, *, shifter=False) -> dict:
             if not count:
                 raise AssemblyError("symbol count must be positive")
             d.update(op="SYMOUT", count=count)
+        elif receiver and subop >= 9:
+            return decode_receiver(word)
         elif subop!=0:
             raise AssemblyError("illegal opcode F suboperation")
     if word & ~allowed:
@@ -208,12 +258,15 @@ def disassemble(word, aw=DEFAULT_AW, *, raw_words=True):
     validate_aw(aw)
     bounded(word, 32, "word")
     try:
-        d = decode(word, aw, shifter=True)
+        d = decode(word, aw, shifter=True, receiver=True)
     except AssemblyError:
         if not raw_words:
             raise
         return f".word 0x{word:08x}"
     op = d["op"]
+    if word >> 24 in RECEIVER_FORMATS:
+        fields = RECEIVER_FORMATS[word >> 24][1:]
+        return " ".join(filter(None, (op, ", ".join(str(d[name]) for name, _ in fields))))
     if op == "MOV":
         return "MOV OSR, ISR"
     if op == "XOR":

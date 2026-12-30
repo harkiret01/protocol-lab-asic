@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]  # Repository location after publication.
 PERIOD = 25.0
 BIT_NS = 80 * PERIOD
-RTL = ['src/project.v','src/pl_engine.v','src/pl_store.v','src/pl_ihp_sram.v','src/pl_fifo.v','src/pl_host.v']
+RTL = ['src/project.v','src/pl_engine.v','src/pl_receiver.v','src/pl_store.v','src/pl_ihp_sram.v','src/pl_fifo.v','src/pl_host.v']
 
 def digest(path): return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 

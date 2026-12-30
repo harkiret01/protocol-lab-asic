@@ -3,17 +3,19 @@
 // is low for that cycle. Fetch and host write must therefore be exclusive.
 // Reset/invalidate clear validity only; SRAM contents are never reset.
 `default_nettype none
-module pl_ihp_sram #(parameter integer AW = 6) (
+module pl_ihp_sram #(parameter integer AW = 6, parameter RX_PORT = 0) (
     input wire clk, input wire rst_n, input wire invalidate_i,
     input wire [AW-1:0] addr_i,
     output wire [31:0] data_o, output reg valid_o,
+    input wire read_disable_i,
     input wire write_i, input wire [AW-1:0] write_addr_i,
     input wire [31:0] write_data_i
 );
     localparam integer DEPTH = 1 << AW;
     reg [DEPTH-1:0] valid;
     wire [31:0] raw_data;
-    wire enabled = rst_n && !invalidate_i;
+    wire read_enable = !RX_PORT || !read_disable_i;
+    wire enabled = rst_n && !invalidate_i && (read_enable || write_i);
     wire [7:0] macro_addr = {{(8-AW){1'b0}}, write_i ? write_addr_i : addr_i};
 
     always @(posedge clk) begin
@@ -21,14 +23,14 @@ module pl_ihp_sram #(parameter integer AW = 6) (
             valid <= 0;
             valid_o <= 0;
         end else begin
-            valid_o <= !write_i && valid[addr_i];
+            valid_o <= read_enable && !write_i && valid[addr_i];
             if (write_i) valid[write_addr_i] <= 1'b1;
         end
     end
     assign data_o = valid_o ? raw_data : 32'b0;
 
     RM_IHPSG13_1P_256x32_c2_bm_bist sram (
-        .A_CLK(clk), .A_MEN(enabled), .A_WEN(write_i), .A_REN(!write_i),
+        .A_CLK(clk), .A_MEN(enabled), .A_WEN(write_i), .A_REN(read_enable && !write_i),
         .A_ADDR(macro_addr), .A_DIN(write_data_i), .A_DLY(1'b1),
         .A_DOUT(raw_data), .A_BM(32'hffffffff),
         .A_BIST_CLK(1'b0), .A_BIST_EN(1'b0), .A_BIST_MEN(1'b0),

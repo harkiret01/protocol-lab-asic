@@ -8,6 +8,7 @@ from __future__ import annotations
 from collections import deque
 from dataclasses import dataclass
 from plasm import decode, AssemblyError, validate_aw, DEFAULT_AW
+from plreceiver import Receiver
 
 MASK = (1 << 24)-1
 HALF = 1 << 23
@@ -32,7 +33,7 @@ class SymbolStream:
 
 
 class Machine:
-    def __init__(self, words, *, aw=DEFAULT_AW, owner=255, open_drain=0, time_base=0, valid=None, l1=False, shifter=False):
+    def __init__(self, words, *, aw=DEFAULT_AW, owner=255, open_drain=0, time_base=0, valid=None, l1=False, shifter=False, receiver=False):
         validate_aw(aw)
         self.words = list(words)
         if len(self.words)>1<<aw:
@@ -49,6 +50,7 @@ class Machine:
         self.reset()
         self.l1_config = bool(l1)
         self.shifter_config = bool(shifter)
+        self.receiver_config = bool(receiver)
 
     @property
     def time(self):
@@ -68,6 +70,8 @@ class Machine:
         self.l1_config = self.l1 = False
         self.shifter_config = self.shifter = False
         self.init_symbols()
+        self.receiver_config = self.receiver = False
+        self.init_receiver()
         self.read_result = None
         self.next_exec = None
         self.last_event = None
@@ -76,6 +80,26 @@ class Machine:
         self.symbol_states = [(0, 0, 0)] * 4
         self.symbol_period = 1
         self.stream = None
+
+    def init_receiver(self):
+        self.capture = Receiver()
+        self.literal = None
+
+    def step_receiver(self, pins, half_pins):
+        capture = self.capture
+        if capture.write is not None:
+            address, value = capture.write
+            if address >= len(self.words):
+                self.words.extend([0] * (address + 1 - len(self.words)))
+            self.words[address] = value
+            self.valid.add(address)
+        if capture.done:
+            self.isr = capture.status
+            self.x, self.y = capture.count & 255, capture.count >> 8
+            capture.live = False
+            self.advance(capture.limit)
+        else:
+            capture.tick((pins, half_pins))
 
     def event(self, kind, data):
         self.last_event = Event(self.cycle,self.time,kind,data&255,self.pins,self.oe)
@@ -92,6 +116,8 @@ class Machine:
         self.oe = 0
         self.pending = self.staged = self.stream = None
         self.read_result = None
+        self.capture.live = False
+        self.literal = None
         self.event(15,fault)
 
     def refresh_anchor(self):
@@ -168,14 +194,18 @@ class Machine:
                 if not self.drive(*staged): return
         self.advance()
 
-    def step(self, pins=255, *, start=False, stop=False, reset=False, start_pc=0, rx_full=False):
+    def step(self, pins=255, *, start=False, stop=False, reset=False, start_pc=0, rx_full=False, half_pins=None):
         self.last_event = None
         self.done = False
+        if half_pins is None:
+            half_pins = pins
         if reset:
             self.reset()
         elif stop:
             self.running=False; self.oe=0; self.pending=self.staged=self.stream=None
             self.read_result=None
+            self.capture.live = False
+            self.literal = None
         elif start:
             if self.running:
                 self.fail(10)
@@ -184,13 +214,26 @@ class Machine:
                 self.l1=self.l1_config; self.read_result=None
                 self.shifter=self.shifter_config
                 self.init_symbols()
+                self.receiver = self.receiver_config
+                self.init_receiver()
                 self.osr=self.isr=self.x=self.y=0
                 self.pins=self.oe=0; self.pending=self.staged=None
                 self.refresh_anchor(); self.next_exec=self.cycle+2
         elif self.running:
             if ((self.time-self.anchor)&MASK) >= HALF:
                 self.anchor_expired=True
-            if self.stream:
+            if self.capture.live:
+                self.step_receiver(pins, half_pins)
+            elif self.literal:
+                if self.cycle == self.next_exec:
+                    _, value = self.read(self.pc + 1)
+                    if value is None:
+                        self.fail(2)
+                    else:
+                        self.capture.configure(self.literal, value)
+                        self.literal = None
+                        self.advance(self.pc + 2)
+            elif self.stream:
                 self.step_symbols()
             elif self.pending:
                 kind=self.pending["kind"]
@@ -208,20 +251,20 @@ class Machine:
                 if executing:
                     # Sample the successor address before execute can change PC.
                     successor = self.read(self.pc+1) if self.pc < (1<<self.aw)-1 else None
-                    self.execute(pins,rx_full)
+                    self.execute(pins,rx_full,half_pins)
                     self.read_result = successor if self.running and self.next_exec == self.cycle+1 else None
                 else:
                     self.read_result = self.read(self.pc)
             elif self.cycle==self.next_exec:
-                self.execute(pins,rx_full)
+                self.execute(pins,rx_full,half_pins)
         self.cycle += 1
         return self.last_event
 
-    def execute(self,pins,rx_full):
+    def execute(self,pins,rx_full,half_pins=None):
         response = self.read_result if self.l1 else self.read(self.pc)
         if response is None or response[0] != self.pc or response[1] is None:
             self.fail(2); return
-        try: d=decode(response[1],self.aw,shifter=self.shifter)
+        try: d=decode(response[1],self.aw,shifter=self.shifter,receiver=self.receiver)
         except AssemblyError:
             self.fail(1); return
         op=d["op"]
@@ -247,6 +290,29 @@ class Machine:
                 return
             self.stream = SymbolStream(d["count"], self.pc + 1, resume, self.cycle + 2)
             self.read_result = None
+            return
+        elif op in ("RXLINE", "RXSYNC", "RXFRAME"):
+            self.capture.configure(d)
+        elif op in ("RXPOLY", "RXINIT", "RXRES"):
+            if self.pc + 2 >= 1 << self.aw:
+                self.fail(2)
+            else:
+                self.literal = d
+                self.next_exec = self.cycle + 2
+                self.read_result = None
+            return
+        elif op == "RXIN":
+            end = self.pc + 1 + d["window"]
+            if end >= 1 << self.aw:
+                self.fail(2)
+            elif not self.capture.ready():
+                self.fail(1)
+            elif self.capture.input_mask() & (~self.owner | self.oe):
+                self.fail(3)
+            else:
+                self.capture.begin(pins if half_pins is None else half_pins,
+                                   self.pc + 1, d["window"], d["timeout"])
+                self.read_result = None
             return
         elif op=="LDI":
             setattr(self,("osr","x","isr","y")[d["reg"]],d["value"])

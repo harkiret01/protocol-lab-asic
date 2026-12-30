@@ -75,7 +75,7 @@ endmodule""")
     netlist = directory / "top.il"
     result, _ = yosys_call(yosys,
         f"read_verilog -sv -formal {relative(directory)}/project.v {relative(directory)}/pl_engine.v "
-        "src/pl_fifo.v; prep -top tt_um_harkiret_protocol_lab -flatten; "
+        "src/pl_fifo.v src/pl_receiver.v; prep -top tt_um_harkiret_protocol_lab -flatten; "
         f"memory_map; opt; async2sync; chformal -lower; opt; write_rtlil {relative(netlist)}",
         directory / "compile.log")
     return netlist, result
@@ -139,7 +139,7 @@ def mutate_top(yosys, name, mutant):
 def replay():
     binary = OUT / "top" / "owner-replay.vvp"
     log = OUT / "top" / "owner-replay.log"
-    sources = [RTL_DIR / name for name in ("project.v", "pl_engine.v", "pl_host.v", "pl_fifo.v", "pl_store.v")]
+    sources = [RTL_DIR / name for name in ("project.v", "pl_engine.v", "pl_receiver.v", "pl_host.v", "pl_fifo.v", "pl_store.v")]
     iv, vvp = shutil.which("iverilog"), shutil.which("vvp")
     if not iv or not vvp:
         return {"status": "BLOCKED", "reason": "iverilog/vvp unavailable for external SPI replay"}
@@ -164,7 +164,7 @@ def run_top(yosys: str, workers: int) -> dict:
     report = {
         "scope": "project.v of this checkout, two lanes and IMEM_AW=8",
         "sources_sha256": {relative(p): digest(p) for p in [HARNESS, Path(__file__).resolve(),
-                               *(RTL_DIR / n for n in ("project.v", "pl_engine.v", "pl_fifo.v"))]},
+                               *(RTL_DIR / n for n in ("project.v", "pl_engine.v", "pl_receiver.v", "pl_fifo.v"))]},
         "compile": compilation,
         "assumptions_and_abstractions": [
             "First rising edge samples external reset low. All other external inputs are arbitrary.",

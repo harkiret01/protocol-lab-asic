@@ -4,7 +4,8 @@
 module pl_engine #(
     parameter integer IMEM_AW = 6,
     parameter L1_SUPPORTED = 1'b0,
-    parameter SHIFTER_SUPPORTED = 1'b0
+    parameter SHIFTER_SUPPORTED = 1'b0,
+    parameter RECEIVER_SUPPORTED = 1'b0
 ) (
     input  wire clk,
     input  wire rst_n,
@@ -35,11 +36,18 @@ module pl_engine #(
     output reg event_valid_o,
     output reg [3:0] event_kind_o,
     output reg [7:0] event_data_o,
+    input wire receiver_i,
+    input wire [7:0] fall_pins_i,
+    output wire receiving_o,
+    output wire imem_write_o,
+    output wire [IMEM_AW-1:0] imem_write_addr_o,
+    output wire [31:0] imem_write_data_o,
     output reg [23:0] event_time_o
 );
     localparam [2:0] IDLE=0, FETCH=1, EXEC=2, DELAYING=3,
                      WAITING_PIN=4, WAITING_TX=5, SCHEDULED=6, STREAM=7;
-    reg [2:0] state;
+    localparam [3:0] RX_LITERAL_FETCH=8, RX_LITERAL_EXEC=9, RECEIVE=10;
+    reg [3:0] state;
     reg [IMEM_AW-1:0] pc;
     reg l1, shifter;
     reg [23:0] symbol_states [0:3];
@@ -99,6 +107,7 @@ module pl_engine #(
     wire [IMEM_AW-1:0] next_pc = pc + 1'b1;
     wire sequential_request = l1 && state == EXEC && !(&pc);
     assign imem_addr_o = shifter && state == STREAM ? stream_addr :
+                         state == RX_LITERAL_FETCH || state == RX_LITERAL_EXEC ? next_pc :
                          sequential_request ? next_pc : pc;
     assign pc_o = pc;
     assign running_o = (state != IDLE);
@@ -113,6 +122,43 @@ module pl_engine #(
         ((state == WAITING_TX) || (exec_accept && opcode == 4'h9));
     assign rx_push_o = rst_n && !stop_i && !start_i && !rx_full_i &&
         exec_accept && opcode == 4'h8;
+
+    reg receiver;
+    reg [2:0] rx_literal_select;
+    reg [IMEM_AW-1:0] rx_address, rx_resume;
+    wire [RESUME_WIDTH-1:0] rx_end = {{(RESUME_WIDTH-IMEM_AW){1'b0}},pc} +
+        {{(RESUME_WIDTH-8){1'b0}},imem_data_i[7:0]} + 1'b1;
+    wire rx_fits = !(|rx_end[RESUME_WIDTH-1:IMEM_AW]);
+    wire rx_literal_fits = next_pc != {IMEM_AW{1'b1}};
+    wire [3:0] subop = imem_data_i[27:24];
+    wire rx_access = rst_n && !stop_i && !start_i;
+    wire rx_ready, rx_done, rx_write;
+    wire [7:0] rx_mask, rx_status;
+    wire [15:0] rx_count;
+    wire rx_owned = (rx_mask & (~owner | oe_o)) == 0;
+    wire rx_execute = rx_access && exec_accept && opcode == 4'hf && receiver;
+    wire rx_arm = rx_execute && subop == 15 && rx_fits && rx_ready && rx_owned;
+    wire rx_literal = state == RX_LITERAL_EXEC && imem_valid_i;
+    wire rx_config = rx_access && (rx_literal ||
+        (rx_execute && (subop == 9 || subop == 10 || subop == 14 ||
+                       (subop == 11 && rx_literal_fits))));
+    wire [2:0] rx_config_select = rx_literal ? rx_literal_select :
+        subop == 9 ? 3'd0 : subop == 10 ? 3'd1 : subop == 11 ? 3'd2 : 3'd6;
+    assign receiving_o = RECEIVER_SUPPORTED && state == RECEIVE;
+    assign imem_write_o = rx_access && receiving_o && rx_write &&
+                          rx_address > pc && rx_address < rx_resume;
+    assign imem_write_addr_o = rx_address;
+    generate if (RECEIVER_SUPPORTED) begin: rx_datapath
+        pl_receiver capture (
+            .clk(clk), .rst_n(rst_n), .clear_i(start_i), .arm_i(rx_arm),
+            .active_i(receiving_o && rx_access), .rise_i(pins_i), .fall_i(fall_pins_i),
+            .config_i(rx_config), .select_i(rx_config_select), .data_i(imem_data_i),
+            .ready_o(rx_ready), .mask_o(rx_mask), .done_o(rx_done), .write_o(rx_write),
+            .word_o(imem_write_data_o), .status_o(rx_status), .count_o(rx_count)
+        );
+    end else begin: no_rx_datapath
+        assign {rx_ready, rx_mask, rx_done, rx_write, imem_write_data_o, rx_status, rx_count} = 0;
+    end endgenerate
 
     always @* begin
         instruction_legal = 1'b0;
@@ -145,6 +191,18 @@ module pl_engine #(
                                            imem_data_i[15:0] != 0;
                     8: instruction_legal = shifter && imem_data_i[23:12] == 0 &&
                                            imem_data_i[11:0] != 0;
+                    9: instruction_legal = receiver && imem_data_i[1:0] != 3 &&
+                        imem_data_i[19:9] != 0 && imem_data_i[19:9] <= 1024;
+                    10: instruction_legal = receiver && imem_data_i[23:21] == 0 &&
+                        imem_data_i[20:16] != 0 && imem_data_i[20:16] <= 16;
+                    11: instruction_legal = receiver && imem_data_i[23:6] == 0 &&
+                        imem_data_i[5:0] <= 32;
+                    12,13: instruction_legal = receiver && imem_data_i[23:0] == 0;
+                    14: instruction_legal = receiver && imem_data_i[1:0] != 3 &&
+                        imem_data_i[3:2] != 3 &&
+                        ((imem_data_i[7:4] == 0) == (imem_data_i[3:2] == 0)) &&
+                        ((imem_data_i[23:9] == 0) == (imem_data_i[1:0] == 2));
+                    15: instruction_legal = receiver && imem_data_i[23:8] != 0;
                     default: instruction_legal = 1'b0;
                 endcase
             end
@@ -246,6 +304,10 @@ module pl_engine #(
             pc <= 0;
             l1 <= 0;
             shifter <= 0;
+            receiver <= 0;
+            rx_literal_select <= 0;
+            rx_address <= 0;
+            rx_resume <= 0;
             init_symbols;
             stream_wait <= 0;
             stream_remaining <= 0;
@@ -311,6 +373,7 @@ module pl_engine #(
                     open_drain <= open_drain_i;
                     l1 <= L1_SUPPORTED && l1_i;
                     shifter <= SHIFTER_SUPPORTED && shifter_i;
+                    receiver <= RECEIVER_SUPPORTED && receiver_i;
                     init_symbols;
                     anchor <= time_i;
                     anchor_valid <= 1'b1;
@@ -482,6 +545,23 @@ module pl_engine #(
                                                 state <= STREAM;
                                             end
                                         end
+                                        11,12,13: begin
+                                            if (!rx_literal_fits) fail(8'd2);
+                                            else begin
+                                                rx_literal_select <= subop[2:0];
+                                                state <= RX_LITERAL_FETCH;
+                                            end
+                                        end
+                                        15: begin
+                                            if (!rx_fits) fail(8'd2);
+                                            else if (!rx_ready) fail(8'd1);
+                                            else if (!rx_owned) fail(8'd3);
+                                            else begin
+                                                rx_address <= next_pc;
+                                                rx_resume <= rx_end[IMEM_AW-1:0];
+                                                state <= RECEIVE;
+                                            end
+                                        end
                                         default: begin
                                             case (imem_data_i[27:24])
                                                 1: osr <= isr;
@@ -520,6 +600,24 @@ module pl_engine #(
                             anchor_valid <= 1'b1;
                             if (scheduled_commit) commit_staged;
                             advance(1'b0);
+                        end
+                    end
+                    RX_LITERAL_FETCH: state <= RX_LITERAL_EXEC;
+                    RX_LITERAL_EXEC: begin
+                        if (!imem_valid_i) fail(8'd2);
+                        else begin
+                            pc <= next_pc + 1'b1;
+                            state <= FETCH;
+                        end
+                    end
+                    RECEIVE: begin
+                        if (imem_write_o) rx_address <= rx_address + 1'b1;
+                        if (rx_done) begin
+                            isr <= rx_status;
+                            loop_count <= rx_count[7:0];
+                            loop_count_y <= rx_count[15:8];
+                            pc <= rx_resume;
+                            state <= FETCH;
                         end
                     end
                     STREAM: if (shifter) begin

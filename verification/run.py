@@ -19,8 +19,8 @@ SUITES = {
     "fifo": ("tb_fifo", ["src/pl_fifo.v", "verification/tb_fifo.sv"]),
     "protocols": ("tb_protocols", ["src/pl_engine.v", "verification/tb_protocols.sv"]),
     "firmware": ("tb_firmware_protocols", ["src/pl_engine.v", "verification/tb_firmware_protocols.sv"]),
-    "top": ("tb_top", ["src/pl_engine.v", "src/pl_fifo.v", "src/pl_ihp_sram.v", "src/pl_store.v", "src/pl_host.v", "src/project.v", "verification/tb_top.sv"]),
-    "top_sram": ("tb_top", ["src/pl_engine.v", "src/pl_fifo.v", "src/pl_ihp_sram.v", "src/pl_store.v", "src/pl_host.v", "src/project.v", "verification/tb_top.sv"]),
+    "top": ("tb_top", ["src/pl_engine.v", "src/pl_receiver.v", "src/pl_fifo.v", "src/pl_ihp_sram.v", "src/pl_store.v", "src/pl_host.v", "src/project.v", "verification/tb_top.sv"]),
+    "top_sram": ("tb_top", ["src/pl_engine.v", "src/pl_receiver.v", "src/pl_fifo.v", "src/pl_ihp_sram.v", "src/pl_store.v", "src/pl_host.v", "src/project.v", "verification/tb_top.sv"]),
     "timer": ("tb_timer", ["src/pl_engine.v", "verification/tb_timer.sv"]),
 }
 
