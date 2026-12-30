@@ -133,10 +133,7 @@ def main():
     if not iv or not vv:p.error('iverilog/vvp unavailable')
     model_dir=next((d for d in [root/'build/pdk/sram',root.parents[1]/'work/pdk/sram'] if d.is_dir()),root/'build/pdk/sram')
     models=[model_dir/'RM_IHPSG13_1P_256x32_c2_bm_bist.v',model_dir/'RM_IHPSG13_1P_core_behavioral_bm_bist.v']
-    sources=[root/f for f in RTL]
-    receiver = root/'src/pl_receiver.v'
-    if receiver.is_file(): sources.append(receiver)
-    sources += models+[bench]
+    sources=[root/f for f in RTL]+models+[bench]
     exe=out/'heldout.vvp';trace=out/'external_pins.csv'
     compile_cmd=[iv,'-g2012','-Wall','-DSIM','-DFUNCTIONAL','-DPL_USE_IHP_SRAM','-s','tb_heldout','-o',str(exe)]+list(map(str,sources))
     report={'evidence_level':'whole-chip RTL simulation with unmodified actual SRAM functional models',

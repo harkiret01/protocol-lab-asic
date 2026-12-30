@@ -54,6 +54,15 @@ SIM_BUILD = sim_build/rtl_receiver
 TOPLEVEL = tb_receiver
 VERILOG_SOURCES += $(PWD)/tb_receiver.v
 COCOTB_TEST_MODULES = test_receiver
+# RECEIVER_SRAM_TEST=yes swaps the register memory for the chip's real SRAM macro model.
+ifeq ($(RECEIVER_SRAM_TEST),yes)
+SIM_BUILD = sim_build/rtl_receiver_sram
+COMPILE_ARGS += -DSIM -DFUNCTIONAL -DPL_USE_IHP_SRAM
+SRAM_MODELS = $(PWD)/../build/pdk/sram
+VERILOG_SOURCES += $(SRAM_MODELS)/RM_IHPSG13_1P_256x32_c2_bm_bist.v
+VERILOG_SOURCES += $(SRAM_MODELS)/RM_IHPSG13_1P_core_behavioral_bm_bist.v
+export RECEIVER_SRAM_TEST
+endif
 endif
 endif
 

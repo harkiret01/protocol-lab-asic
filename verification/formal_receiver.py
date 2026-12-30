@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Bounded SAT for Receiver isolation and the disabled engine interface.
+"""SAT proofs for Receiver isolation and the disabled engine interface.
+
+Both safety properties are proved for any number of clocks by one-step
+induction: reset establishes an invariant, every clock preserves it, and the
+invariant implies the property. The seeded defects use a bounded search.
 
 The Receiver leaf is abstracted at its port boundary. Arbitrary requests on
 its write and done outputs overapproximate all possible recovered waveforms.
@@ -63,6 +67,27 @@ WINDOW_MONITOR = """
 """
 
 
+# Every engine register that exists without the Receiver.
+SHARED = """pins_o oe_o done_o fault_o event_valid_o event_kind_o event_data_o event_time_o
+pc l1 shifter symbol_states[0] symbol_states[1] symbol_states[2] symbol_states[3] symbol_period
+stream_wait stream_remaining stream_left stream_shift stream_buffer stream_addr stream_resume
+stream_first stream_read_ready stream_buffered stream_buffer_valid read_tag read_eligible osr isr
+loop_count loop_count_y owner open_drain anchor deadline anchor_valid staged_mask staged_value
+staged_oe staged_valid scheduled_commit wait_mode wait_pin wait_previous""".split()
+
+
+def registers(state, mode):
+    """Expose the shared state so the two engines can be related after flattening."""
+    return f"\n    (* keep *) wire [511:0] f_regs = {{{mode}, {state}, {', '.join(SHARED)}}};\n"
+
+
+WINDOW_INVARIANT = """
+    (* keep *) wire f_invariant = state != RECEIVE || (f_window_live &&
+        f_window_start == {1'b0, pc} + 9'd1 && f_window_limit == {1'b0, rx_resume} &&
+        f_window_limit < 9'd256);
+"""
+
+
 def miter():
     ports = ("clk, rst_n, start_i, stop_i, input [7:0] start_pc_i, owner_i, "
              "open_drain_i, pins_i, tx_data_i, input l1_i, shifter_i, input [23:0] time_i, "
@@ -117,17 +142,22 @@ def main():
     old = subprocess.check_output(["git", "show", BASE + ":src/pl_engine.v"], cwd=ROOT, text=True)
     new = (ROOT / "src/pl_engine.v").read_text()
     paths = {}
+    end = "endmodule"
     contents = {
-        "base": old.replace("module pl_engine", "module base_engine", 1),
-        "miter": miter(), "leaf": ABSTRACT_RECEIVER, "new": new,
-        "window": new.replace("endmodule", WINDOW_MONITOR + "endmodule"),
+        "base": old.replace("module pl_engine", "module base_engine", 1).replace(
+            end, registers("1'b0, state", "1'b0") + end),
+        "miter": miter(), "leaf": ABSTRACT_RECEIVER,
+        "new": new.replace(end, registers("state", "receiver_mode") + end),
+        "window": new.replace(end, WINDOW_MONITOR + WINDOW_INVARIANT + end),
         "unguarded": new.replace("rx_address > pc && rx_address < rx_resume",
                                   "rx_address > pc"),
         "unguarded_mode": new.replace("9: instruction_legal = receiver &&",
                                        "9: instruction_legal ="),
     }
     assert contents["unguarded"] != new and contents["unguarded_mode"] != new
-    contents["unguarded"] = contents["unguarded"].replace("endmodule", WINDOW_MONITOR + "endmodule")
+    contents["unguarded"] = contents["unguarded"].replace(end, WINDOW_MONITOR + WINDOW_INVARIANT + end)
+    contents["unguarded_mode"] = contents["unguarded_mode"].replace(
+        end, registers("state", "receiver_mode") + end)
     for name, data in contents.items():
         path = OUT / (name + ".v")
         path.write_text(data)
@@ -137,13 +167,25 @@ def main():
     success = "SAT proof finished - no model found: SUCCESS!"
     failed = "SAT proof finished - model found: FAIL!"
     reachable = "SAT solving finished - model found:"
+    same = "base_lane.f_regs new_lane.f_regs"
+    engines, engine = ["base", "new", "miter", "leaf"], ["window", "leaf"]
+    reset = "-seq 2 -set-at 1 rst_n 0 -prove-skip 1 -prove"
     tests = {
-        "disabled": (["base", "new", "miter", "leaf"], "miter", "",
-                     f"{bounded} -prove f_equal 1", success),
+        "disabled-reset": (engines, "miter", "", f"{reset} {same}", success),
+        "disabled-step": (engines, "miter", "",
+                          f"-seq 2 -set-at 1 {same} -prove-skip 1 -prove {same}", success),
+        "disabled-outputs": (engines, "miter", "", f"-seq 1 -set-at 1 {same} -prove f_equal 1", success),
+        "disabled-step-mutation": (["base", "unguarded_mode", "miter", "leaf"], "miter", "",
+                                   f"-seq 2 -set-at 1 {same} -prove-skip 1 -prove {same}", failed),
         "disabled-mutation": (["base", "unguarded_mode", "miter", "leaf"], "miter", "",
                               f"{bounded} -prove f_equal 1", failed),
-        "window": (["window", "leaf"], "pl_engine", settings,
-                   f"{bounded} -prove f_window 1", success),
+        "window-reset": (engine, "pl_engine", settings, f"{reset} f_invariant 1", success),
+        "window-step": (engine, "pl_engine", settings,
+                        "-seq 2 -set-at 1 f_invariant 1 -prove-skip 1 -prove f_invariant 1", success),
+        "window-writes": (engine, "pl_engine", settings,
+                          "-seq 1 -set-at 1 f_invariant 1 -prove f_window 1", success),
+        "window-writes-mutation": (["unguarded", "leaf"], "pl_engine", settings,
+                                   "-seq 1 -set-at 1 f_invariant 1 -prove f_window 1", failed),
         "window-mutation": (["unguarded", "leaf"], "pl_engine", settings,
                             f"{bounded} -prove f_window 1", failed),
         "write-cover": (["window", "leaf"], "pl_engine", settings,
@@ -156,8 +198,9 @@ def main():
     report = {
         "base": subprocess.check_output(["git", "rev-parse", BASE], cwd=ROOT, text=True).strip(),
         "yosys": subprocess.check_output([yosys, "-V"], text=True).strip(),
-        "bounded_engine_edges": DEPTH,
-        "assumptions": "Initial sampled reset; arbitrary binary engine inputs afterwards. "
+        "proof": "one-step induction, any number of clocks",
+        "mutation_search_edges": DEPTH,
+        "assumptions": "One sampled reset edge from any state; arbitrary binary engine inputs afterwards. "
         "Receiver leaf outputs are arbitrary per edge. Disabled miter ties receiver_i low.",
         "generated_source_sha256": {n: hashlib.sha256(s.encode()).hexdigest() for n, s in contents.items()},
         "outcomes": outcomes,

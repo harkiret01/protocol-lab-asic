@@ -117,7 +117,8 @@ def run_suite(out, timeout, *, negative_only=False):
     bench = Path(locked.__file__).with_name("tb_heldout.sv")
     program = ROOT / "programs/pulse_uart_heldout.hex"
     model_lock = ROOT / "physical/sram_views.lock.json"
-    rtl = [ROOT / name for name in locked.RTL]
+    # The locked list names the frozen files. The Receiver was added afterwards.
+    rtl = [ROOT / name for name in (*locked.RTL, "src/pl_receiver.v")]
     models = [ROOT / "build/pdk/sram" / filename for filename in (
         "RM_IHPSG13_1P_256x32_c2_bm_bist.v", "RM_IHPSG13_1P_core_behavioral_bm_bist.v",
     )]

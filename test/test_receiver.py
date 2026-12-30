@@ -1,6 +1,8 @@
 """Receiver enabled profile. Drive only public SPI and protocol pins."""
 from collections import deque
+import os
 from pathlib import Path
+import random
 import sys
 
 import cocotb
@@ -39,6 +41,8 @@ async def initialize(dut):
     dut.rst_n.value = 1
     await ClockCycles(dut.clk, 10)
     await Timer(1, unit="ns")
+    # The memory under test must be the one the run asked for.
+    assert value(dut.sram_macro) == (os.environ.get("RECEIVER_SRAM_TEST") == "yes")
     assert await command(dut, 6, address=5) == 7
 
 
@@ -57,6 +61,8 @@ async def drive(dut, wave):
     last = 0
     for time, pins in wave[1:]:
         time_ps = round(time * 1000)
+        # A change exactly on a clock edge has no defined order in simulation.
+        time_ps += 3 if time_ps % 12500 == 0 else 0
         await Timer(time_ps - last, unit="ps")
         dut.uio_in.value = pins
         last = time_ps
@@ -206,3 +212,152 @@ async def receiver_reset_cancels_queued_capture(dut):
     await Timer(1, unit="ns")
     assert await command(dut, 6, address=6) == 0
     await command(dut, 2, address=header + 1, status=7)
+
+
+def noise(seed, idle, high, shortest, longest, length=60000):
+    """Random levels held for random times, with no protocol behind them."""
+    rng = random.Random(seed)
+    time, level, trace = 1000.0, idle, [(0, idle)]
+    while time < length:
+        level = rng.choice([v for v in range(high + 1) if v != level])
+        trace.append((time, level))
+        time += rng.uniform(shortest, longest)
+    return trace + [(time, idle)] if level != idle else trace
+
+
+def short_sync(seed):
+    """USB sync with one zero missing. The packet behind it is otherwise good."""
+    trace = usb("token", seed=seed, origin=1100)
+    first = trace[1][0]
+    return [trace[0]] + [(time, level ^ 3 if level else 0) for time, level in trace[2:]
+                         if time > first][:-1] + [(trace[-1][0], 2)]
+
+
+def rough_waves():
+    """Seeded noisy, damaged, silent and meaningless inputs for each program."""
+    eth = [ethernet(ethernet_frame(seed=s), origin=1100 + 3.7 * s, jitter=8, seed=s,
+                    period=50 * (1 + (s - 3) * 5e-5)) for s in range(6)]
+    eth += [ethernet(ethernet_frame(seed=9), origin=1100, jitter=j, seed=j) for j in (15, 20, 25)]
+    eth += [ethernet(ethernet_frame(seed=5), origin=1104, defect=d) for d in ("bad_crc", "cut", "polarity")]
+    eth += [ethernet(ethernet_frame(seed=6) + bytes(range(n)), origin=1107) for n in (31, 36, 60)]
+    # Break the middle of one bit after sync, then carry on with a valid frame.
+    broken = ethernet(ethernet_frame(seed=7), origin=1102)
+    eth += [broken[:n] + broken[n + 2:] for n in (120, 121, 300)]
+    eth += [noise(s, 0, 1, 20, 130) for s in range(5)] + [[(0, 0)]]
+    yield "eth10_rx", "", 1, eth
+    for kind in ("token", "data", "ack"):
+        waves = [usb(kind, origin=1100 + 41.3 * s, jitter=125, seed=s,
+                     period=2000 / 3 * (1 + (s - 2) * 0.007)) for s in range(5)]
+        waves += [usb(kind, origin=1105, jitter=j, seed=j) for j in (200, 280)]
+        waves += [usb(kind, origin=1103, seed=3, defect=d)
+                  for d in ("cut", "polarity", "stuff") + (() if kind == "ack" else ("bad_crc", "overlong"))]
+        waves += [noise(s, 2, 2, 300, 1500) for s in range(3)] + [short_sync(4), [(0, 2)]]
+        yield "usb_ls_packet_rx", kind, 3, waves
+    yield "usb_ls_packet_rx", "token", 3, [usb("token", origin=1109, defect="missing_end")]
+    odd = [invented(origin=1100 + 7.9 * s, jitter=20, seed=s) for s in range(6)]
+    odd += [invented(origin=1101, seed=2, defect=d) for d in ("bad_crc", "cut", "polarity")]
+    odd += [noise(s, 1, 1, 60, 400) for s in range(4)] + [[(0, 1)]]
+    yield "invented_rx", "", 1, odd
+
+
+async def compare(dut, words, owner, mode, holes, wave):
+    """Run one capture beside the model and return the finished model."""
+    dut.uio_in.value = wave[0][1]
+    await ClockCycles(dut.clk, 6)
+    await Timer(1, unit="ns")
+    monitor = cocotb.start_soon(watch_model(dut, words, owner, mode, holes))
+    stimulus = cocotb.start_soon(drive(dut, wave))
+    await command(dut, 4)
+    m = await monitor
+    await stimulus
+    await Timer(1, unit="ns")
+    assert m.fault == 0 and len(m.rx) == 1, (m.fault, m.rx)
+    assert (await command(dut, 8)) & 255 == m.rx[0][1]
+    return m
+
+
+def random_setup(rng):
+    """A legal but arbitrary Receiver program and a signal near its bit rate."""
+    end, stuff = rng.randrange(3), rng.randrange(3)
+    run = rng.randint(1, 7) if stuff else 0
+    pin, pair = rng.sample(range(8), 2)
+    step = rng.choice([rng.randint(60, 1024), rng.randint(300, 1024), 1024])
+    window = rng.randrange(4)
+    lines = [
+        f"RXLINE {rng.randrange(3)}, {rng.randrange(2)}, {pin}, {pair}, {step}, {rng.randint(0, run)}",
+        f"RXSYNC {rng.randrange(1 << 16)}, {rng.choice([1, 2, 3, 4, 6])}, {rng.randrange(4)}",
+        f"RXPOLY {rng.choice([0, 1, 2, 3, 5, 8, 16, 32])}", f".word {rng.randrange(1 << 32)}",
+        "RXINIT", f".word {rng.randrange(1 << 32)}", "RXRES", f".word {rng.randrange(1 << 32)}",
+        f"RXFRAME {end}, {stuff}, {run}, {rng.randrange(2)}, {0 if end == 2 else rng.randint(1, 90)}",
+        f"RXIN {window}, {rng.randint(20, 160)}", *[".word 0"] * window, "PUSH", "HALT",
+    ]
+    period = 12.5 * 4096 / step
+    other = rng.randrange(256) & ~(1 << pin | 1 << pair)
+    level = lambda a, b: other | a << pin | b << pair
+    trace, time = [(0, level(0, 1))], 1000 + rng.random() * 100
+    for _ in range(rng.randint(40, 160)):
+        a = rng.randrange(2)
+        b = a if rng.random() < 0.04 else a ^ 1  # Now and then both low or both high.
+        trace.append((time + rng.uniform(0, 0.3) * period, level(a, b)))
+        time += period
+    return lines, 9, window, trace
+
+
+@cocotb.test()
+async def receiver_random_settings_match_model(dut):
+    """Arbitrary legal settings, not just the shipped programs, equal the model."""
+    await initialize(dut)
+    rng, seen = random.Random(0x5278), {}
+    for number in range(150):
+        lines, header, window, wave = random_setup(rng)
+        words, _ = assemble("\n".join(lines))
+        assert decode(words[header], receiver=True)["window"] == window
+        holes = set(range(header + 1, header + 1 + window))
+        dut.uio_in.value = wave[0][1]
+        mode = 4 | rng.randrange(4)
+        await upload(dut, words, 255, mode, holes)
+        try:
+            m = await compare(dut, words, 255, mode, holes, wave)
+        except AssertionError:
+            dut._log.error("setup %d: %s", number, "; ".join(lines))
+            raise
+        seen[m.rx[0][1]] = seen.get(m.rx[0][1], 0) + 1
+    dut._log.info("random settings: %d captures, status counts %s", number + 1, dict(sorted(seen.items())))
+    assert len(seen) >= 8, seen
+
+
+@cocotb.test()
+async def receiver_rough_signals_match_model(dut):
+    """Noise, damage and silence: every clock and every stored word equal the model."""
+    await initialize(dut)
+    seen, runs = {}, 0
+    for index, (name, entry, owner, waves) in enumerate(rough_waves()):
+        words, listing = program(name)
+        words = list(words)
+        if entry:
+            words[0] = 0x50000000 | listing["symbols"][entry]
+        header = capture_header(words, listing["symbols"].get(entry, 0))
+        window = decode(words[header], receiver=True)["window"]
+        size = len(words)
+        holes = set(range(header + 1, header + 1 + window))
+        mode = 4 | (index % 4)
+        dut.uio_in.value = waves[0][0][1]
+        await upload(dut, words, owner, mode, holes)
+        for wave in waves:
+            m = await compare(dut, words, owner, mode, holes, wave)
+            seen[m.rx[0][1]] = seen.get(m.rx[0][1], 0) + 1
+            runs += 1
+            # The next capture starts over the words this one left behind.
+            words = [m.words[i] for i in range(size)]
+            holes = {i for i in range(size) if i not in m.valid}
+        for i in range(size):
+            if i in holes:
+                await command(dut, 2, address=i, status=7)
+            else:
+                assert await command(dut, 2, address=i) == words[i], (name, entry, i)
+    dut._log.info("rough signals: %d captures, status counts %s", runs, dict(sorted(seen.items())))
+    # Good, overflow, stuffing error, lost lock and time-out must all have happened.
+    union = 0
+    for status in seen:
+        union |= status
+    assert union & 0x1f == 0x1f, seen

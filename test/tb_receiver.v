@@ -24,5 +24,10 @@ module tb_receiver;
     wire [7:0] x = chip.lanes[0].present.engine.loop_count;
     wire [7:0] y = chip.lanes[0].present.engine.loop_count_y;
     wire finished = chip.done[0];
+`ifdef PL_USE_IHP_SRAM
+    wire sram_macro = 1'b1;
+`else
+    wire sram_macro = 1'b0;
+`endif
 endmodule
 `default_nettype wire
