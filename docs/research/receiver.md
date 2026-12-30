@@ -91,10 +91,8 @@ store and with the IHP functional SRAM model. It also invokes
 arbitrary Receiver leaf, an engine-interface miter against the base with
 Receiver disabled, a write-window check against independently shadowed bounds,
 a reachable write and one deliberate mutation per property. These RTL and
-SAT outcomes are **PENDING**. The portable legacy cocotb profile compiles
-Receiver out to preserve its existing reserved-mode-bit checks. Receiver
-gate-level replay needs its own approved profile because those old host
-assertions require bit 2 to be rejected.
+SAT outcomes are **PENDING**. The legacy cocotb suite runs with Receiver
+present. Its two reserved-bit probes use the lowest unsupported mode bit.
 
 The source count is 940 added register bits for the default two-engine
 build. Existing rising synchronizers are reused. The area estimate is
