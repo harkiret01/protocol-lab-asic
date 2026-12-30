@@ -40,9 +40,9 @@ Engine is 0 or 1 in the default build. Response status is 00 accepted, 01 engine
 | 0B | Pop a trace record into a stable snapshot and return its low 32 bits. |
 | 0C | Return the snapshot's high 32 bits without popping. |
 | 0D | Invalidate all program words while stopped, before loading a new image. |
-| 0E | Configure stopped-lane execution modes. Address and payload[31:2] must be zero. Payload bit 0 enables L1 fetch-ahead. Payload bit 1 enables packed symbol TX. Running or START-pending lanes return status 01. |
+| 0E | Configure stopped-lane execution modes. Address and payload[31:3] must be zero. Payload bits 0, 1 and 2 enable L1 (early fetch), Shifter (USB and Ethernet send) and Receiver respectively. Unsupported requested bits return status 02. Running or START-pending lanes return status 01. |
 
-Status address 0 returns fault[31:24], RX level[23:16], TX level[15:8] and flags[7:0]. Other addresses return: 1, cycle counter; 2, open-drain mask[15:8] and owner mask[7:0]; 3, architectural PC; 4, trace level; 5, capability bits; 6, the addressed lane's configured mode bits. Selector 5 capability bit 0 indicates L1 support and bit 1 indicates packed symbol TX support. Selector 6 uses the same bit positions. Bits [31:2] return zero in both selectors. Original v1 devices return status 02 for these selectors. PING is unchanged.
+Status address 0 returns fault[31:24], RX level[23:16], TX level[15:8] and flags[7:0]. Other addresses return: 1, cycle counter; 2, open-drain mask[15:8] and owner mask[7:0]; 3, architectural PC; 4, trace level; 5, capability bits; 6, the addressed lane's configured mode bits. Selector 5 reports support for L1, Shifter and Receiver in bits 0, 1 and 2. Selector 6 uses the same bit positions for configured modes. Bits [31:3] return zero in both selectors. Original v1 devices return status 02 for these selectors. PING is unchanged.
 
 Flag bits are 0 running, 1 RX available, 2 TX full, 3 trace full, 4 trace loss and 5 host framing error. Other bits are zero. The host error is readable over SPI as well as uo7. Dedicated outputs uo1/2 indicate running engines 0/1, uo3/4 indicate their nonzero faults, and uo5/6 indicate their available RX data.
 
@@ -53,6 +53,32 @@ Each engine has eight TX bytes, eight timestamped RX bytes and four trace record
 Full capture drops incoming events and sets sticky loss; it never stalls execution. This is a bounded event recorder. WAIT event data contains sampled inputs. RX timestamps identify PUSH, not the original external edge. Reading the low half pops exactly one record into a snapshot; subsequent high-half reads refer to that snapshot even while new events arrive.
 
 At 40 MHz with eight-clock half-periods, the digital sampling contract permits at most 2.5 MHz SCLK: 39,062 transactions per second before CS overhead. Two-part trace retrieval consumes two commands. Payload and trace share this bandwidth; finite FIFOs cannot sustain indefinitely faster traffic. Preloaded bursts and sustained streaming are distinct operating modes. The conservative example host adapter uses 1 MHz and software-imposed gaps, so its achievable service rate is lower.
+
+## Reading a Receiver capture
+
+Check capability bit 2, load a Receiver program and enable mode bit 2 while
+stopped. Combine it with any desired L1 and Shifter bits in the same command.
+Configure ownership of pin A and, for SE0, pin B. The program must leave
+these pins undriven at capture start. The lane is busy during acquisition,
+capture and program execution. READ, WRITE, INVALIDATE and mode changes return
+status 01 for that lane while it runs. The other lane retains its own store.
+
+Receiver writes into the program's reserved window and sets validity as each
+word commits. After the program halts, use READ for those addresses and use
+READ_RX if the program publishes its ISR with PUSH. The examples push one
+status byte. X/Y contain the bit count in the lane, and the host protocol
+has no general register-read command. A program that needs to return a
+variable-length count to the host must publish it explicitly. A host reading
+an example with a known frame length should read only the corresponding
+words. Unwritten words can contain data from prior captures. The assembled
+example windows are padded with zeros for image loading, and the host can
+leave those addresses invalid until the Receiver writes them.
+
+USB captures match an expected PID before writing the body. The default
+image jumps to the OUT token entry. Patch word 0 to `JMP data` or `JMP ack`
+using the listing's address before loading to select DATA0 or ACK. The lane
+must arm while the bus is idle in the configured polarity. Set pins 0 and 1
+to D+ and D−, respectively, for the low-speed example.
 
 ## Loading and recovery
 
