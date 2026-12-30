@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "verification"), str(ROOT / "tools")]
 from plasm import assemble, decode
 from plmodel import Machine
-from receiver_checks import packed, program
+from receiver_checks import capture_header, packed, program
 from receiver_judge import ieee8023, private_nrz, usb_low_speed
 from receiver_wire import bits_lsb, ethernet, ethernet_frame, invented, usb
 
@@ -107,7 +107,7 @@ async def packet(dut, name, wave, bits, *, entry="", mode=7, msb=False, expected
     words = list(prelude) + words
     owner = (3 if name == "usb_ls_packet_rx" else 1) | (4 if prelude else 0)
     start = len(prelude) + listing["symbols"].get(entry, 0)
-    header = next(i for i in range(start, len(words)) if words[i] >> 24 == 0xff)
+    header = capture_header(words, start)
     window = decode(words[header], receiver=True)["window"]
     holes = range(header + 1, header + 1 + window)
     dut.uio_in.value = wave[0][1]
@@ -157,7 +157,7 @@ async def receiver_cycle_and_pin_replay(dut):
 async def receiver_host_exclusion_and_stop(dut):
     await initialize(dut)
     words, _ = program("eth10_rx")
-    header = next(i for i, word in enumerate(words) if word >> 24 == 0xff)
+    header = capture_header(words)
     holes = range(header + 1, header + 26)
     await upload(dut, words, 1, 7, holes)
     monitor = cocotb.start_soon(watch_model(dut, words, 1, 7, holes))
@@ -180,7 +180,7 @@ async def receiver_host_exclusion_and_stop(dut):
 async def receiver_reset_cancels_queued_capture(dut):
     await initialize(dut)
     words, _ = program("eth10_rx")
-    header = next(i for i, word in enumerate(words) if word >> 24 == 0xff)
+    header = capture_header(words)
     await upload(dut, words, 1, 4, range(header + 1, header + 26))
     stimulus = cocotb.start_soon(drive(dut, ethernet(ethernet_frame(), origin=1103.375)))
     start = cocotb.start_soon(command(dut, 4))

@@ -47,16 +47,13 @@ TOPLEVEL = tb
 # List test modules to run, separated by commas and without the .py suffix:
 COCOTB_TEST_MODULES = test
 
-# The original cocotb suite includes a reserved-bit rejection check for
-# bit 2. Keep the hardware profile that suite was written against.
+# The default suite and the Receiver suite both run on the full hardware.
 ifneq ($(GATES),yes)
 ifeq ($(RECEIVER_TEST),yes)
 SIM_BUILD = sim_build/rtl_receiver
 TOPLEVEL = tb_receiver
 VERILOG_SOURCES += $(PWD)/tb_receiver.v
 COCOTB_TEST_MODULES = test_receiver
-else
-COMPILE_ARGS += -DPL_LEGACY_TEST
 endif
 endif
 

@@ -529,7 +529,7 @@ async def test_l1_fetch(dut):
     assert capabilities & 1
     assert await command(6, address=6) == 0
     # Bit 1 enables the symbol shifter where it exists, so probe a reserved bit.
-    await command(0x0e, data=4 if capabilities & 2 else 2, status=2)
+    await command(0x0e, data=capabilities + 1, status=2)  # lowest unsupported mode bit
     await command(0x0e, address=1, data=1, status=2)
     await command(3, data=1)
     await load(dict(enumerate([high, low] * 16 + [halt])))
@@ -704,7 +704,7 @@ async def test_symbol_host_faults_and_stop(dut):
     await reset_symbol_host(dut)
     assert await symbol_host(dut, 6, address=5) & 2
     assert await symbol_host(dut, 6, address=6) == 0
-    await symbol_host(dut, 0x0e, data=4, status=2)
+    await symbol_host(dut, 0x0e, data=await symbol_host(dut, 6, address=5) + 1, status=2)
     await symbol_host(dut, 3, data=1)
 
     async def faults(words, code, driven=0):

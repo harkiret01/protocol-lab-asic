@@ -29,6 +29,14 @@ def program(name):
     return assemble((ROOT / "programs" / (name + ".plasm")).read_text())
 
 
+def capture_header(words, start=0):
+    """Find RXIN, stepping over the literal word after RXPOLY, RXINIT and RXRES."""
+    i = start
+    while words[i] >> 24 != 0xff:
+        i += 2 if words[i] >> 24 in (0xfb, 0xfc, 0xfd) else 1
+    return i
+
+
 def simulate(words, trace, *, entry=0, l1=False, shifter=False, receiver=True,
              duty=0.5, cycles=None, cancel=None):
     m = Machine(words, l1=l1, shifter=shifter, receiver=receiver)
@@ -240,7 +248,7 @@ SYMOUT 1
     assert m.pc == 2 and m.fault == 2  # Missing successor after a valid literal.
 
     words, info = program("eth10_rx")
-    header = next(i for i, word in enumerate(words) if word >> 24 == 0xff)
+    header = capture_header(words)
     without_image = list(words)
     without_image[header + 1:header + 26] = [0xbadcafe] * 25
     for cancel in ("reset", "stop"):
@@ -250,7 +258,7 @@ SYMOUT 1
     # Receive at the top of the address space into an invalid SRAM location.
     # Mode SAT covers arbitrary window inputs separately.
     words, _ = program("invented_rx")
-    header = next(i for i, word in enumerate(words) if word >> 24 == 0xff)
+    header = capture_header(words)
     boundary = [0] * (252 - header) + words[:header + 1] + [0, 0, 0]
     m = Machine(boundary, receiver=True)
     m.valid.difference_update((253, 254))

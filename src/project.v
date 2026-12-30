@@ -2,11 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 `default_nettype none
 module tt_um_harkiret_protocol_lab #(parameter NUM_ENGINES=2, IMEM_AW=8, parameter SHIFTER_SUPPORTED=1'b1,
-`ifdef PL_LEGACY_TEST
- parameter RECEIVER_SUPPORTED=1'b0
-`else
  parameter RECEIVER_SUPPORTED=1'b1
-`endif
 ) (
  input wire [7:0] ui_in, output wire [7:0] uo_out,
  input wire [7:0] uio_in, output wire [7:0] uio_out,
