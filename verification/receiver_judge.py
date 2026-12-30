@@ -47,6 +47,24 @@ def ieee8023(trace):
     return data[8:]
 
 
+def ipv4_echo_request(frame):
+    """Check the Ethernet II fixture's RFC 791/RFC 792 packet."""
+    ip = frame[14:-4]
+    if frame[12:14] != b"\x08\x00" or len(ip) < 28 or ip[0] >> 4 != 4:
+        raise ValueError("IPv4 Ethernet framing")
+    ihl = (ip[0] & 15) * 4
+    if ihl < 20 or int.from_bytes(ip[2:4], "big") != len(ip) or ip[9] != 1:
+        raise ValueError("IPv4 length or protocol")
+    icmp = ip[ihl:]
+    if len(icmp) < 8 or icmp[:2] != b"\x08\x00":
+        raise ValueError("ICMP echo request header")
+    for data in (ip[:ihl], icmp):
+        words = data + (b"\x00" if len(data) % 2 else b"")
+        if sum(int.from_bytes(words[i:i + 2], "big") for i in range(0, len(words), 2)) % 65535:
+            raise ValueError("IPv4 or ICMP checksum")
+    return icmp[8:]
+
+
 def usb_low_speed(trace):
     wire = Wire(trace)
     if wire.values[:2] != (2, 1):
@@ -117,7 +135,11 @@ def private_nrz(trace):
     if int("".join(map(str, bits[:12])), 2) != 0xd2b:
         raise ValueError("private NRZ sync")
     value = int("".join(map(str, bits[12:])), 2) ^ (0x52 << 37)
-    generator = 0xc5
+    codebook = {0x9: 0, 0x6: 1, 0xa: 2, 0x5: 3, 0xc: 4, 0x3: 5, 0xb: 6, 0x4: 7}
+    codewords = [int("".join(map(str, bits[i:i + 4])), 2) for i in range(12, 48, 4)]
+    if any(code not in codebook for code in codewords) or bits[48] != 1:
+        raise ValueError("private NRZ block code or marker")
+    generator = 0xab
     for shift in range(36, -1, -1):
         if value & (1 << (shift + 7)):
             value ^= generator << shift

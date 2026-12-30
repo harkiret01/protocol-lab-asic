@@ -21,9 +21,9 @@
     },
     {
       "address": 3,
-      "word": "8a000000",
+      "word": "56000000",
       "line": 6,
-      "source": ".word 0x8a000000"
+      "source": ".word 0x56000000"
     },
     {
       "address": 4,
@@ -92,7 +92,7 @@
   "open_drain": 0,
   "tx_bytes": 0,
   "rx_bytes": 1,
-  "protocol": "Inverted NRZ capture with 37 payload bits and CRC-7",
+  "protocol": "Inverted NRZ capture with nine block codewords, marker and CRC-7",
   "mode": 4,
   "padded_words": 256,
   "clock_hz": 40000000,

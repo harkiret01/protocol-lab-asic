@@ -18,7 +18,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 from plasm import AssemblyError, assemble, decode
 from plmodel import Machine
-from receiver_judge import ieee8023, private_nrz, usb_low_speed
+from receiver_judge import ieee8023, ipv4_echo_request, private_nrz, usb_low_speed
 from receiver_wire import (ETH_CELL_NS, INVENTED_CELL_NS, USB_CELL_NS, bits_lsb,
                            edges, ethernet, ethernet_frame, invented, invented_payload,
                            usb, usb_body)
@@ -159,9 +159,21 @@ def scenarios():
         frame = ethernet_frame(ping)
         wire = ethernet(frame)
         assert ieee8023(wire) == frame
+        if ping:
+            assert len(ipv4_echo_request(ieee8023(wire))) == 52
         for l1 in (False, True):
             for shifter in (False, True):
                 check_frame(receive("eth10_rx", wire, l1=l1, shifter=shifter), bits_lsb(frame))
+    prelude, _ = assemble("""SYMCFG 0, 4, 4, 4
+SYMDIV 1
+SYMOUT 1
+.word 0
+""")
+    words, _ = program("eth10_rx")
+    frame = ethernet_frame()
+    m = simulate(prelude + words, ethernet(frame), l1=True, shifter=True)
+    check_frame(m, bits_lsb(frame))
+    assert any(event.oe & 4 and event.pins & 4 for event in m.events)
     for kind in ("token", "data", "ack"):
         wire = usb(kind)
         pid, body = usb_body(kind)

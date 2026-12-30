@@ -437,7 +437,7 @@ def receiver_programs():
     for name, owner, protocol in (
         ("eth10_rx", 1, "10BASE-T Manchester capture through FCS"),
         ("usb_ls_packet_rx", 3, "USB low-speed capture after SYNC and expected PID"),
-        ("invented_rx", 1, "Inverted NRZ capture with 37 payload bits and CRC-7"),
+        ("invented_rx", 1, "Inverted NRZ capture with nine block codewords, marker and CRC-7"),
     ):
         source = (PROGRAMS / f"{name}.plasm").read_text(encoding="utf-8")
         emit(name, source, owner=owner, open_drain=0, tx_bytes=0, rx_bytes=1,

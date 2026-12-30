@@ -11,7 +11,7 @@ from test import host_frame
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "verification"), str(ROOT / "tools")]
-from plasm import decode
+from plasm import assemble, decode
 from plmodel import Machine
 from receiver_checks import packed, program
 from receiver_judge import ieee8023, private_nrz, usb_low_speed
@@ -22,8 +22,8 @@ def value(signal):
     return int(signal.value)
 
 
-async def command(dut, op, address=0, data=0, status=0):
-    await host_frame(dut, (op << 56) | (address << 32) | data)
+async def command(dut, op, address=0, data=0, status=0, lane=0):
+    await host_frame(dut, (op << 56) | (lane << 48) | (address << 32) | data)
     response = await host_frame(dut, 0)
     assert response >> 48 == 0xa500 | status, (op, address, hex(response))
     return response & 0xffffffff
@@ -99,13 +99,15 @@ async def watch_model(dut, words, owner, mode, holes):
     raise AssertionError("Receiver differential watchdog expired")
 
 
-async def packet(dut, name, wave, bits, *, entry="", mode=7, msb=False, expected=1):
+async def packet(dut, name, wave, bits, *, entry="", mode=7, msb=False, expected=1, prelude=()):
     words, listing = program(name)
     words = list(words)
     if entry:
         words[0] = 0x50000000 | listing["symbols"][entry]
-    owner = 3 if name == "usb_ls_packet_rx" else 1
-    header = next(i for i in range(listing["symbols"].get(entry, 0), len(words)) if words[i] >> 24 == 0xff)
+    words = list(prelude) + words
+    owner = (3 if name == "usb_ls_packet_rx" else 1) | (4 if prelude else 0)
+    start = len(prelude) + listing["symbols"].get(entry, 0)
+    header = next(i for i in range(start, len(words)) if words[i] >> 24 == 0xff)
     window = decode(words[header], receiver=True)["window"]
     holes = range(header + 1, header + 1 + window)
     dut.uio_in.value = wave[0][1]
@@ -137,7 +139,9 @@ async def receiver_cycle_and_pin_replay(dut):
         frame = ethernet_frame(ping)
         waveform = ethernet(frame, origin=1103.375)
         assert ieee8023(waveform) == frame
-        await packet(dut, "eth10_rx", waveform, bits_lsb(frame), mode=mode)
+        # Run a real symbol before capture on a separate owned pad.
+        prelude, _ = assemble("SYMCFG 0, 4, 4, 4\nSYMDIV 1\nSYMOUT 1\n.word 0") if ping else ([], None)
+        await packet(dut, "eth10_rx", waveform, bits_lsb(frame), mode=mode, prelude=prelude)
     for kind, mode in [("token", 5), ("data", 6), ("ack", 7)]:
         waveform = usb(kind, origin=1107.625)
         _, bits = usb_low_speed(waveform)
@@ -163,8 +167,42 @@ async def receiver_host_exclusion_and_stop(dut):
     await command(dut, 1, address=header + 1, data=0xdeadbeef, status=1)
     await command(dut, 0x0d, status=1)
     await command(dut, 0x0e, status=1)
+    await command(dut, 1, address=header + 1, data=0x336699cc, lane=1)
+    assert await command(dut, 2, address=header + 1, lane=1) == 0x336699cc
     await command(dut, 5)
     await monitor
     assert not value(dut.active)
     await command(dut, 2, address=header + 1, status=7)
     await command(dut, 2, address=header + 26)
+
+
+@cocotb.test()
+async def receiver_reset_cancels_queued_capture(dut):
+    await initialize(dut)
+    words, _ = program("eth10_rx")
+    header = next(i for i, word in enumerate(words) if word >> 24 == 0xff)
+    await upload(dut, words, 1, 4, range(header + 1, header + 26))
+    stimulus = cocotb.start_soon(drive(dut, ethernet(ethernet_frame(), origin=1103.375)))
+    start = cocotb.start_soon(command(dut, 4))
+    for _ in range(6000):
+        await RisingEdge(dut.clk)
+        await ReadOnly()
+        if value(dut.write_word):
+            assert value(dut.write_address) == header + 1
+            break
+    else:
+        raise AssertionError("Reset check did not reach a pending capture write")
+    await Timer(1, unit="ns")
+    dut.rst_n.value = 0
+    await Timer(1, unit="ns")
+    assert not value(dut.write_word)
+    await ClockCycles(dut.clk, 5)
+    start.cancel()
+    stimulus.cancel()
+    await Timer(1, unit="ns")
+    dut.ui_in.value = 1
+    dut.rst_n.value = 1
+    await ClockCycles(dut.clk, 12)
+    await Timer(1, unit="ns")
+    assert await command(dut, 6, address=6) == 0
+    await command(dut, 2, address=header + 1, status=7)

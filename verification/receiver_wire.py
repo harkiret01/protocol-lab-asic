@@ -125,15 +125,21 @@ def usb(kind, *, origin=1000, period=USB_CELL_NS, jitter=0, seed=0, defect=None)
 
 def invented_payload(seed=0):
     rng = random.Random(seed)
-    payload = [rng.randrange(2) for _ in range(37)]
+    # Encode 27 data bits as nine four-cell codewords followed by a marker.
+    codewords = (0x9, 0x6, 0xa, 0x5, 0xc, 0x3, 0xb, 0x4)
+    payload = []
+    for _ in range(9):
+        codeword = codewords[rng.randrange(8)]
+        payload.extend((codeword >> bit) & 1 for bit in range(3, -1, -1))
+    payload.append(1)
     state = 0x52
     for bit in payload:
-        state = ((state << 1) & 127) ^ (0x45 if (state >> 6) ^ bit else 0)
+        state = ((state << 1) & 127) ^ (0x2b if (state >> 6) ^ bit else 0)
     return payload + [(state >> pos) & 1 for pos in range(6, -1, -1)]
 
 
 def invented(*, origin=1000, period=INVENTED_CELL_NS, jitter=0, seed=0, defect=None):
-    # Negative logic NRZ, 12-bit sync D2B, 37 data bits, CRC-7 x^7+x^6+x^2+1.
+    # Negative-logic NRZ, D2B sync, coded body and CRC-7 x^7+x^5+x^3+x+1.
     body = invented_payload(seed)
     if defect == "bad_crc":
         body[-1] ^= 1
