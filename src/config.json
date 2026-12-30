@@ -1,6 +1,6 @@
 {
   "//": "RUN_IRDROP_REPORT is off: since OpenROAD 26Q4 (LibreLane 3.1.0.dev8) PSM checks power shapes against macro LEF obstructions, and the IHP SRAM LEF obstructs the empty Metal4 gap between VDD! and VDDARRAY! columns, so every stripe over the arrays is reported as a short (PSM-0043, 34 markers) although the macro GDS has no Metal4 there. The TT SRAM example passed this step only on LibreLane 3.1.0.dev4, whose OpenROAD predates the short check; TT's ROM example disables the step the same way. Connectivity is covered by LVS.",
-  "PL_TARGET_DENSITY_PCT": 45,
+  "PL_TARGET_DENSITY_PCT": 55,
   "GRT_ADJUSTMENT": 0.2,
   "CLOCK_PERIOD": 25,
   "PL_RESIZER_HOLD_SLACK_MARGIN": 0.1,

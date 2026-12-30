@@ -130,4 +130,7 @@ to 44 gates. It is now the Receiver's own clock tracking, from the pin select
 to the sampled cell, so the 40 MHz setup margin may shrink. Registering the
 selected pin first would shorten it at the cost of one clock of latency.
 Routed area, setup and hold results are **PENDING** a full chip build.
+The build's placement density target is raised from 45% to 55%: the Shifter
+build started placement at 33% use, and the larger Receiver netlist is
+expected near 45–46%, too close to the old target.
 [Mapped-area basis](../../evidence/ppa/two256_sram_mapped/statistics.json)
