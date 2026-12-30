@@ -24,6 +24,7 @@ class Receiver:
             self.line = instruction
         elif op == "RXSYNC":
             self.sync_length = instruction["length"]
+            self.gain = instruction["gain"]
             self.sync_mask = (1 << self.sync_length) - 1
             self.sync_pattern = instruction["pattern"] & self.sync_mask
         elif op == "RXFRAME":
@@ -53,6 +54,8 @@ class Receiver:
         self.budget = self.remaining = timeout * 16
         self.phase = self.edges = self.gap = 0
         self.level = (prior >> self.line["pin"]) & 1
+        self.track_allowed = (self.frame["end"] != 2 or
+                              (not self.level and ((prior >> self.line["pair"]) & 1)))
         self.tracking = self.synced = self.done = False
         self.observation = (False, None)
         self.parity = 0
@@ -83,7 +86,7 @@ class Receiver:
                 else:
                     error = (self.phase - step // 2 + 2048) % 4096 - 2048
                     self.edges = min(5, self.edges + 1)
-                    gain = 1 if self.edges < 5 or self.line["code"] != 2 else 2
+                    gain = max(0, self.gain - int(self.edges < 5))
                     self.phase = (self.phase - (error >> gain)) % 4096
             self.level = level
             if self.tracking:
@@ -186,7 +189,7 @@ class Receiver:
         self.remaining -= 1
         was_synced = self.synced
         edge, cell = self.observation
-        self.observation = self.recover(samples)
+        self.observation = self.recover(samples) if self.track_allowed else (False, None)
         if edge:
             self.gap = 0
         elif cell is not None:

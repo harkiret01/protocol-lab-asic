@@ -19,6 +19,7 @@ module pl_receiver (
     reg [10:0] step;
     reg [3:0] seed, threshold;
     reg [4:0] sync_length;
+    reg [1:0] gain;
     reg [15:0] sync_mask, sync_pattern;
     reg [14:0] target;
     reg [31:0] crc_mask, polynomial, initial_crc, residue;
@@ -36,7 +37,7 @@ module pl_receiver (
             code <= 0; end_mode <= 3; stuff_mode <= 0;
             invert <= 0; msb_pack <= 0; pin_a <= 0; pin_b <= 0;
             step <= 0; seed <= 0; threshold <= 0;
-            sync_length <= 0; sync_mask <= 0; sync_pattern <= 0; target <= 0;
+            sync_length <= 0; sync_mask <= 0; sync_pattern <= 0; target <= 0; gain <= 0;
             crc_mask <= 0; polynomial <= 0; initial_crc <= 0; residue <= 0;
         end else if (config_i) begin
             case (select_i)
@@ -45,6 +46,7 @@ module pl_receiver (
                 end
                 1: begin // FA
                     sync_length <= data_i[20:16];
+                    gain <= data_i[22:21];
                     sync_mask <= pattern_mask;
                     sync_pattern <= data_i[15:0] & pattern_mask;
                 end
@@ -63,7 +65,7 @@ module pl_receiver (
     end
 
     reg [11:0] phase;
-    reg tracking, level;
+    reg tracking, level, track_allowed;
     reg [2:0] edges;
     wire [11:0] half_step = {2'b0, step[10:1]};
     wire [11:0] center = 12'd2048 + half_step;
@@ -74,11 +76,12 @@ module pl_receiver (
         input [2:0] old_edges;
         input [10:0] increment;
         input [11:0] correction_target, decision_point;
-        input fast_tracking;
+        input [1:0] locked_gain;
         output reg [11:0] new_phase;
         output reg new_tracking, edge_seen, sample_cell;
         output reg [2:0] new_edges;
         reg signed [11:0] error_phase, correction;
+        reg [1:0] gain_shift;
         reg [11:0] adjusted;
         reg [12:0] following;
         begin
@@ -88,7 +91,8 @@ module pl_receiver (
             if (edge_seen && have_edge && old_edges < 5)
                 new_edges = old_edges + 1'b1;
             error_phase = old_phase - correction_target;
-            correction = error_phase >>> ((new_edges < 5 || fast_tracking) ? 1 : 2);
+            gain_shift = locked_gain - {1'b0, new_edges < 5 && locked_gain != 0};
+            correction = error_phase >>> gain_shift;
             adjusted = !edge_seen ? old_phase :
                        !have_edge ? correction_target : old_phase - correction;
             following = {1'b0, adjusted} + {2'b0, increment};
@@ -102,14 +106,16 @@ module pl_receiver (
     reg track_r, edge_r, cell_r, track_f, edge_f, cell_f;
     reg [2:0] edges_r, edges_f;
     always @* begin
-        recover_sample(phase, tracking, level, rising, edges, step, half_step, center, code != 2,
+        recover_sample(phase, tracking, level, rising, edges, step, half_step, center, gain,
                        phase_r, track_r, edge_r, cell_r, edges_r);
-        recover_sample(phase_r, track_r, rising, falling, edges_r, step, half_step, center, code != 2,
+        recover_sample(phase_r, track_r, rising, falling, edges_r, step, half_step, center, gain,
                        phase_f, track_f, edge_f, cell_f, edges_f);
     end
     reg obs_cell, obs_edge, obs_level, obs_se0;
     always @(posedge clk) begin
-        if (!rst_n || arm_i || !active_i) begin
+        if (!rst_n || arm_i || !active_i)
+            track_allowed <= arm_i && (end_mode != 2 || (!falling && fall_i[pin_b]));
+        if (!rst_n || arm_i || !active_i || !track_allowed) begin
             phase <= 0; tracking <= 0; edges <= 0;
             level <= arm_i && falling;
             obs_cell <= 0; obs_edge <= 0; obs_level <= 0; obs_se0 <= 0;

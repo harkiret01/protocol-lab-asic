@@ -16,7 +16,7 @@ def build(output):
     files = {}
     inputs = [*sorted((ROOT / "tools").glob("plproof_*.py")),
               *(ROOT / "tools" / name for name in
-                ("plasm.py", "plmodel.py", "plprove.py"))]
+                ("plasm.py", "plmodel.py", "plreceiver.py", "plprove.py"))]
     for example in examples:
         stem = example["stem"]
         inputs.extend((ROOT / "contracts" / f"{stem}.json", ROOT / "programs" / f"{stem}.plasm"))

@@ -38,7 +38,28 @@ def check_engine(yosys, env, out, report):
 
     # Give the miter identical external ports, with the candidate's L1-capable
     # elaboration locked in legacy mode. Legacy imem_addr already exposes PC.
-    shifter_off = (rtl.replace("    input  wire shifter_i,\n", "")
+    # The baseline miters predate Receiver's ports. Project their
+    # candidate onto the same public interface with Receiver compiled out.
+    receiver_ports = [
+        "    input wire receiver_i,", "    input wire [7:0] fall_pins_i,",
+        "    output wire receiving_o,", "    output wire imem_write_o,",
+        "    output wire [IMEM_AW-1:0] imem_write_addr_o,",
+        "    output wire [31:0] imem_write_data_o,",
+    ]
+    receiver_wires = (
+        "    wire receiver_i = 1'b0;\n"
+        "    wire [7:0] fall_pins_i = 8'b0;\n"
+        "    wire receiving_o, imem_write_o;\n"
+        "    wire [IMEM_AW-1:0] imem_write_addr_o;\n"
+        "    wire [31:0] imem_write_data_o;\n"
+    )
+    legacy_interface = rtl
+    for port in receiver_ports:
+        legacy_interface = legacy_interface.replace(port + "\n", "")
+    if legacy_interface != rtl:
+        legacy_interface = legacy_interface.replace(
+            "    localparam [2:0] IDLE", receiver_wires + "    localparam [2:0] IDLE", 1)
+    shifter_off = (legacy_interface.replace("    input  wire shifter_i,\n", "")
                    .replace("    reg l1, shifter;", "    reg l1, shifter;\n    wire shifter_i = 1'b0;"))
     candidate = directory/"candidate_l0.v"
     candidate.write_text(expose_arch_state(shifter_off.replace("module pl_engine #", "module l0_engine #", 1)

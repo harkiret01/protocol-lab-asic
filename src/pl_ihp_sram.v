@@ -3,7 +3,7 @@
 // is low for that cycle. Fetch and host write must therefore be exclusive.
 // Reset/invalidate clear validity only; SRAM contents are never reset.
 `default_nettype none
-module pl_ihp_sram #(parameter integer AW = 6, parameter RX_PORT = 0) (
+module pl_ihp_sram_port #(parameter integer AW = 6, parameter RX_PORT = 0) (
     input wire clk, input wire rst_n, input wire invalidate_i,
     input wire [AW-1:0] addr_i,
     output wire [31:0] data_o, output reg valid_o,
@@ -36,6 +36,23 @@ module pl_ihp_sram #(parameter integer AW = 6, parameter RX_PORT = 0) (
         .A_BIST_CLK(1'b0), .A_BIST_EN(1'b0), .A_BIST_MEN(1'b0),
         .A_BIST_WEN(1'b0), .A_BIST_REN(1'b0), .A_BIST_ADDR(8'b0),
         .A_BIST_DIN(32'b0), .A_BIST_BM(32'b0)
+    );
+endmodule
+
+// Keep the original positional interface for the standalone SRAM bench.
+module pl_ihp_sram #(parameter integer AW = 6) (
+    input wire clk, rst_n, invalidate_i,
+    input wire [AW-1:0] addr_i,
+    output wire [31:0] data_o,
+    output wire valid_o,
+    input wire write_i,
+    input wire [AW-1:0] write_addr_i,
+    input wire [31:0] write_data_i
+);
+    pl_ihp_sram_port #(.AW(AW)) impl (
+        .clk(clk), .rst_n(rst_n), .invalidate_i(invalidate_i),
+        .addr_i(addr_i), .data_o(data_o), .valid_o(valid_o), .read_disable_i(1'b0),
+        .write_i(write_i), .write_addr_i(write_addr_i), .write_data_i(write_data_i)
     );
 endmodule
 

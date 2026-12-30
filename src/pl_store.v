@@ -8,7 +8,7 @@ module pl_store #(parameter AW=6, RX_PORT=0) (
  input wire [31:0] write_data_i
 );
 `ifdef PL_USE_IHP_SRAM
- pl_ihp_sram #(.AW(AW),.RX_PORT(RX_PORT)) impl (
+ pl_ihp_sram_port #(.AW(AW),.RX_PORT(RX_PORT)) impl (
   .clk(clk), .rst_n(rst_n), .invalidate_i(invalidate_i),
   .addr_i(addr_i), .data_o(data_o), .valid_o(valid_o),
   .read_disable_i(read_disable_i),.write_i(write_i), .write_addr_i(write_addr_i), .write_data_i(write_data_i)

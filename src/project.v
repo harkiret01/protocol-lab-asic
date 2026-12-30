@@ -71,7 +71,7 @@ module tt_um_harkiret_protocol_lab #(parameter NUM_ENGINES=2, IMEM_AW=8, paramet
    wire [IMEM_AW-1:0] capture_addr;
    wire [31:0] capture_data;
    pl_store #(.AW(IMEM_AW),.RX_PORT(RECEIVER_SUPPORTED)) store(.clk(clk),.rst_n(core_rst_n),
-    .invalidate_i(invalidate_cmd[g]),.addr_i(store_addr),.data_o(imem_data[g]),
+    .invalidate_i(invalidate_cmd[g] && !receiving),.addr_i(store_addr),.data_o(imem_data[g]),
     .valid_o(imem_valid[g]),.read_disable_i(receiving),.write_i(receiving ? capture_write : write_cmd[g]),
     .write_addr_i(receiving ? capture_addr : write_addr),.write_data_i(receiving ? capture_data : write_data));
    pl_engine #(.IMEM_AW(IMEM_AW),.L1_SUPPORTED(1),.SHIFTER_SUPPORTED(SHIFTER_SUPPORTED),

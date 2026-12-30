@@ -84,6 +84,7 @@ class Machine:
     def init_receiver(self):
         self.capture = Receiver()
         self.literal = None
+        self.fall_sample = 0
 
     def step_receiver(self, pins, half_pins):
         capture = self.capture
@@ -220,6 +221,8 @@ class Machine:
                 self.pins=self.oe=0; self.pending=self.staged=None
                 self.refresh_anchor(); self.next_exec=self.cycle+2
         elif self.running:
+            if self.receiver:
+                self.fall_sample = half_pins
             if ((self.time-self.anchor)&MASK) >= HALF:
                 self.anchor_expired=True
             if self.capture.live:
@@ -251,16 +254,16 @@ class Machine:
                 if executing:
                     # Sample the successor address before execute can change PC.
                     successor = self.read(self.pc+1) if self.pc < (1<<self.aw)-1 else None
-                    self.execute(pins,rx_full,half_pins)
+                    self.execute(pins,rx_full)
                     self.read_result = successor if self.running and self.next_exec == self.cycle+1 else None
                 else:
                     self.read_result = self.read(self.pc)
             elif self.cycle==self.next_exec:
-                self.execute(pins,rx_full,half_pins)
+                self.execute(pins,rx_full)
         self.cycle += 1
         return self.last_event
 
-    def execute(self,pins,rx_full,half_pins=None):
+    def execute(self,pins,rx_full):
         response = self.read_result if self.l1 else self.read(self.pc)
         if response is None or response[0] != self.pc or response[1] is None:
             self.fail(2); return
@@ -310,8 +313,7 @@ class Machine:
             elif self.capture.input_mask() & (~self.owner | self.oe):
                 self.fail(3)
             else:
-                self.capture.begin(pins if half_pins is None else half_pins,
-                                   self.pc + 1, d["window"], d["timeout"])
+                self.capture.begin(self.fall_sample, self.pc + 1, d["window"], d["timeout"])
                 self.read_result = None
             return
         elif op=="LDI":

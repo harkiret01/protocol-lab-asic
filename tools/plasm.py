@@ -19,7 +19,7 @@ DEFAULT_AW = 8
 RECEIVER_FORMATS = {
     0xf9: ("RXLINE", ("code", 2), ("invert", 1), ("pin", 3), ("pair", 3),
            ("step", 11), ("seed", 4)),
-    0xfa: ("RXSYNC", ("pattern", 16), ("length", 5)),
+    0xfa: ("RXSYNC", ("pattern", 16), ("length", 5), ("gain", 2)),
     0xfb: ("RXPOLY", ("width", 6)),
     0xfc: ("RXINIT",),
     0xfd: ("RXRES",),

@@ -47,7 +47,8 @@ module pl_engine #(
     localparam [2:0] IDLE=0, FETCH=1, EXEC=2, DELAYING=3,
                      WAITING_PIN=4, WAITING_TX=5, SCHEDULED=6, STREAM=7;
     localparam [3:0] RX_LITERAL_FETCH=8, RX_LITERAL_EXEC=9, RECEIVE=10;
-    reg [3:0] state;
+    localparam integer STATE_WIDTH = RECEIVER_SUPPORTED ? 4 : 3;
+    reg [STATE_WIDTH-1:0] state;
     reg [IMEM_AW-1:0] pc;
     reg l1, shifter;
     reg [23:0] symbol_states [0:3];
@@ -123,7 +124,8 @@ module pl_engine #(
     assign rx_push_o = rst_n && !stop_i && !start_i && !rx_full_i &&
         exec_accept && opcode == 4'h8;
 
-    reg receiver;
+    reg receiver_mode;
+    wire receiver = RECEIVER_SUPPORTED && receiver_mode;
     reg [2:0] rx_literal_select;
     reg [IMEM_AW-1:0] rx_address, rx_resume;
     wire [RESUME_WIDTH-1:0] rx_end = {{(RESUME_WIDTH-IMEM_AW){1'b0}},pc} +
@@ -193,7 +195,7 @@ module pl_engine #(
                                            imem_data_i[11:0] != 0;
                     9: instruction_legal = receiver && imem_data_i[1:0] != 3 &&
                         imem_data_i[19:9] != 0 && imem_data_i[19:9] <= 1024;
-                    10: instruction_legal = receiver && imem_data_i[23:21] == 0 &&
+                    10: instruction_legal = receiver && !imem_data_i[23] &&
                         imem_data_i[20:16] != 0 && imem_data_i[20:16] <= 16;
                     11: instruction_legal = receiver && imem_data_i[23:6] == 0 &&
                         imem_data_i[5:0] <= 32;
@@ -304,7 +306,7 @@ module pl_engine #(
             pc <= 0;
             l1 <= 0;
             shifter <= 0;
-            receiver <= 0;
+            receiver_mode <= 0;
             rx_literal_select <= 0;
             rx_address <= 0;
             rx_resume <= 0;
@@ -373,7 +375,7 @@ module pl_engine #(
                     open_drain <= open_drain_i;
                     l1 <= L1_SUPPORTED && l1_i;
                     shifter <= SHIFTER_SUPPORTED && shifter_i;
-                    receiver <= RECEIVER_SUPPORTED && receiver_i;
+                    receiver_mode <= receiver_i;
                     init_symbols;
                     anchor <= time_i;
                     anchor_valid <= 1'b1;
