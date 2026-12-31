@@ -157,7 +157,8 @@ chip's pins: Ethernet, USB (with the sender 1.2% fast and slow) and the
 invented protocol, on both engines, with a bad-CRC packet for Ethernet and
 USB. Expected data comes from the independent judges. All three pass on the
 RTL, and each of eight defects planted in the Receiver fails at least one.
-On the finished layout they are **PENDING**. Gate-level simulation has no wire
+All three also pass on
+the finished layout of that build (run 52894674380, `gate-level-replay`). Gate-level simulation has no wire
 delays; timing is covered by the slack figures above.
 
 Two build settings changed. The placement density target went from 45% to 55%,
