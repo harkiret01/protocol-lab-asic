@@ -133,4 +133,11 @@ Routed area, setup and hold results are **PENDING** a full chip build.
 The build's placement density target is raised from 45% to 55%: the Shifter
 build started placement at 33% use, and the larger Receiver netlist is
 expected near 45–46%, too close to the old target.
+
+The first full build (run 52864212540) stopped at placement. Synthesis had
+mapped three internal nets to `sg13cmos5l_IOPadOut16mA`, a chip pad cell that
+cannot be placed in a tile, because the flow offers the pad library to logic
+mapping. `EXTRA_EXCLUDED_CELLS` now rules the pad cells out. That netlist had
+about 517,000 µm² of ordinary cells before placement repair, against 337,000
+for the Shifter build, so the size estimate above is too low.
 [Mapped-area basis](../../evidence/ppa/two256_sram_mapped/statistics.json)

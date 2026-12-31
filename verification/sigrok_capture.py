@@ -133,7 +133,7 @@ class Capture:
     def heldout(self, case):
         from reviewer_heldout import RTL, read_trace
 
-        exe = self.compile("tb_heldout", (*RTL, "verification/tb_heldout.sv"))
+        exe = self.compile("tb_heldout", (*RTL, "src/pl_receiver.v", "verification/tb_heldout.sv"))
         program = ROOT / "programs" / f"{case.program}.hex"
         metadata = json.loads(program.with_suffix(".json").read_text())
         path = self.build / "heldout.csv"
