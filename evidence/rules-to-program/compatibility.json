@@ -1,0 +1,1682 @@
+{
+  "uart_tx": {
+    "rules_sha256": "ea95bacefbb81487e6ff867196bbc74327f7958f675de72f864fec481f7bc36e",
+    "old_contract_sha256": "4d4717ae6d85e9fed8ab9989e785a18d1597f7bfcdde1cf3f0e17108f4c7744d",
+    "original": {
+      "verdict": "PROVED",
+      "scope": "All 256 exactly 1-byte preloaded TX vectors; one START, no refill or STOP; single digital protocol pin",
+      "l1": false,
+      "shifter": false,
+      "paths": 1,
+      "splits": 0,
+      "joins": 0,
+      "clocks": 3481,
+      "max_clock": 3480,
+      "steps": 44,
+      "scenarios": 1,
+      "seconds": 0.002075,
+      "limits": {
+        "steps": 2000000,
+        "clocks": 400010
+      },
+      "program_sha256": "e29d990d19188dc4d043777e75a398f5ab3a3074d762db3a7b42c7927dc624d4"
+    },
+    "rejected": {
+      "OUT LSB, 0 -> OUT MSB, 0": {
+        "verdict": "FAILED",
+        "scope": "All 256 exactly 1-byte preloaded TX vectors; one START, no refill or STOP; single digital protocol pin",
+        "l1": false,
+        "shifter": false,
+        "counterexample": {
+          "scenario": {
+            "name": "frame"
+          },
+          "bits": {
+            "tx0[0]": 0,
+            "tx0[1]": 0,
+            "tx0[2]": 0,
+            "tx0[3]": 0,
+            "tx0[4]": 0,
+            "tx0[5]": 0,
+            "tx0[6]": 0,
+            "tx0[7]": 1
+          },
+          "tx": [
+            128
+          ],
+          "peer": 0,
+          "cycle": 357,
+          "obligation": "grid phase 1",
+          "symbolic_observation": {
+            "cycle": 357,
+            "obligation": "grid phase 1",
+            "pins": 1,
+            "oe": 1,
+            "bus": 1,
+            "push": null,
+            "fault": 0
+          },
+          "peer_timing": {}
+        },
+        "model_replay": {
+          "cycle": 357,
+          "obligation": "grid phase 1",
+          "pins": 1,
+          "oe": 1,
+          "bus": 1,
+          "push": null,
+          "fault": 0
+        },
+        "paths": 0,
+        "splits": 0,
+        "joins": 0,
+        "clocks": 358,
+        "max_clock": 357,
+        "steps": 9,
+        "scenarios": 1,
+        "seconds": 0.003033,
+        "limits": {
+          "steps": 2000000,
+          "clocks": 400010
+        },
+        "program_sha256": "67df88e13f24cec7b713c20fcd981364e1f7e867834d5d3a632f0482a4fe9726"
+      },
+      "WAIT_AT BIT -> WAIT_AT 348": {
+        "verdict": "FAILED",
+        "scope": "All 256 exactly 1-byte preloaded TX vectors; one START, no refill or STOP; single digital protocol pin",
+        "l1": false,
+        "shifter": false,
+        "counterexample": {
+          "scenario": {
+            "name": "frame"
+          },
+          "bits": {
+            "tx0[0]": 1,
+            "tx0[1]": 0,
+            "tx0[2]": 0,
+            "tx0[3]": 0,
+            "tx0[4]": 0,
+            "tx0[5]": 0,
+            "tx0[6]": 0,
+            "tx0[7]": 0
+          },
+          "tx": [
+            1
+          ],
+          "peer": 0,
+          "cycle": 357,
+          "obligation": "grid phase 1",
+          "symbolic_observation": {
+            "cycle": 357,
+            "obligation": "grid phase 1",
+            "pins": 0,
+            "oe": 1,
+            "bus": 0,
+            "push": null,
+            "fault": 0
+          },
+          "peer_timing": {}
+        },
+        "model_replay": {
+          "cycle": 357,
+          "obligation": "grid phase 1",
+          "pins": 0,
+          "oe": 1,
+          "bus": 0,
+          "push": null,
+          "fault": 0
+        },
+        "paths": 0,
+        "splits": 0,
+        "joins": 0,
+        "clocks": 358,
+        "max_clock": 357,
+        "steps": 9,
+        "scenarios": 1,
+        "seconds": 0.00291,
+        "limits": {
+          "steps": 2000000,
+          "clocks": 400010
+        },
+        "program_sha256": "6daaaa8823c04a89f4cbd34883b038496b26fa3a943ccab5bd8c0e0b356dcf42"
+      },
+      "JMP LOOP, bits -> NOP": {
+        "verdict": "FAILED",
+        "scope": "All 256 exactly 1-byte preloaded TX vectors; one START, no refill or STOP; single digital protocol pin",
+        "l1": false,
+        "shifter": false,
+        "counterexample": {
+          "scenario": {
+            "name": "frame"
+          },
+          "bits": {
+            "tx0[0]": 0,
+            "tx0[1]": 0,
+            "tx0[2]": 0,
+            "tx0[3]": 0,
+            "tx0[4]": 0,
+            "tx0[5]": 0,
+            "tx0[6]": 0,
+            "tx0[7]": 0
+          },
+          "tx": [
+            0
+          ],
+          "peer": 0,
+          "cycle": 704,
+          "obligation": "grid phase 2",
+          "symbolic_observation": {
+            "cycle": 704,
+            "obligation": "grid phase 2",
+            "pins": 1,
+            "oe": 1,
+            "bus": 1,
+            "push": null,
+            "fault": 0
+          },
+          "peer_timing": {}
+        },
+        "model_replay": {
+          "cycle": 704,
+          "obligation": "grid phase 2",
+          "pins": 1,
+          "oe": 1,
+          "bus": 1,
+          "push": null,
+          "fault": 0
+        },
+        "paths": 0,
+        "splits": 0,
+        "joins": 0,
+        "clocks": 705,
+        "max_clock": 704,
+        "steps": 13,
+        "scenarios": 1,
+        "seconds": 0.005421,
+        "limits": {
+          "steps": 2000000,
+          "clocks": 400010
+        },
+        "program_sha256": "a7ec9be93815c7fcec7f5655291368cfd3bd5b48b821cf313c146f6349876de5"
+      },
+      "JMP PINLOW, 0, even -> JMP even": {
+        "verdict": "FAILED",
+        "scope": "All 256 exactly 1-byte preloaded TX vectors; one START, no refill or STOP; single digital protocol pin",
+        "l1": false,
+        "shifter": false,
+        "counterexample": {
+          "scenario": {
+            "name": "frame"
+          },
+          "bits": {
+            "tx0[0]": 0,
+            "tx0[1]": 0,
+            "tx0[2]": 0,
+            "tx0[3]": 0,
+            "tx0[4]": 0,
+            "tx0[5]": 0,
+            "tx0[6]": 0,
+            "tx0[7]": 1
+          },
+          "tx": [
+            128
+          ],
+          "peer": 0,
+          "cycle": 3133,
+          "obligation": "grid phase 9",
+          "symbolic_observation": {
+            "cycle": 3133,
+            "obligation": "grid phase 9",
+            "pins": 0,
+            "oe": 1,
+            "bus": 0,
+            "push": null,
+            "fault": 0
+          },
+          "peer_timing": {}
+        },
+        "model_replay": {
+          "cycle": 3133,
+          "obligation": "grid phase 9",
+          "pins": 0,
+          "oe": 1,
+          "bus": 0,
+          "push": null,
+          "fault": 0
+        },
+        "paths": 0,
+        "splits": 0,
+        "joins": 0,
+        "clocks": 3134,
+        "max_clock": 3133,
+        "steps": 67,
+        "scenarios": 1,
+        "seconds": 0.024246,
+        "limits": {
+          "steps": 2000000,
+          "clocks": 400010
+        },
+        "program_sha256": "34fc1da1ea3a497179bab5e8e5576a04adce7af4f67731797ca530db07bc4594"
+      },
+      "XOR ISR, 1 -> XOR ISR, 0": {
+        "verdict": "FAILED",
+        "scope": "All 256 exactly 1-byte preloaded TX vectors; one START, no refill or STOP; single digital protocol pin",
+        "l1": false,
+        "shifter": false,
+        "counterexample": {
+          "scenario": {
+            "name": "frame"
+          },
+          "bits": {
+            "tx0[0]": 0,
+            "tx0[1]": 0,
+            "tx0[2]": 0,
+            "tx0[3]": 0,
+            "tx0[4]": 0,
+            "tx0[5]": 0,
+            "tx0[6]": 0,
+            "tx0[7]": 1
+          },
+          "tx": [
+            128
+          ],
+          "peer": 0,
+          "cycle": 3133,
+          "obligation": "grid phase 9",
+          "symbolic_observation": {
+            "cycle": 3133,
+            "obligation": "grid phase 9",
+            "pins": 0,
+            "oe": 1,
+            "bus": 0,
+            "push": null,
+            "fault": 0
+          },
+          "peer_timing": {}
+        },
+        "model_replay": {
+          "cycle": 3133,
+          "obligation": "grid phase 9",
+          "pins": 0,
+          "oe": 1,
+          "bus": 0,
+          "push": null,
+          "fault": 0
+        },
+        "paths": 0,
+        "splits": 8,
+        "joins": 8,
+        "clocks": 5862,
+        "max_clock": 3133,
+        "steps": 100,
+        "scenarios": 1,
+        "seconds": 0.025831,
+        "limits": {
+          "steps": 2000000,
+          "clocks": 400010
+        },
+        "program_sha256": "eb4e3c5c2dceb3cdfa4f00924a4fc410473fe75c306adf0061d0b941f9a24b1c"
+      }
+    },
+    "differences": {},
+    "changed_launch": {
+      "verdict": "FAILED",
+      "scope": "All 256 exactly 1-byte preloaded TX vectors; one START, no refill or STOP; single digital protocol pin",
+      "l1": false,
+      "shifter": false,
+      "counterexample": {
+        "scenario": {
+          "name": "frame"
+        },
+        "bits": {
+          "tx0[0]": 0,
+          "tx0[1]": 0,
+          "tx0[2]": 0,
+          "tx0[3]": 0,
+          "tx0[4]": 0,
+          "tx0[5]": 0,
+          "tx0[6]": 0,
+          "tx0[7]": 0
+        },
+        "tx": [
+          0
+        ],
+        "peer": 0,
+        "cycle": 2,
+        "obligation": "missing frame launch",
+        "symbolic_observation": {
+          "cycle": 2,
+          "obligation": "missing frame launch",
+          "pins": 0,
+          "oe": 0,
+          "bus": 1,
+          "push": null,
+          "fault": 0
+        },
+        "peer_timing": {}
+      },
+      "model_replay": {
+        "cycle": 2,
+        "obligation": "missing frame launch",
+        "pins": 0,
+        "oe": 0,
+        "bus": 1,
+        "push": null,
+        "fault": 0
+      },
+      "paths": 0,
+      "splits": 0,
+      "joins": 0,
+      "clocks": 3,
+      "max_clock": 2,
+      "steps": 2,
+      "scenarios": 1,
+      "seconds": 0.000299,
+      "limits": {
+        "steps": 2000000,
+        "clocks": 400010
+      },
+      "program_sha256": "e29d990d19188dc4d043777e75a398f5ab3a3074d762db3a7b42c7927dc624d4"
+    },
+    "changed_timing": {
+      "verdict": "FAILED",
+      "scope": "All 256 exactly 1-byte preloaded TX vectors; one START, no refill or STOP; single digital protocol pin",
+      "l1": false,
+      "shifter": false,
+      "counterexample": {
+        "scenario": {
+          "name": "frame"
+        },
+        "bits": {
+          "tx0[0]": 1,
+          "tx0[1]": 0,
+          "tx0[2]": 0,
+          "tx0[3]": 0,
+          "tx0[4]": 0,
+          "tx0[5]": 0,
+          "tx0[6]": 0,
+          "tx0[7]": 0
+        },
+        "tx": [
+          1
+        ],
+        "peer": 0,
+        "cycle": 357,
+        "obligation": "grid phase 0",
+        "symbolic_observation": {
+          "cycle": 357,
+          "obligation": "grid phase 0",
+          "pins": 1,
+          "oe": 1,
+          "bus": 1,
+          "push": null,
+          "fault": 0
+        },
+        "peer_timing": {}
+      },
+      "model_replay": {
+        "cycle": 357,
+        "obligation": "grid phase 0",
+        "pins": 1,
+        "oe": 1,
+        "bus": 1,
+        "push": null,
+        "fault": 0
+      },
+      "paths": 0,
+      "splits": 0,
+      "joins": 0,
+      "clocks": 358,
+      "max_clock": 357,
+      "steps": 9,
+      "scenarios": 1,
+      "seconds": 0.003202,
+      "limits": {
+        "steps": 2000000,
+        "clocks": 400010
+      },
+      "program_sha256": "e29d990d19188dc4d043777e75a398f5ab3a3074d762db3a7b42c7927dc624d4",
+      "rules_sha256": "870c3bee8ced6fd9f1049b39108504dc8277b306802ccfa178ea69721462423c"
+    },
+    "parity_fixture": {
+      "verdict": "PROVED",
+      "scope": "All 256 exactly 1-byte preloaded TX vectors; one START, no refill or STOP; single digital protocol pin",
+      "l1": false,
+      "shifter": false,
+      "paths": 2,
+      "splits": 15,
+      "joins": 14,
+      "clocks": 12068,
+      "max_clock": 3827,
+      "steps": 195,
+      "scenarios": 1,
+      "seconds": 0.010276,
+      "limits": {
+        "steps": 2000000,
+        "clocks": 400010
+      },
+      "program_sha256": "72548b903d188351914a7b8a99929ddb05f2360d2deb149fdaf73ce6f4108548"
+    }
+  },
+  "manchester_tx": {
+    "rules_sha256": "a6d5c20070d3bb56581306ce2af8542e2d44ac4321201df385fbce09fc1eeb9f",
+    "old_contract_sha256": "34c7ebe51734bcc9fff819dea49758692c4ba1efc40b27b26d7824666d6ff1d8",
+    "original": {
+      "verdict": "PROVED",
+      "scope": "All 256 exactly 1-byte preloaded TX vectors; one START, no refill or STOP; single digital protocol pin",
+      "l1": false,
+      "shifter": false,
+      "paths": 1,
+      "splits": 15,
+      "joins": 15,
+      "clocks": 763,
+      "max_clock": 412,
+      "steps": 224,
+      "scenarios": 1,
+      "seconds": 0.015957,
+      "limits": {
+        "steps": 2000000,
+        "clocks": 800
+      },
+      "program_sha256": "2c25b88003c51fa046019cc8fc76b5ebcf4dda740a27cfe79d34d2ac83ef0d7e"
+    },
+    "rejected": {
+      "OUT MSB, 1 -> OUT LSB, 1": {
+        "verdict": "FAILED",
+        "scope": "All 256 exactly 1-byte preloaded TX vectors; one START, no refill or STOP; single digital protocol pin",
+        "l1": false,
+        "shifter": false,
+        "counterexample": {
+          "scenario": {
+            "name": "frame"
+          },
+          "bits": {
+            "tx0[0]": 1,
+            "tx0[1]": 0,
+            "tx0[2]": 0,
+            "tx0[3]": 0,
+            "tx0[4]": 0,
+            "tx0[5]": 0,
+            "tx0[6]": 0,
+            "tx0[7]": 0
+          },
+          "tx": [
+            1
+          ],
+          "peer": 0,
+          "cycle": 48,
+          "obligation": "grid phase 2",
+          "symbolic_observation": {
+            "cycle": 48,
+            "obligation": "grid phase 2",
+            "pins": 2,
+            "oe": 3,
+            "bus": 2,
+            "push": null,
+            "fault": 0
+          },
+          "peer_timing": {}
+        },
+        "model_replay": {
+          "cycle": 48,
+          "obligation": "grid phase 2",
+          "pins": 2,
+          "oe": 3,
+          "bus": 2,
+          "push": null,
+          "fault": 0
+        },
+        "paths": 0,
+        "splits": 1,
+        "joins": 0,
+        "clocks": 49,
+        "max_clock": 48,
+        "steps": 16,
+        "scenarios": 1,
+        "seconds": 0.00135,
+        "limits": {
+          "steps": 2000000,
+          "clocks": 800
+        },
+        "program_sha256": "96b2e1b86b948fae1b7ee3f9ae940b3a4cf7bea02e593c8400106d7e238bff7f"
+      },
+      "WAIT_AT 22 -> WAIT_AT 26": {
+        "verdict": "FAILED",
+        "scope": "All 256 exactly 1-byte preloaded TX vectors; one START, no refill or STOP; single digital protocol pin",
+        "l1": false,
+        "shifter": false,
+        "counterexample": {
+          "scenario": {
+            "name": "frame"
+          },
+          "bits": {
+            "tx0[0]": 0,
+            "tx0[1]": 0,
+            "tx0[2]": 0,
+            "tx0[3]": 0,
+            "tx0[4]": 0,
+            "tx0[5]": 0,
+            "tx0[6]": 0,
+            "tx0[7]": 0
+          },
+          "tx": [
+            0
+          ],
+          "peer": 0,
+          "cycle": 68,
+          "obligation": "grid phase 3",
+          "symbolic_observation": {
+            "cycle": 68,
+            "obligation": "grid phase 3",
+            "pins": 1,
+            "oe": 3,
+            "bus": 1,
+            "push": null,
+            "fault": 0
+          },
+          "peer_timing": {}
+        },
+        "model_replay": {
+          "cycle": 68,
+          "obligation": "grid phase 3",
+          "pins": 1,
+          "oe": 3,
+          "bus": 1,
+          "push": null,
+          "fault": 0
+        },
+        "paths": 0,
+        "splits": 1,
+        "joins": 0,
+        "clocks": 89,
+        "max_clock": 68,
+        "steps": 21,
+        "scenarios": 1,
+        "seconds": 0.001637,
+        "limits": {
+          "steps": 2000000,
+          "clocks": 800
+        },
+        "program_sha256": "b2fd0921aa72df7479c49a1290826753bd23059e5926a4d164fb9c4293eded55"
+      }
+    },
+    "differences": {},
+    "changed_launch": {
+      "verdict": "FAILED",
+      "scope": "All 256 exactly 1-byte preloaded TX vectors; one START, no refill or STOP; single digital protocol pin",
+      "l1": false,
+      "shifter": false,
+      "counterexample": {
+        "scenario": {
+          "name": "frame"
+        },
+        "bits": {
+          "tx0[0]": 0,
+          "tx0[1]": 0,
+          "tx0[2]": 0,
+          "tx0[3]": 0,
+          "tx0[4]": 0,
+          "tx0[5]": 0,
+          "tx0[6]": 0,
+          "tx0[7]": 0
+        },
+        "tx": [
+          0
+        ],
+        "peer": 0,
+        "cycle": 2,
+        "obligation": "missing frame launch",
+        "symbolic_observation": {
+          "cycle": 2,
+          "obligation": "missing frame launch",
+          "pins": 0,
+          "oe": 3,
+          "bus": 0,
+          "push": null,
+          "fault": 0
+        },
+        "peer_timing": {}
+      },
+      "model_replay": {
+        "cycle": 2,
+        "obligation": "missing frame launch",
+        "pins": 0,
+        "oe": 3,
+        "bus": 0,
+        "push": null,
+        "fault": 0
+      },
+      "paths": 0,
+      "splits": 0,
+      "joins": 0,
+      "clocks": 3,
+      "max_clock": 2,
+      "steps": 2,
+      "scenarios": 1,
+      "seconds": 0.000311,
+      "limits": {
+        "steps": 2000000,
+        "clocks": 800
+      },
+      "program_sha256": "2c25b88003c51fa046019cc8fc76b5ebcf4dda740a27cfe79d34d2ac83ef0d7e"
+    },
+    "changed_timing": {
+      "verdict": "FAILED",
+      "scope": "All 256 exactly 1-byte preloaded TX vectors; one START, no refill or STOP; single digital protocol pin",
+      "l1": false,
+      "shifter": false,
+      "counterexample": {
+        "scenario": {
+          "name": "frame"
+        },
+        "bits": {
+          "tx0[0]": 0,
+          "tx0[1]": 0,
+          "tx0[2]": 0,
+          "tx0[3]": 0,
+          "tx0[4]": 0,
+          "tx0[5]": 0,
+          "tx0[6]": 0,
+          "tx0[7]": 0
+        },
+        "tx": [
+          0
+        ],
+        "peer": 0,
+        "cycle": 27,
+        "obligation": "grid phase 1",
+        "symbolic_observation": {
+          "cycle": 27,
+          "obligation": "grid phase 1",
+          "pins": 1,
+          "oe": 3,
+          "bus": 1,
+          "push": null,
+          "fault": 0
+        },
+        "peer_timing": {}
+      },
+      "model_replay": {
+        "cycle": 27,
+        "obligation": "grid phase 1",
+        "pins": 1,
+        "oe": 3,
+        "bus": 1,
+        "push": null,
+        "fault": 0
+      },
+      "paths": 0,
+      "splits": 0,
+      "joins": 0,
+      "clocks": 28,
+      "max_clock": 27,
+      "steps": 8,
+      "scenarios": 1,
+      "seconds": 0.000634,
+      "limits": {
+        "steps": 2000000,
+        "clocks": 800
+      },
+      "program_sha256": "2c25b88003c51fa046019cc8fc76b5ebcf4dda740a27cfe79d34d2ac83ef0d7e",
+      "rules_sha256": "df4f8ce58fa287825b1ee5f2b64177f4e30a66a9e04d09446840f82f529badab"
+    }
+  },
+  "ws2812b_tx": {
+    "rules_sha256": "5c76d53f4a6ad6144806fe36082aa81ed8190b5700923cea90f1783f7b9946da",
+    "old_contract_sha256": "8bf021934cd418bc47f1ccdc6b3fa3db1176685c927ec1d409b9b640ff2340c0",
+    "original": {
+      "verdict": "PROVED",
+      "scope": "All 281474976710656 exactly 6-byte preloaded TX vectors; one START, no refill or STOP; single digital protocol pin",
+      "l1": false,
+      "shifter": false,
+      "paths": 2,
+      "splits": 48,
+      "joins": 47,
+      "clocks": 40687,
+      "max_clock": 26406,
+      "steps": 1182,
+      "scenarios": 1,
+      "seconds": 0.059659,
+      "limits": {
+        "steps": 2000000,
+        "clocks": 35000
+      },
+      "program_sha256": "09b201e80c5f33660fd41827e5b7a55726c57f7b656efa2e371451c50689faf7"
+    },
+    "rejected": {
+      "OUT MSB, 1 -> OUT LSB, 1": {
+        "verdict": "FAILED",
+        "scope": "All 281474976710656 exactly 6-byte preloaded TX vectors; one START, no refill or STOP; single digital protocol pin",
+        "l1": false,
+        "shifter": false,
+        "counterexample": {
+          "scenario": {
+            "name": "frame"
+          },
+          "bits": {
+            "tx0[0]": 0,
+            "tx0[1]": 0,
+            "tx0[2]": 0,
+            "tx0[3]": 0,
+            "tx0[4]": 0,
+            "tx0[5]": 0,
+            "tx0[6]": 0,
+            "tx0[7]": 1,
+            "tx1[0]": 0,
+            "tx1[1]": 0,
+            "tx1[2]": 0,
+            "tx1[3]": 0,
+            "tx1[4]": 0,
+            "tx1[5]": 0,
+            "tx1[6]": 0,
+            "tx1[7]": 0,
+            "tx2[0]": 0,
+            "tx2[1]": 0,
+            "tx2[2]": 0,
+            "tx2[3]": 0,
+            "tx2[4]": 0,
+            "tx2[5]": 0,
+            "tx2[6]": 0,
+            "tx2[7]": 0,
+            "tx3[0]": 0,
+            "tx3[1]": 0,
+            "tx3[2]": 0,
+            "tx3[3]": 0,
+            "tx3[4]": 0,
+            "tx3[5]": 0,
+            "tx3[6]": 0,
+            "tx3[7]": 0,
+            "tx4[0]": 0,
+            "tx4[1]": 0,
+            "tx4[2]": 0,
+            "tx4[3]": 0,
+            "tx4[4]": 0,
+            "tx4[5]": 0,
+            "tx4[6]": 0,
+            "tx4[7]": 0,
+            "tx5[0]": 0,
+            "tx5[1]": 0,
+            "tx5[2]": 0,
+            "tx5[3]": 0,
+            "tx5[4]": 0,
+            "tx5[5]": 0,
+            "tx5[6]": 0,
+            "tx5[7]": 0
+          },
+          "tx": [
+            128,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "peer": 0,
+          "cycle": 12032,
+          "obligation": "waveform phase 0.0",
+          "symbolic_observation": {
+            "cycle": 12032,
+            "obligation": "waveform phase 0.0",
+            "pins": 0,
+            "oe": 3,
+            "bus": 0,
+            "push": null,
+            "fault": 0
+          },
+          "peer_timing": {}
+        },
+        "model_replay": {
+          "cycle": 12032,
+          "obligation": "waveform phase 0.0",
+          "pins": 0,
+          "oe": 3,
+          "bus": 0,
+          "push": null,
+          "fault": 0
+        },
+        "paths": 0,
+        "splits": 1,
+        "joins": 0,
+        "clocks": 12035,
+        "max_clock": 12032,
+        "steps": 16,
+        "scenarios": 1,
+        "seconds": 0.07725,
+        "limits": {
+          "steps": 2000000,
+          "clocks": 35000
+        },
+        "program_sha256": "3b14f20c3ce2a67eebec6c6442b23ffa4447b12c6a3680bf9e329d73fcfef69c"
+      },
+      "DELAY 10 -> DELAY 18": {
+        "verdict": "FAILED",
+        "scope": "All 281474976710656 exactly 6-byte preloaded TX vectors; one START, no refill or STOP; single digital protocol pin",
+        "l1": false,
+        "shifter": false,
+        "counterexample": {
+          "scenario": {
+            "name": "frame"
+          },
+          "bits": {
+            "tx0[0]": 0,
+            "tx0[1]": 0,
+            "tx0[2]": 0,
+            "tx0[3]": 0,
+            "tx0[4]": 0,
+            "tx0[5]": 0,
+            "tx0[6]": 0,
+            "tx0[7]": 0,
+            "tx1[0]": 0,
+            "tx1[1]": 0,
+            "tx1[2]": 0,
+            "tx1[3]": 0,
+            "tx1[4]": 0,
+            "tx1[5]": 0,
+            "tx1[6]": 0,
+            "tx1[7]": 0,
+            "tx2[0]": 0,
+            "tx2[1]": 0,
+            "tx2[2]": 0,
+            "tx2[3]": 0,
+            "tx2[4]": 0,
+            "tx2[5]": 0,
+            "tx2[6]": 0,
+            "tx2[7]": 0,
+            "tx3[0]": 0,
+            "tx3[1]": 0,
+            "tx3[2]": 0,
+            "tx3[3]": 0,
+            "tx3[4]": 0,
+            "tx3[5]": 0,
+            "tx3[6]": 0,
+            "tx3[7]": 0,
+            "tx4[0]": 0,
+            "tx4[1]": 0,
+            "tx4[2]": 0,
+            "tx4[3]": 0,
+            "tx4[4]": 0,
+            "tx4[5]": 0,
+            "tx4[6]": 0,
+            "tx4[7]": 0,
+            "tx5[0]": 0,
+            "tx5[1]": 0,
+            "tx5[2]": 0,
+            "tx5[3]": 0,
+            "tx5[4]": 0,
+            "tx5[5]": 0,
+            "tx5[6]": 0,
+            "tx5[7]": 0
+          },
+          "tx": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "peer": 0,
+          "cycle": 12040,
+          "obligation": "waveform phase 0.0",
+          "symbolic_observation": {
+            "cycle": 12040,
+            "obligation": "waveform phase 0.0",
+            "pins": 0,
+            "oe": 3,
+            "bus": 0,
+            "push": null,
+            "fault": 0
+          },
+          "peer_timing": {}
+        },
+        "model_replay": {
+          "cycle": 12040,
+          "obligation": "waveform phase 0.0",
+          "pins": 0,
+          "oe": 3,
+          "bus": 0,
+          "push": null,
+          "fault": 0
+        },
+        "paths": 0,
+        "splits": 1,
+        "joins": 0,
+        "clocks": 12043,
+        "max_clock": 12040,
+        "steps": 16,
+        "scenarios": 1,
+        "seconds": 0.077479,
+        "limits": {
+          "steps": 2000000,
+          "clocks": 35000
+        },
+        "program_sha256": "5fd11f25195498d9f7cb48f89b7d301725101a227b39a28b72cba56a848c9094"
+      }
+    },
+    "differences": {
+      "quiet without full final data low phase": {
+        "rules": {
+          "verdict": "FAILED",
+          "scope": "All 281474976710656 exactly 6-byte preloaded TX vectors; one START, no refill or STOP; single digital protocol pin",
+          "l1": false,
+          "shifter": false,
+          "counterexample": {
+            "scenario": {
+              "name": "frame"
+            },
+            "bits": {
+              "tx0[0]": 0,
+              "tx0[1]": 0,
+              "tx0[2]": 0,
+              "tx0[3]": 0,
+              "tx0[4]": 0,
+              "tx0[5]": 0,
+              "tx0[6]": 0,
+              "tx0[7]": 0,
+              "tx1[0]": 0,
+              "tx1[1]": 0,
+              "tx1[2]": 0,
+              "tx1[3]": 0,
+              "tx1[4]": 0,
+              "tx1[5]": 0,
+              "tx1[6]": 0,
+              "tx1[7]": 0,
+              "tx2[0]": 0,
+              "tx2[1]": 0,
+              "tx2[2]": 0,
+              "tx2[3]": 0,
+              "tx2[4]": 0,
+              "tx2[5]": 0,
+              "tx2[6]": 0,
+              "tx2[7]": 0,
+              "tx3[0]": 0,
+              "tx3[1]": 0,
+              "tx3[2]": 0,
+              "tx3[3]": 0,
+              "tx3[4]": 0,
+              "tx3[5]": 0,
+              "tx3[6]": 0,
+              "tx3[7]": 0,
+              "tx4[0]": 0,
+              "tx4[1]": 0,
+              "tx4[2]": 0,
+              "tx4[3]": 0,
+              "tx4[4]": 0,
+              "tx4[5]": 0,
+              "tx4[6]": 0,
+              "tx4[7]": 0,
+              "tx5[0]": 0,
+              "tx5[1]": 0,
+              "tx5[2]": 0,
+              "tx5[3]": 0,
+              "tx5[4]": 0,
+              "tx5[5]": 0,
+              "tx5[6]": 0,
+              "tx5[7]": 0
+            },
+            "tx": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "peer": 0,
+            "cycle": 16393,
+            "obligation": "waveform phase 47.1",
+            "symbolic_observation": {
+              "cycle": 16393,
+              "obligation": "waveform phase 47.1",
+              "pins": 0,
+              "oe": 0,
+              "bus": 0,
+              "push": null,
+              "fault": 0
+            },
+            "peer_timing": {}
+          },
+          "model_replay": {
+            "cycle": 16393,
+            "obligation": "waveform phase 47.1",
+            "pins": 0,
+            "oe": 0,
+            "bus": 0,
+            "push": null,
+            "fault": 0
+          },
+          "paths": 0,
+          "splits": 48,
+          "joins": 47,
+          "clocks": 18686,
+          "max_clock": 16393,
+          "steps": 1180,
+          "scenarios": 1,
+          "seconds": 0.16331,
+          "limits": {
+            "steps": 2000000,
+            "clocks": 35000
+          },
+          "program_sha256": "071177173cd29d5c4c1d38788b86d1526a96fab6989f32d2c3da78cf54a8a273"
+        },
+        "existing": {
+          "verdict": "PROVED",
+          "scope": "All 2^48 preloaded GRB pixel pairs; legacy WS2812B high, low, period and reset limits at 40 MHz",
+          "l1": false,
+          "shifter": false,
+          "paths": 2,
+          "splits": 48,
+          "joins": 47,
+          "clocks": 20689,
+          "max_clock": 16407,
+          "steps": 1182,
+          "scenarios": 1,
+          "seconds": 0.058516,
+          "limits": {
+            "steps": 2000000,
+            "clocks": 35000
+          },
+          "program_sha256": "071177173cd29d5c4c1d38788b86d1526a96fab6989f32d2c3da78cf54a8a273"
+        }
+      }
+    },
+    "changed_launch": {
+      "verdict": "FAILED",
+      "scope": "All 281474976710656 exactly 6-byte preloaded TX vectors; one START, no refill or STOP; single digital protocol pin",
+      "l1": false,
+      "shifter": false,
+      "counterexample": {
+        "scenario": {
+          "name": "frame"
+        },
+        "bits": {
+          "tx0[0]": 0,
+          "tx0[1]": 0,
+          "tx0[2]": 0,
+          "tx0[3]": 0,
+          "tx0[4]": 0,
+          "tx0[5]": 0,
+          "tx0[6]": 0,
+          "tx0[7]": 0,
+          "tx1[0]": 0,
+          "tx1[1]": 0,
+          "tx1[2]": 0,
+          "tx1[3]": 0,
+          "tx1[4]": 0,
+          "tx1[5]": 0,
+          "tx1[6]": 0,
+          "tx1[7]": 0,
+          "tx2[0]": 0,
+          "tx2[1]": 0,
+          "tx2[2]": 0,
+          "tx2[3]": 0,
+          "tx2[4]": 0,
+          "tx2[5]": 0,
+          "tx2[6]": 0,
+          "tx2[7]": 0,
+          "tx3[0]": 0,
+          "tx3[1]": 0,
+          "tx3[2]": 0,
+          "tx3[3]": 0,
+          "tx3[4]": 0,
+          "tx3[5]": 0,
+          "tx3[6]": 0,
+          "tx3[7]": 0,
+          "tx4[0]": 0,
+          "tx4[1]": 0,
+          "tx4[2]": 0,
+          "tx4[3]": 0,
+          "tx4[4]": 0,
+          "tx4[5]": 0,
+          "tx4[6]": 0,
+          "tx4[7]": 0,
+          "tx5[0]": 0,
+          "tx5[1]": 0,
+          "tx5[2]": 0,
+          "tx5[3]": 0,
+          "tx5[4]": 0,
+          "tx5[5]": 0,
+          "tx5[6]": 0,
+          "tx5[7]": 0
+        },
+        "tx": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "peer": 0,
+        "cycle": 2,
+        "obligation": "missing frame launch",
+        "symbolic_observation": {
+          "cycle": 2,
+          "obligation": "missing frame launch",
+          "pins": 0,
+          "oe": 3,
+          "bus": 0,
+          "push": null,
+          "fault": 0
+        },
+        "peer_timing": {}
+      },
+      "model_replay": {
+        "cycle": 2,
+        "obligation": "missing frame launch",
+        "pins": 0,
+        "oe": 3,
+        "bus": 0,
+        "push": null,
+        "fault": 0
+      },
+      "paths": 0,
+      "splits": 0,
+      "joins": 0,
+      "clocks": 3,
+      "max_clock": 2,
+      "steps": 2,
+      "scenarios": 1,
+      "seconds": 0.001202,
+      "limits": {
+        "steps": 2000000,
+        "clocks": 35000
+      },
+      "program_sha256": "09b201e80c5f33660fd41827e5b7a55726c57f7b656efa2e371451c50689faf7"
+    },
+    "changed_timing": {
+      "verdict": "FAILED",
+      "scope": "All 281474976710656 exactly 6-byte preloaded TX vectors; one START, no refill or STOP; single digital protocol pin",
+      "l1": false,
+      "shifter": false,
+      "counterexample": {
+        "scenario": {
+          "name": "frame"
+        },
+        "bits": {
+          "tx0[0]": 0,
+          "tx0[1]": 0,
+          "tx0[2]": 0,
+          "tx0[3]": 0,
+          "tx0[4]": 0,
+          "tx0[5]": 0,
+          "tx0[6]": 0,
+          "tx0[7]": 0,
+          "tx1[0]": 0,
+          "tx1[1]": 0,
+          "tx1[2]": 0,
+          "tx1[3]": 0,
+          "tx1[4]": 0,
+          "tx1[5]": 0,
+          "tx1[6]": 0,
+          "tx1[7]": 0,
+          "tx2[0]": 0,
+          "tx2[1]": 0,
+          "tx2[2]": 0,
+          "tx2[3]": 0,
+          "tx2[4]": 0,
+          "tx2[5]": 0,
+          "tx2[6]": 0,
+          "tx2[7]": 0,
+          "tx3[0]": 0,
+          "tx3[1]": 0,
+          "tx3[2]": 0,
+          "tx3[3]": 0,
+          "tx3[4]": 0,
+          "tx3[5]": 0,
+          "tx3[6]": 0,
+          "tx3[7]": 0,
+          "tx4[0]": 0,
+          "tx4[1]": 0,
+          "tx4[2]": 0,
+          "tx4[3]": 0,
+          "tx4[4]": 0,
+          "tx4[5]": 0,
+          "tx4[6]": 0,
+          "tx4[7]": 0,
+          "tx5[0]": 0,
+          "tx5[1]": 0,
+          "tx5[2]": 0,
+          "tx5[3]": 0,
+          "tx5[4]": 0,
+          "tx5[5]": 0,
+          "tx5[6]": 0,
+          "tx5[7]": 0
+        },
+        "tx": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "peer": 0,
+        "cycle": 12032,
+        "obligation": "waveform phase 0.0",
+        "symbolic_observation": {
+          "cycle": 12032,
+          "obligation": "waveform phase 0.0",
+          "pins": 0,
+          "oe": 3,
+          "bus": 0,
+          "push": null,
+          "fault": 0
+        },
+        "peer_timing": {}
+      },
+      "model_replay": {
+        "cycle": 12032,
+        "obligation": "waveform phase 0.0",
+        "pins": 0,
+        "oe": 3,
+        "bus": 0,
+        "push": null,
+        "fault": 0
+      },
+      "paths": 0,
+      "splits": 1,
+      "joins": 0,
+      "clocks": 12035,
+      "max_clock": 12032,
+      "steps": 16,
+      "scenarios": 1,
+      "seconds": 0.07671,
+      "limits": {
+        "steps": 2000000,
+        "clocks": 35000
+      },
+      "program_sha256": "09b201e80c5f33660fd41827e5b7a55726c57f7b656efa2e371451c50689faf7",
+      "rules_sha256": "75f75f4dfb92ddcfe648bb0c562e617dbc7bf1a8178deb4f9070bf129d80cd86"
+    }
+  },
+  "nec_tx": {
+    "rules_sha256": "2d2b9064fd3f71a63e4032f205475cdf7bed5a0e48c7225e490412d622339825",
+    "old_contract_sha256": "28dfccc85c9689ce1d061516d4e1b43d47500bad2775f7e126ae67d5b0d33d97",
+    "original": {
+      "verdict": "PROVED",
+      "scope": "All 65536 exactly 2-byte preloaded TX vectors; one START, no refill or STOP; single digital protocol pin",
+      "l1": false,
+      "shifter": false,
+      "paths": 2,
+      "splits": 128,
+      "joins": 127,
+      "clocks": 20082453,
+      "max_clock": 2762524,
+      "steps": 49275,
+      "scenarios": 1,
+      "seconds": 2.147155,
+      "limits": {
+        "steps": 2000000,
+        "clocks": 3653009
+      },
+      "program_sha256": "0c86e5022ed2abb7fa3adf783701f3d974acb17dd4210516577afd0901996d22"
+    },
+    "rejected": {
+      "XOR ISR, 255 -> XOR ISR, 254": {
+        "verdict": "FAILED",
+        "scope": "All 65536 exactly 2-byte preloaded TX vectors; one START, no refill or STOP; single digital protocol pin",
+        "l1": false,
+        "shifter": false,
+        "counterexample": {
+          "scenario": {
+            "name": "frame"
+          },
+          "bits": {
+            "tx0[0]": 0,
+            "tx0[1]": 0,
+            "tx0[2]": 0,
+            "tx0[3]": 0,
+            "tx0[4]": 0,
+            "tx0[5]": 0,
+            "tx0[6]": 0,
+            "tx0[7]": 0,
+            "tx1[0]": 0,
+            "tx1[1]": 0,
+            "tx1[2]": 0,
+            "tx1[3]": 0,
+            "tx1[4]": 0,
+            "tx1[5]": 0,
+            "tx1[6]": 0,
+            "tx1[7]": 0
+          },
+          "tx": [
+            0,
+            0
+          ],
+          "peer": 0,
+          "cycle": 945012,
+          "obligation": "waveform phase 9.1",
+          "symbolic_observation": {
+            "cycle": 945012,
+            "obligation": "waveform phase 9.1",
+            "pins": 7,
+            "oe": 7,
+            "bus": 7,
+            "push": null,
+            "fault": 0
+          },
+          "peer_timing": {}
+        },
+        "model_replay": {
+          "cycle": 945012,
+          "obligation": "waveform phase 9.1",
+          "pins": 7,
+          "oe": 7,
+          "bus": 7,
+          "push": null,
+          "fault": 0
+        },
+        "paths": 0,
+        "splits": 24,
+        "joins": 12,
+        "clocks": 3284987,
+        "max_clock": 945012,
+        "steps": 8350,
+        "scenarios": 1,
+        "seconds": 6.682938,
+        "limits": {
+          "steps": 2000000,
+          "clocks": 3653009
+        },
+        "program_sha256": "aa1e3df70253cfd92472472de6792e6e3fcb5b34b2aa19b21bb83e92af28d9b0"
+      },
+      "DELAY 179988 -> DELAY 159988": {
+        "verdict": "FAILED",
+        "scope": "All 65536 exactly 2-byte preloaded TX vectors; one START, no refill or STOP; single digital protocol pin",
+        "l1": false,
+        "shifter": false,
+        "counterexample": {
+          "scenario": {
+            "name": "frame"
+          },
+          "bits": {
+            "tx0[0]": 0,
+            "tx0[1]": 0,
+            "tx0[2]": 0,
+            "tx0[3]": 0,
+            "tx0[4]": 0,
+            "tx0[5]": 0,
+            "tx0[6]": 0,
+            "tx0[7]": 0,
+            "tx1[0]": 0,
+            "tx1[1]": 0,
+            "tx1[2]": 0,
+            "tx1[3]": 0,
+            "tx1[4]": 0,
+            "tx1[5]": 0,
+            "tx1[6]": 0,
+            "tx1[7]": 0
+          },
+          "tx": [
+            0,
+            0
+          ],
+          "peer": 0,
+          "cycle": 520006,
+          "obligation": "waveform phase 0.1",
+          "symbolic_observation": {
+            "cycle": 520006,
+            "obligation": "waveform phase 0.1",
+            "pins": 5,
+            "oe": 7,
+            "bus": 5,
+            "push": null,
+            "fault": 0
+          },
+          "peer_timing": {}
+        },
+        "model_replay": {
+          "cycle": 520006,
+          "obligation": "waveform phase 0.1",
+          "pins": 5,
+          "oe": 7,
+          "bus": 5,
+          "push": null,
+          "fault": 0
+        },
+        "paths": 0,
+        "splits": 0,
+        "joins": 0,
+        "clocks": 520007,
+        "max_clock": 520006,
+        "steps": 2234,
+        "scenarios": 1,
+        "seconds": 3.605165,
+        "limits": {
+          "steps": 2000000,
+          "clocks": 3653009
+        },
+        "program_sha256": "0e16da874303613ed0279065dd9d189f2e6edd190e86c5bfea060d9e1f34b396"
+      }
+    },
+    "differences": {
+      "overlong carrier high": {
+        "rules": {
+          "verdict": "PROVED",
+          "scope": "All 65536 exactly 2-byte preloaded TX vectors; one START, no refill or STOP; single digital protocol pin",
+          "l1": false,
+          "shifter": false,
+          "paths": 2,
+          "splits": 128,
+          "joins": 127,
+          "clocks": 20082453,
+          "max_clock": 2762524,
+          "steps": 49275,
+          "scenarios": 1,
+          "seconds": 1.878324,
+          "limits": {
+            "steps": 2000000,
+            "clocks": 3653009
+          },
+          "program_sha256": "c21ce8354e1353966c1f4056510dfcf073283c99621490a8be512b08b99eedfb"
+        },
+        "existing": {
+          "verdict": "FAILED",
+          "scope": "All 2^16 preloaded address/command pairs, LSB first with complements; single NEC frame and 38 kHz carrier",
+          "l1": false,
+          "shifter": false,
+          "counterexample": {
+            "scenario": {
+              "name": "frame"
+            },
+            "bits": {
+              "tx0[0]": 0,
+              "tx0[1]": 0,
+              "tx0[2]": 0,
+              "tx0[3]": 0,
+              "tx0[4]": 0,
+              "tx0[5]": 0,
+              "tx0[6]": 0,
+              "tx0[7]": 0,
+              "tx1[0]": 0,
+              "tx1[1]": 0,
+              "tx1[2]": 0,
+              "tx1[3]": 0,
+              "tx1[4]": 0,
+              "tx1[5]": 0,
+              "tx1[6]": 0,
+              "tx1[7]": 0
+            },
+            "tx": [
+              0,
+              0
+            ],
+            "peer": 0,
+            "cycle": 390,
+            "obligation": "carrier high: 384 clocks outside [334, 368]",
+            "symbolic_observation": {
+              "cycle": 390,
+              "obligation": "carrier high: 384 clocks outside [334, 368]",
+              "pins": 1,
+              "oe": 7,
+              "bus": 1,
+              "push": null,
+              "fault": 0
+            },
+            "peer_timing": {}
+          },
+          "model_replay": {
+            "cycle": 390,
+            "obligation": "carrier high: 384 clocks outside [334, 368]",
+            "pins": 1,
+            "oe": 7,
+            "bus": 1,
+            "push": null,
+            "fault": 0
+          },
+          "paths": 0,
+          "splits": 0,
+          "joins": 0,
+          "clocks": 391,
+          "max_clock": 390,
+          "steps": 7,
+          "scenarios": 1,
+          "seconds": 0.002802,
+          "limits": {
+            "steps": 4000000,
+            "clocks": 3000000
+          },
+          "program_sha256": "c21ce8354e1353966c1f4056510dfcf073283c99621490a8be512b08b99eedfb"
+        }
+      }
+    },
+    "changed_launch": {
+      "verdict": "FAILED",
+      "scope": "All 65536 exactly 2-byte preloaded TX vectors; one START, no refill or STOP; single digital protocol pin",
+      "l1": false,
+      "shifter": false,
+      "counterexample": {
+        "scenario": {
+          "name": "frame"
+        },
+        "bits": {
+          "tx0[0]": 0,
+          "tx0[1]": 0,
+          "tx0[2]": 0,
+          "tx0[3]": 0,
+          "tx0[4]": 0,
+          "tx0[5]": 0,
+          "tx0[6]": 0,
+          "tx0[7]": 0,
+          "tx1[0]": 0,
+          "tx1[1]": 0,
+          "tx1[2]": 0,
+          "tx1[3]": 0,
+          "tx1[4]": 0,
+          "tx1[5]": 0,
+          "tx1[6]": 0,
+          "tx1[7]": 0
+        },
+        "tx": [
+          0,
+          0
+        ],
+        "peer": 0,
+        "cycle": 2,
+        "obligation": "missing frame launch",
+        "symbolic_observation": {
+          "cycle": 2,
+          "obligation": "missing frame launch",
+          "pins": 0,
+          "oe": 7,
+          "bus": 0,
+          "push": null,
+          "fault": 0
+        },
+        "peer_timing": {}
+      },
+      "model_replay": {
+        "cycle": 2,
+        "obligation": "missing frame launch",
+        "pins": 0,
+        "oe": 7,
+        "bus": 0,
+        "push": null,
+        "fault": 0
+      },
+      "paths": 0,
+      "splits": 0,
+      "joins": 0,
+      "clocks": 3,
+      "max_clock": 2,
+      "steps": 2,
+      "scenarios": 1,
+      "seconds": 0.00086,
+      "limits": {
+        "steps": 2000000,
+        "clocks": 3653009
+      },
+      "program_sha256": "0c86e5022ed2abb7fa3adf783701f3d974acb17dd4210516577afd0901996d22"
+    },
+    "changed_timing": {
+      "verdict": "FAILED",
+      "scope": "All 65536 exactly 2-byte preloaded TX vectors; one START, no refill or STOP; single digital protocol pin",
+      "l1": false,
+      "shifter": false,
+      "counterexample": {
+        "scenario": {
+          "name": "frame"
+        },
+        "bits": {
+          "tx0[0]": 0,
+          "tx0[1]": 0,
+          "tx0[2]": 0,
+          "tx0[3]": 0,
+          "tx0[4]": 0,
+          "tx0[5]": 0,
+          "tx0[6]": 0,
+          "tx0[7]": 0,
+          "tx1[0]": 0,
+          "tx1[1]": 0,
+          "tx1[2]": 0,
+          "tx1[3]": 0,
+          "tx1[4]": 0,
+          "tx1[5]": 0,
+          "tx1[6]": 0,
+          "tx1[7]": 0
+        },
+        "tx": [
+          0,
+          0
+        ],
+        "peer": 0,
+        "cycle": 585006,
+        "obligation": "waveform phase 1.1",
+        "symbolic_observation": {
+          "cycle": 585006,
+          "obligation": "waveform phase 1.1",
+          "pins": 5,
+          "oe": 7,
+          "bus": 5,
+          "push": null,
+          "fault": 0
+        },
+        "peer_timing": {}
+      },
+      "model_replay": {
+        "cycle": 585006,
+        "obligation": "waveform phase 1.1",
+        "pins": 5,
+        "oe": 7,
+        "bus": 5,
+        "push": null,
+        "fault": 0
+      },
+      "paths": 0,
+      "splits": 1,
+      "joins": 0,
+      "clocks": 585009,
+      "max_clock": 585006,
+      "steps": 2399,
+      "scenarios": 1,
+      "seconds": 4.037006,
+      "limits": {
+        "steps": 2000000,
+        "clocks": 3653009
+      },
+      "program_sha256": "0c86e5022ed2abb7fa3adf783701f3d974acb17dd4210516577afd0901996d22",
+      "rules_sha256": "2488b1332fcaade389368e55767a44a1387401ec08ed6ed3702a4e3d6e036958"
+    }
+  }
+}

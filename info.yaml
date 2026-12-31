@@ -22,6 +22,7 @@ project:
     - "pl_store.v"
     - "pl_ihp_sram.v"
     - "pl_engine.v"
+    - "pl_receiver.v"
     - "pl_fifo.v"
 
 # The pinout of your project. Leave unused pins blank. DO NOT delete or add any pins.

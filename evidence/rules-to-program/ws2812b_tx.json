@@ -1,0 +1,125 @@
+{
+  "verdict": "PROVED",
+  "scope": "All 281474976710656 exactly 6-byte preloaded TX vectors; one START, no refill or STOP; single digital protocol pin",
+  "search": {
+    "structures": [
+      "staged",
+      "branch"
+    ],
+    "setup_clocks": [
+      14,
+      18,
+      12,
+      16,
+      20,
+      22,
+      24,
+      10,
+      8,
+      6,
+      4,
+      2,
+      26,
+      28,
+      30,
+      32
+    ],
+    "durations": [
+      "middle",
+      "lower",
+      "upper"
+    ],
+    "launch_clocks": [
+      9000,
+      2001,
+      16000
+    ],
+    "grid_points": 288
+  },
+  "limits": {
+    "candidates": 500,
+    "full_proofs": 40,
+    "steps_per_proof": null,
+    "clocks_per_proof": null
+  },
+  "carrier": null,
+  "program": "; Generated from sampled-clock waveform rules at 40 MHz.\n; staged, 14 clocks setup, middle segment durations.\n; Legacy cadence. Pin 0 is the protocol output; use external idle bias.\n; Exactly the declared FIFO bytes must be preloaded before START.\nPULL 400000\nPINS 3, 0, 3\nWAIT_AT 8986\n; FIFO byte 0, MSB first.\nLDI Y, 8\nbit_1:\nSTAGE 1, 1, 1\nCOMMIT_AT 14\nOUT MSB, 1\nNOP\nJMP PINHIGH, 1, one_2\nSTAGE 1, 0, 1\nCOMMIT_AT 16\nWAIT_AT 20\nJMP cell_end_3\none_2:\nSTAGE 1, 0, 1\nCOMMIT_AT 32\nWAIT_AT 4\ncell_end_3:\nJMP YLOOP, bit_1\n; FIFO byte 1, MSB first.\nPULL 400000\nLDI Y, 8\nbit_4:\nSTAGE 1, 1, 1\nCOMMIT_AT 14\nOUT MSB, 1\nNOP\nJMP PINHIGH, 1, one_5\nSTAGE 1, 0, 1\nCOMMIT_AT 16\nWAIT_AT 20\nJMP cell_end_6\none_5:\nSTAGE 1, 0, 1\nCOMMIT_AT 32\nWAIT_AT 4\ncell_end_6:\nJMP YLOOP, bit_4\n; FIFO byte 2, MSB first.\nPULL 400000\nLDI Y, 8\nbit_7:\nSTAGE 1, 1, 1\nCOMMIT_AT 14\nOUT MSB, 1\nNOP\nJMP PINHIGH, 1, one_8\nSTAGE 1, 0, 1\nCOMMIT_AT 16\nWAIT_AT 20\nJMP cell_end_9\none_8:\nSTAGE 1, 0, 1\nCOMMIT_AT 32\nWAIT_AT 4\ncell_end_9:\nJMP YLOOP, bit_7\n; FIFO byte 3, MSB first.\nPULL 400000\nLDI Y, 8\nbit_10:\nSTAGE 1, 1, 1\nCOMMIT_AT 14\nOUT MSB, 1\nNOP\nJMP PINHIGH, 1, one_11\nSTAGE 1, 0, 1\nCOMMIT_AT 16\nWAIT_AT 20\nJMP cell_end_12\none_11:\nSTAGE 1, 0, 1\nCOMMIT_AT 32\nWAIT_AT 4\ncell_end_12:\nJMP YLOOP, bit_10\n; FIFO byte 4, MSB first.\nPULL 400000\nLDI Y, 8\nbit_13:\nSTAGE 1, 1, 1\nCOMMIT_AT 14\nOUT MSB, 1\nNOP\nJMP PINHIGH, 1, one_14\nSTAGE 1, 0, 1\nCOMMIT_AT 16\nWAIT_AT 20\nJMP cell_end_15\none_14:\nSTAGE 1, 0, 1\nCOMMIT_AT 32\nWAIT_AT 4\ncell_end_15:\nJMP YLOOP, bit_13\n; FIFO byte 5, MSB first.\nPULL 400000\nLDI Y, 8\nbit_16:\nSTAGE 1, 1, 1\nCOMMIT_AT 14\nOUT MSB, 1\nNOP\nJMP PINHIGH, 1, one_17\nSTAGE 1, 0, 1\nCOMMIT_AT 16\nWAIT_AT 20\nJMP cell_end_18\none_17:\nSTAGE 1, 0, 1\nCOMMIT_AT 32\nWAIT_AT 4\ncell_end_18:\nJMP YLOOP, bit_16\n; Park at idle, hold quiet time, then release at HALT.\nSTAGE 1, 0, 1\nCOMMIT_AT 14\nWAIT_AT 2001\nHALT\n",
+  "words": 96,
+  "proof": {
+    "verdict": "PROVED",
+    "scope": "All 281474976710656 exactly 6-byte preloaded TX vectors; one START, no refill or STOP; single digital protocol pin",
+    "l1": false,
+    "shifter": false,
+    "paths": 2,
+    "splits": 48,
+    "joins": 47,
+    "clocks": 17519,
+    "max_clock": 13403,
+    "steps": 1139,
+    "scenarios": 1,
+    "seconds": 0.058632,
+    "limits": {
+      "steps": 2000000,
+      "clocks": 21233
+    }
+  },
+  "owner": 3,
+  "loopback": 2,
+  "program_sha256": "99159ae9db9b537ad9392701810b0391f77db920f890dc6bb5caabcc98102547",
+  "structure": "staged",
+  "timing": {
+    "lead": 14,
+    "launch": 9000,
+    "rank": "middle"
+  },
+  "counts": {
+    "visited": 1,
+    "duplicate": 0,
+    "replay_rejections": 0,
+    "full_proofs": 1,
+    "failed_proofs": 0
+  },
+  "rejected": {},
+  "unresolved": {},
+  "counterexamples": 0,
+  "seconds": 0.059293,
+  "existing_contract": {
+    "verdict": "PROVED",
+    "scope": "All 2^48 preloaded GRB pixel pairs; legacy WS2812B high, low, period and reset limits at 40 MHz",
+    "l1": false,
+    "shifter": false,
+    "paths": 2,
+    "splits": 48,
+    "joins": 47,
+    "clocks": 17519,
+    "max_clock": 13403,
+    "steps": 1139,
+    "scenarios": 1,
+    "seconds": 0.058001,
+    "limits": {
+      "steps": 2000000,
+      "clocks": 35000
+    }
+  },
+  "python": "3.9.6",
+  "rules_sha256": "5c76d53f4a6ad6144806fe36082aa81ed8190b5700923cea90f1783f7b9946da",
+  "existing_contract_sha256": "8bf021934cd418bc47f1ccdc6b3fa3db1176685c927ec1d409b9b640ff2340c0",
+  "concrete_vectors": [
+    "000000000000",
+    "ffffffffffff",
+    "969696969696",
+    "696969696969",
+    "555555555555",
+    "aaaaaaaaaaaa",
+    "4ee8b76e0366",
+    "5d95346a116b",
+    "1606b4260c38",
+    "4ea26e8de6fb",
+    "ebbed4b01339",
+    "2396034ea9f2",
+    "13fa6f5e2ec9",
+    "66b4947dfab6",
+    "7e24e0728318",
+    "6fee1849b138"
+  ]
+}

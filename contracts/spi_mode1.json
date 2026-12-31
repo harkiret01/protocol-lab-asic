@@ -1,0 +1,30 @@
+{
+  "protocol": "spi",
+  "reference": "Motorola SPI CPOL/CPHA transfer convention; project 1 MHz profile",
+  "scope": "Mode 1; all 65,536 MOSI/MISO byte pairs; target MISO changes at an independently chosen delay of 0..4 clocks after each launch, with three-clock sampled feedback; CS setup 4..96 clocks, exact 20-clock SCLK half-period",
+  "mode": 1,
+  "owner": 11,
+  "bias": 8,
+  "loopback": 4,
+  "tx_bytes": 1,
+  "peer_byte": true,
+  "half_period": 20,
+  "settle_max": 10,
+  "miso_delay": [
+    0,
+    4
+  ],
+  "launch": [
+    2,
+    96
+  ],
+  "deselect": [
+    4,
+    128
+  ],
+  "max_cycles": 600,
+  "first_edge": [
+    4,
+    96
+  ]
+}

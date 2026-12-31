@@ -7,6 +7,10 @@ on:
         description: "Optional: finished gds run ID whose netlist the gate-level tests should replay"
         required: false
         type: string
+      gate_tests:
+        description: "Optional: replay only this test module, for example test_receiver_pins"
+        required: false
+        type: string
 jobs:
   test:
     runs-on: ubuntu-26.04
@@ -15,10 +19,11 @@ jobs:
         uses: actions/checkout@v7
         with:
           submodules: recursive
+          fetch-depth: 0
 
-      - name: Install iverilog
+      - name: Install iverilog and yosys
         shell: bash
-        run: sudo apt-get update && sudo apt-get install -y iverilog
+        run: sudo apt-get update && sudo apt-get install -y iverilog yosys
 
       # Set Python up and install cocotb
       - name: Setup python
@@ -42,6 +47,27 @@ jobs:
           # make will return success even if the tests fail, so check results.xml for failed tests
           python -m cocotb_tools.check_results results.xml
 
+      - name: Run the original L1-only host contract
+        working-directory: test
+        run: |
+          mkdir -p output
+          make L1_COMPAT_TEST=yes COCOTB_RESULTS_FILE=output/l1-compat.xml
+          python -m cocotb_tools.check_results output/l1-compat.xml
+
+      - name: Check Receiver model, pin judges and bounded engine properties
+        run: |
+          python verification/receiver_checks.py
+          python verification/formal_receiver.py
+
+      - name: Compare Receiver RTL and model at sub-clock pin timings
+        working-directory: test
+        run: |
+          mkdir -p output
+          make RECEIVER_TEST=yes COCOTB_RESULTS_FILE=output/receiver.xml
+          python -m cocotb_tools.check_results output/receiver.xml
+          make RECEIVER_TEST=yes RECEIVER_SRAM_TEST=yes COCOTB_RESULTS_FILE=output/receiver-sram.xml
+          python -m cocotb_tools.check_results output/receiver-sram.xml
+
       - name: Test Summary
         uses: test-summary/action@v2.6
         with:
@@ -60,6 +86,8 @@ jobs:
             build/verification/*.json
             build/verification/firmware/report.json
             build/verification/firmware/*.csv
+            build/verification/receiver-formal/*.json
+            build/verification/receiver-formal/*.log
 
   # Rerun the gate-level tests on a finished build after a test-only change.
   gate-level-replay:
@@ -115,11 +143,14 @@ jobs:
           sudo apt-get install -y ./iverilog_13.0-1_amd64.deb
       - name: Run the gate-level tests
         shell: bash
+        env:
+          GATE_TESTS: ${{ inputs.gate_tests }}
         run: |
+          [[ "$GATE_TESTS" =~ ^[a-z_]*$ ]]
           cp tt_submission/*.v test/gate_level_netlist.v
           cd test
           make clean
-          GATES=yes make
+          GATES=yes make ${GATE_TESTS:+COCOTB_TEST_MODULES="$GATE_TESTS"}
           python -m cocotb_tools.check_results results.xml
       - uses: actions/upload-artifact@v7
         if: always()

@@ -15,6 +15,20 @@ OPNAMES = ["HALT", "PINS", "LDI", "OUT", "IN", "JMP", "DELAY", "WAIT",
            "PUSH", "PULL", "MARK", "WAIT_AT", "STAGE", "COMMIT_AT", "SAMPLE", "NOP"]
 DEFAULT_AW = 8
 
+# Fields are listed from least to most significant in the 24-bit payload.
+RECEIVER_FORMATS = {
+    0xf9: ("RXLINE", ("code", 2), ("invert", 1), ("pin", 3), ("pair", 3),
+           ("step", 11), ("seed", 4)),
+    0xfa: ("RXSYNC", ("pattern", 16), ("length", 5), ("gain", 2)),
+    0xfb: ("RXPOLY", ("width", 6)),
+    0xfc: ("RXINIT",),
+    0xfd: ("RXRES",),
+    0xfe: ("RXFRAME", ("end", 2), ("stuff", 2), ("run", 4),
+           ("msb", 1), ("target", 15)),
+    0xff: ("RXIN", ("window", 8), ("timeout", 16)),
+}
+
+
 class AssemblyError(ValueError):
     pass
 
@@ -53,6 +67,30 @@ def bounded(val, bits, what):
         raise AssemblyError(f"{what} must be 0..{(1<<bits)-1}, got {val}")
     return val
 
+def decode_receiver(word):
+    name, *fields = RECEIVER_FORMATS[word >> 24]
+    result = {"op": name, "word": word}
+    payload = word & 0xffffff
+    for name, bits in fields:
+        result[name] = payload & ((1 << bits) - 1)
+        payload >>= bits
+    if payload:
+        raise AssemblyError("reserved Receiver bits set")
+    op = result["op"]
+    legal = {
+        "RXLINE": lambda: result["code"] < 3 and 0 < result["step"] <= 1024,
+        "RXSYNC": lambda: 0 < result["length"] <= 16,
+        "RXPOLY": lambda: result["width"] <= 32,
+        "RXFRAME": lambda: result["end"] < 3 and result["stuff"] < 3 and
+        bool(result["run"]) == bool(result["stuff"]) and
+        bool(result["target"]) == (result["end"] != 2),
+        "RXIN": lambda: result["timeout"] != 0,
+    }
+    if op in legal and not legal[op]():
+        raise AssemblyError(f"illegal {op} fields")
+    return result
+
+
 def encode(mnemonic: str, args: list[str], symbols=None, aw=DEFAULT_AW) -> int:
     validate_aw(aw)
     symbols = symbols or {}
@@ -74,6 +112,35 @@ def encode(mnemonic: str, args: list[str], symbols=None, aw=DEFAULT_AW) -> int:
         if args[0].upper() != "ISR":
             raise AssemblyError("XOR destination must be ISR")
         return 0xf2000000 | bounded(n(args[1]), 8, "immediate")
+    if op == "SYMCFG":
+        argc(4)
+        index, mask, value, enable = [bounded(n(arg), bits, name)
+            for arg, bits, name in zip(args, (2, 8, 8, 8), ("index", "mask", "value", "enable"))]
+        if (value | enable) & ~mask:
+            raise AssemblyError("symbol value and enable must be subsets of mask")
+        return ((0xf3 + index) << 24) | (mask << 16) | (value << 8) | enable
+    if op == "SYMDIV":
+        argc(1)
+        ticks = bounded(n(args[0]), 16, "symbol ticks")
+        if not ticks:
+            raise AssemblyError("symbol divisor must be positive")
+        return 0xf7000000 | ticks
+    if op == "SYMOUT":
+        argc(1)
+        count = bounded(n(args[0]), 12, "symbol count")
+        if not count:
+            raise AssemblyError("symbol count must be positive")
+        return 0xf8000000 | count
+    for prefix, (name, *fields) in RECEIVER_FORMATS.items():
+        if op == name:
+            argc(len(fields))
+            word = prefix << 24
+            shift = 0
+            for arg, (field, bits) in zip(args, fields):
+                word |= bounded(n(arg), bits, field) << shift
+                shift += bits
+            decode_receiver(word)
+            return word
     if op not in OPNAMES:
         raise AssemblyError(f"unknown instruction {op}")
     code = OPNAMES.index(op) << 28
@@ -123,7 +190,8 @@ def encode(mnemonic: str, args: list[str], symbols=None, aw=DEFAULT_AW) -> int:
         code |= ticks
     return code
 
-def decode(word: int, aw=DEFAULT_AW) -> dict:
+def decode(word: int, aw=DEFAULT_AW, *, shifter=False, receiver=False) -> dict:
+    """Validate an instruction for the selected lane mode."""
     validate_aw(aw)
     bounded(word, 32, "word")
     op = word >> 28
@@ -158,6 +226,26 @@ def decode(word: int, aw=DEFAULT_AW) -> dict:
         elif subop==2:
             allowed|=0x020000ff
             d.update(op="XOR",value=word&255)
+        elif shifter and 3 <= subop <= 6:
+            allowed = 0xffffffff
+            mask, value, enable = (word >> 16) & 255, (word >> 8) & 255, word & 255
+            if (value | enable) & ~mask:
+                raise AssemblyError("symbol value and enable must be subsets of mask")
+            d.update(op="SYMCFG", index=subop-3, mask=mask, value=value, enable=enable)
+        elif shifter and subop == 7:
+            allowed |= 0x0700ffff
+            ticks = word & 65535
+            if not ticks:
+                raise AssemblyError("symbol divisor must be positive")
+            d.update(op="SYMDIV", ticks=ticks)
+        elif shifter and subop == 8:
+            allowed |= 0x08000fff
+            count = word & 4095
+            if not count:
+                raise AssemblyError("symbol count must be positive")
+            d.update(op="SYMOUT", count=count)
+        elif receiver and subop >= 9:
+            return decode_receiver(word)
         elif subop!=0:
             raise AssemblyError("illegal opcode F suboperation")
     if word & ~allowed:
@@ -166,13 +254,27 @@ def decode(word: int, aw=DEFAULT_AW) -> dict:
         raise AssemblyError("zero interval")
     return d
 
-def disassemble(word, aw=DEFAULT_AW):
-    d = decode(word, aw)
+def disassemble(word, aw=DEFAULT_AW, *, raw_words=True):
+    validate_aw(aw)
+    bounded(word, 32, "word")
+    try:
+        d = decode(word, aw, shifter=True, receiver=True)
+    except AssemblyError:
+        if not raw_words:
+            raise
+        return f".word 0x{word:08x}"
     op = d["op"]
+    if word >> 24 in RECEIVER_FORMATS:
+        fields = RECEIVER_FORMATS[word >> 24][1:]
+        return " ".join(filter(None, (op, ", ".join(str(d[name]) for name, _ in fields))))
     if op == "MOV":
         return "MOV OSR, ISR"
     if op == "XOR":
         return f"XOR ISR, 0x{d['value']:02x}"
+    if op == "SYMCFG":
+        return f"SYMCFG {d['index']}, {d['mask']}, {d['value']}, {d['enable']}"
+    if op == "SYMOUT":
+        return f"SYMOUT {d['count']}"
     if op in ("PINS", "STAGE"):
         return f"{op} 0x{d['mask']:02x}, 0x{d['value']:02x}, 0x{d['enable']:02x}"
     if op == "LDI":
@@ -248,8 +350,16 @@ def main():
                 args.listing.write_text(json.dumps(listing,indent=2)+"\n")
             print(f"assembled {len(words)} words ({len(words)*4} bytes)")
         else:
+            packed_words = 0
             for addr,word in enumerate(read_hex(args.hex)):
-                try: text = disassemble(word,args.aw)
+                if packed_words:
+                    print(f"{addr:02x}: {word:08x}  .word 0x{word:08x}")
+                    packed_words -= 1
+                    continue
+                try:
+                    text = disassemble(word,args.aw,raw_words=False)
+                    if word >> 24 == 0xf8:
+                        packed_words = ((word & 4095) + 15) // 16
                 except AssemblyError as exc: text=f".word 0x{word:08x} ; ILLEGAL: {exc}"
                 print(f"{addr:02x}: {word:08x}  {text}")
     except (AssemblyError,OSError) as exc:

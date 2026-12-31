@@ -1,0 +1,81 @@
+{
+  "reference": "Renesas AN-CM-418 section 3; Infineon AN2023-03 section 1.3.1; project envelope \u00b15%",
+  "clock_hz": 40000000,
+  "units": "clocks",
+  "idle": 0,
+  "launch": [
+    2,
+    128
+  ],
+  "leader": [
+    {
+      "level": 1,
+      "clocks": [
+        342000,
+        378000
+      ]
+    },
+    {
+      "level": 0,
+      "clocks": [
+        171000,
+        189000
+      ]
+    }
+  ],
+  "cells": {
+    "0": {
+      "segments": [
+        {
+          "level": 1,
+          "clocks": [
+            21375,
+            23625
+          ]
+        },
+        {
+          "level": 0,
+          "clocks": [
+            21375,
+            23625
+          ]
+        }
+      ]
+    },
+    "1": {
+      "segments": [
+        {
+          "level": 1,
+          "clocks": [
+            21375,
+            23625
+          ]
+        },
+        {
+          "level": 0,
+          "clocks": [
+            64125,
+            70875
+          ]
+        }
+      ]
+    }
+  },
+  "frame": [
+    {
+      "bytes": 2,
+      "order": "lsb",
+      "complement": true
+    }
+  ],
+  "trailer": [
+    {
+      "level": 1,
+      "clocks": [
+        21375,
+        23625
+      ]
+    }
+  ],
+  "quiet": 38000
+}

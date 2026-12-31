@@ -6,7 +6,7 @@ SIM ?= icarus
 FST ?= -fst # Use more efficient FST format
 TOPLEVEL_LANG ?= verilog
 SRC_DIR = $(PWD)/../src
-PROJECT_SOURCES = pl_engine.v pl_fifo.v pl_store.v pl_ihp_sram.v pl_host.v project.v
+PROJECT_SOURCES = pl_engine.v pl_receiver.v pl_fifo.v pl_store.v pl_ihp_sram.v pl_host.v project.v
 
 ifneq ($(GATES),yes)
 
@@ -45,7 +45,35 @@ VERILOG_SOURCES += $(PWD)/tb.v
 TOPLEVEL = tb
 
 # List test modules to run, separated by commas and without the .py suffix:
-COCOTB_TEST_MODULES = test
+# Both use only the chip's pins, so they also run on the finished layout.
+COCOTB_TEST_MODULES = test,test_receiver_pins
+
+# The default suite and the Receiver suite both run on the full hardware.
+ifneq ($(GATES),yes)
+ifeq ($(RECEIVER_TEST),yes)
+SIM_BUILD = sim_build/rtl_receiver
+TOPLEVEL = tb_receiver
+VERILOG_SOURCES += $(PWD)/tb_receiver.v
+COCOTB_TEST_MODULES = test_receiver
+# RECEIVER_SRAM_TEST=yes swaps the register memory for the chip's real SRAM macro model.
+ifeq ($(RECEIVER_SRAM_TEST),yes)
+SIM_BUILD = sim_build/rtl_receiver_sram
+COMPILE_ARGS += -DSIM -DFUNCTIONAL -DPL_USE_IHP_SRAM
+SRAM_MODELS = $(PWD)/../build/pdk/sram
+VERILOG_SOURCES += $(SRAM_MODELS)/RM_IHPSG13_1P_256x32_c2_bm_bist.v
+VERILOG_SOURCES += $(SRAM_MODELS)/RM_IHPSG13_1P_core_behavioral_bm_bist.v
+export RECEIVER_SRAM_TEST
+endif
+endif
+endif
+
+# The default run covers every original test. L1_COMPAT_TEST=yes additionally checks the
+# L1 host contract with the symbol shifter compiled out.
+ifeq ($(L1_COMPAT_TEST),yes)
+SIM_BUILD = sim_build/rtl_l1_compat
+COMPILE_ARGS += -DL1_COMPAT_TEST
+COCOTB_TEST_FILTER ?= test_l1_fetch
+endif
 
 # include cocotb's make rules to take care of the simulator setup
 include $(shell cocotb-config --makefiles)/Makefile.sim

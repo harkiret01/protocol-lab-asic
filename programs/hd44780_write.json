@@ -1,0 +1,130 @@
+{
+  "symbols": {
+    "byte": 2,
+    "nibble": 4
+  },
+  "listing": [
+    {
+      "address": 0,
+      "word": "103f003f",
+      "line": 3,
+      "source": "PINS 63, 0, 63"
+    },
+    {
+      "address": 1,
+      "word": "23000002",
+      "line": 4,
+      "source": "LDI Y, 2"
+    },
+    {
+      "address": 2,
+      "word": "90009c40",
+      "line": 6,
+      "source": "PULL 40000"
+    },
+    {
+      "address": 3,
+      "word": "21000002",
+      "line": 7,
+      "source": "LDI X, 2"
+    },
+    {
+      "address": 4,
+      "word": "38000005",
+      "line": 9,
+      "source": "OUT MSB, 5"
+    },
+    {
+      "address": 5,
+      "word": "38000004",
+      "line": 10,
+      "source": "OUT MSB, 4"
+    },
+    {
+      "address": 6,
+      "word": "38000003",
+      "line": 11,
+      "source": "OUT MSB, 3"
+    },
+    {
+      "address": 7,
+      "word": "38000002",
+      "line": 12,
+      "source": "OUT MSB, 2"
+    },
+    {
+      "address": 8,
+      "word": "60000028",
+      "line": 13,
+      "source": "DELAY 40"
+    },
+    {
+      "address": 9,
+      "word": "10020202",
+      "line": 14,
+      "source": "PINS 2, 2, 2"
+    },
+    {
+      "address": 10,
+      "word": "60000028",
+      "line": 15,
+      "source": "DELAY 40"
+    },
+    {
+      "address": 11,
+      "word": "10020002",
+      "line": 16,
+      "source": "PINS 2, 0, 2"
+    },
+    {
+      "address": 12,
+      "word": "60000028",
+      "line": 17,
+      "source": "DELAY 40"
+    },
+    {
+      "address": 13,
+      "word": "51000004",
+      "line": 18,
+      "source": "JMP LOOP, nibble"
+    },
+    {
+      "address": 14,
+      "word": "60000960",
+      "line": 19,
+      "source": "DELAY 2400"
+    },
+    {
+      "address": 15,
+      "word": "10010101",
+      "line": 20,
+      "source": "PINS 1, 1, 1"
+    },
+    {
+      "address": 16,
+      "word": "56000002",
+      "line": 21,
+      "source": "JMP YLOOP, byte"
+    },
+    {
+      "address": 17,
+      "word": "00000000",
+      "line": 22,
+      "source": "HALT"
+    }
+  ],
+  "words": 18,
+  "address_width": 8,
+  "owner": 63,
+  "open_drain": 0,
+  "tx_bytes": 2,
+  "rx_bytes": 0,
+  "protocol": "HD44780 write in initialized 4-bit mode",
+  "tx_example": [
+    128,
+    65
+  ],
+  "padded_words": 256,
+  "clock_hz": 40000000,
+  "status": "generated; consult verification evidence for tested capabilities"
+}

@@ -1,0 +1,49 @@
+{
+  "reference": "TIA/EIA asynchronous 8N1 framing; project 347-clock bit profile",
+  "clock_hz": 40000000,
+  "units": "clocks",
+  "idle": 1,
+  "launch": [
+    2,
+    128
+  ],
+  "leader": [],
+  "cells": {
+    "0": {
+      "segments": [
+        {
+          "level": 0,
+          "clocks": [
+            347,
+            347
+          ]
+        }
+      ]
+    },
+    "1": {
+      "segments": [
+        {
+          "level": 1,
+          "clocks": [
+            347,
+            347
+          ]
+        }
+      ]
+    }
+  },
+  "frame": [
+    {
+      "bits": "0"
+    },
+    {
+      "bytes": 1,
+      "order": "lsb"
+    },
+    {
+      "bits": "1"
+    }
+  ],
+  "trailer": [],
+  "quiet": 0
+}

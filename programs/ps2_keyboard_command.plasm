@@ -1,0 +1,112 @@
+; Open-drain clock0/data1. Handle one host Enable Scanning transaction.
+WAIT FALL, 0, 800000
+WAIT LOW, 1, 800000
+WAIT HIGH, 0, 800000
+MARK
+STAGE 1, 0, 1
+COMMIT_AT 1600
+STAGE 1, 1, 1
+COMMIT_AT 1600
+JMP PINHIGH, 1, bad_frame
+LDI X, 8
+rx_even:
+STAGE 1, 0, 1
+COMMIT_AT 1600
+STAGE 1, 1, 1
+COMMIT_AT 1600
+IN LSB, 1
+JMP PINHIGH, 1, rx_odd_count
+rx_even_count:
+JMP LOOP, rx_even
+STAGE 1, 0, 1
+COMMIT_AT 1600
+STAGE 1, 1, 1
+COMMIT_AT 1600
+JMP PINLOW, 1, resend
+JMP command
+rx_odd:
+STAGE 1, 0, 1
+COMMIT_AT 1600
+STAGE 1, 1, 1
+COMMIT_AT 1600
+IN LSB, 1
+JMP PINHIGH, 1, rx_even_count
+rx_odd_count:
+JMP LOOP, rx_odd
+STAGE 1, 0, 1
+COMMIT_AT 1600
+STAGE 1, 1, 1
+COMMIT_AT 1600
+JMP PINHIGH, 1, resend
+JMP command
+command:
+XOR ISR, 0xf4
+JMP NONZERO, resend
+LDI OSR, 0xfa
+JMP stop_bit
+resend:
+LDI OSR, 0xfe
+stop_bit:
+STAGE 1, 0, 1
+COMMIT_AT 1600
+STAGE 1, 1, 1
+COMMIT_AT 1600
+JMP PINLOW, 1, bad_frame
+WAIT_AT 800
+PINS 2, 0, 2
+STAGE 1, 0, 1
+COMMIT_AT 800
+STAGE 1, 1, 1
+COMMIT_AT 1600
+WAIT_AT 800
+PINS 2, 2, 2
+DELAY 2000
+MARK
+WAIT_AT 800
+PINS 2, 0, 2
+STAGE 1, 0, 1
+COMMIT_AT 800
+STAGE 1, 1, 1
+COMMIT_AT 1600
+LDI X, 8
+even_bit:
+WAIT_AT 800
+OUT LSB, 1
+STAGE 1, 0, 1
+COMMIT_AT 800
+JMP PINHIGH, 1, odd_finish
+even_finish:
+STAGE 1, 1, 1
+COMMIT_AT 1600
+JMP LOOP, even_bit
+WAIT_AT 800
+PINS 2, 2, 2
+JMP parity
+odd_bit:
+WAIT_AT 800
+OUT LSB, 1
+STAGE 1, 0, 1
+COMMIT_AT 800
+JMP PINHIGH, 1, even_finish
+odd_finish:
+STAGE 1, 1, 1
+COMMIT_AT 1600
+JMP LOOP, odd_bit
+WAIT_AT 800
+PINS 2, 0, 2
+JMP parity
+parity:
+STAGE 1, 0, 1
+COMMIT_AT 800
+STAGE 1, 1, 1
+COMMIT_AT 1600
+WAIT_AT 800
+PINS 2, 2, 2
+STAGE 1, 0, 1
+COMMIT_AT 800
+STAGE 1, 1, 1
+COMMIT_AT 1600
+DELAY 2000
+HALT
+bad_frame:
+HALT

@@ -3,6 +3,24 @@ on: [push, workflow_dispatch]
 permissions:
   contents: read
 jobs:
+  formal-engine:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Install Yosys and Icarus
+        run: sudo apt-get update && sudo apt-get install -y yosys iverilog
+      - name: Run the engine property and mutation gate
+        run: python3 verification/run.py --suite formal-engine
+      - name: Preserve the engine proof, witnesses and provenance
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: formal-engine
+          path: build/formal-engine/
+          if-no-files-found: error
   independent-checks:
     runs-on: ubuntu-26.04
     timeout-minutes: 45
@@ -32,7 +50,13 @@ jobs:
       - name: Check the independent protocol monitor catches known defects
         run: python verification/reviewer_heldout.py --self-test
       - name: Run the withheld workload against frozen RTL through external pins
-        run: python verification/reviewer_heldout.py programs/pulse_uart_heldout.hex --timeout 600 --build-dir build/heldout-complete
+        run: |
+          frozen_rtl="$RUNNER_TEMP/rtl-freeze-1"
+          git worktree add --detach "$frozen_rtl" rtl-freeze-1
+          mkdir -p "$frozen_rtl/build/pdk"
+          cp -R build/pdk/sram "$frozen_rtl/build/pdk/"
+          python verification/reviewer_heldout.py programs/pulse_uart_heldout.hex \
+            --root "$frozen_rtl" --timeout 600 --build-dir "$GITHUB_WORKSPACE/build/heldout-complete"
       - name: Preserve scoped evidence including source hashes
         if: always()
         uses: actions/upload-artifact@v7

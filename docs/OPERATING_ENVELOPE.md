@@ -8,7 +8,7 @@ timing margin are recorded separately.
 |---|---|
 | Program storage | Two independent 256-word stores, 32 bits per word; load only while stopped |
 | Output pins | Eight shared digital pins; each driven pin belongs to at most one engine |
-| Ordinary instruction | Two core cycles, or 50 ns at 40 MHz |
+| Ordinary fall-through | Two core cycles in legacy mode; one core cycle with L1 enabled (50 ns and 25 ns at the configured 40 MHz target) |
 | Waiting instruction | Checks its condition on every core cycle after arming |
 | Time counter | 24 bits; wraps every 419.4304 ms at 40 MHz |
 | Scheduled interval | 1 through 8,388,607 cycles; maximum 209.715175 ms at 40 MHz |
@@ -57,3 +57,11 @@ error behavior. New rates, target roles or response windows require programs and
 independent checks. Omitted capabilities include analog line coding, coherent
 asynchronous bus capture, I2C multi-controller arbitration in supplied firmware,
 and unbounded streaming into an unserviced finite queue.
+
+
+With packed symbol TX enabled, each stream adds a single trace record at
+completion. The USB and Ethernet TX examples expose digital line commands on
+the existing GPIO. Board validation covers the transceiver or line driver,
+termination, clock accuracy and actual bus waveform. See the [Core D
+status](proposals/HW_UPGRADE_PROPOSAL.md#low-speed-usb-device) for the separate
+simulation and physical evidence.

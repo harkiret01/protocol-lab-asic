@@ -1,0 +1,198 @@
+; SWCLK0/SWDIO1. Each ACK is pushed in observed wire order.
+; TX FIFO contains little-endian SELECT and one parity bit.
+PINS 1, 0, 1
+MARK
+PINS 2, 2, 2
+LDI X, 56
+reset_one:
+STAGE 1, 1, 1
+COMMIT_AT 20
+STAGE 1, 0, 1
+COMMIT_AT 20
+JMP LOOP, reset_one
+LDI OSR, 0x9e
+LDI X, 8
+select_lo:
+OUT LSB, 1
+STAGE 1, 1, 1
+COMMIT_AT 20
+STAGE 1, 0, 1
+COMMIT_AT 20
+JMP LOOP, select_lo
+LDI OSR, 0xe7
+LDI X, 8
+select_hi:
+OUT LSB, 1
+STAGE 1, 1, 1
+COMMIT_AT 20
+STAGE 1, 0, 1
+COMMIT_AT 20
+JMP LOOP, select_hi
+PINS 2, 2, 2
+LDI X, 56
+reset_two:
+STAGE 1, 1, 1
+COMMIT_AT 20
+STAGE 1, 0, 1
+COMMIT_AT 20
+JMP LOOP, reset_two
+PINS 2, 0, 2
+LDI X, 2
+idle_before_read:
+STAGE 1, 1, 1
+COMMIT_AT 20
+STAGE 1, 0, 1
+COMMIT_AT 20
+JMP LOOP, idle_before_read
+LDI OSR, 0xa5
+LDI X, 8
+read_request:
+OUT LSB, 1
+STAGE 1, 1, 1
+COMMIT_AT 20
+STAGE 1, 0, 1
+COMMIT_AT 20
+JMP LOOP, read_request
+PINS 2, 0, 0
+STAGE 1, 1, 1
+COMMIT_AT 20
+STAGE 1, 0, 1
+COMMIT_AT 20
+LDI X, 3
+read_request_ack:
+STAGE 1, 1, 1
+COMMIT_AT 20
+IN MSB, 1
+STAGE 1, 0, 1
+COMMIT_AT 20
+JMP LOOP, read_request_ack
+XOR ISR, 4
+JMP NONZERO, nack
+LDI ISR, 4
+PUSH
+LDI Y, 4
+even_byte:
+LDI X, 8
+even_bit:
+STAGE 1, 1, 1
+COMMIT_AT 20
+IN LSB, 1
+JMP PINHIGH, 1, odd_finish_bit
+even_finish_bit:
+STAGE 1, 0, 1
+COMMIT_AT 20
+JMP LOOP, even_bit
+PUSH
+JMP YLOOP, even_byte
+JMP even_parity
+odd_byte:
+LDI X, 8
+odd_bit:
+STAGE 1, 1, 1
+COMMIT_AT 20
+IN LSB, 1
+JMP PINHIGH, 1, even_finish_bit
+odd_finish_bit:
+STAGE 1, 0, 1
+COMMIT_AT 20
+JMP LOOP, odd_bit
+PUSH
+JMP YLOOP, odd_byte
+JMP odd_parity
+even_parity:
+STAGE 1, 1, 1
+COMMIT_AT 20
+JMP PINHIGH, 1, bad_parity
+STAGE 1, 0, 1
+COMMIT_AT 20
+JMP read_turn
+odd_parity:
+STAGE 1, 1, 1
+COMMIT_AT 20
+JMP PINLOW, 1, bad_parity
+STAGE 1, 0, 1
+COMMIT_AT 20
+JMP read_turn
+bad_parity:
+STAGE 1, 0, 1
+COMMIT_AT 20
+STAGE 1, 1, 1
+COMMIT_AT 20
+STAGE 1, 0, 1
+COMMIT_AT 20
+LDI ISR, 0x80
+PUSH
+JMP idle_end
+read_turn:
+STAGE 1, 1, 1
+COMMIT_AT 20
+STAGE 1, 0, 1
+COMMIT_AT 20
+LDI ISR, 0
+PUSH
+LDI OSR, 0xb1
+LDI X, 8
+write_request:
+OUT LSB, 1
+STAGE 1, 1, 1
+COMMIT_AT 20
+STAGE 1, 0, 1
+COMMIT_AT 20
+JMP LOOP, write_request
+PINS 2, 0, 0
+STAGE 1, 1, 1
+COMMIT_AT 20
+STAGE 1, 0, 1
+COMMIT_AT 20
+LDI X, 3
+write_request_ack:
+STAGE 1, 1, 1
+COMMIT_AT 20
+IN MSB, 1
+STAGE 1, 0, 1
+COMMIT_AT 20
+JMP LOOP, write_request_ack
+XOR ISR, 4
+JMP NONZERO, nack
+LDI ISR, 4
+PUSH
+STAGE 1, 1, 1
+COMMIT_AT 20
+STAGE 1, 0, 1
+COMMIT_AT 20
+LDI Y, 4
+write_byte:
+PULL 20000
+LDI X, 8
+write_bit:
+OUT LSB, 1
+STAGE 1, 1, 1
+COMMIT_AT 20
+STAGE 1, 0, 1
+COMMIT_AT 20
+JMP LOOP, write_bit
+JMP YLOOP, write_byte
+PULL 20000
+OUT LSB, 1
+STAGE 1, 1, 1
+COMMIT_AT 20
+STAGE 1, 0, 1
+COMMIT_AT 20
+JMP idle_end
+nack:
+XOR ISR, 4
+PUSH
+STAGE 1, 1, 1
+COMMIT_AT 20
+STAGE 1, 0, 1
+COMMIT_AT 20
+idle_end:
+PINS 2, 0, 2
+LDI X, 8
+idle:
+STAGE 1, 1, 1
+COMMIT_AT 20
+STAGE 1, 0, 1
+COMMIT_AT 20
+JMP LOOP, idle
+HALT

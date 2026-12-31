@@ -1,0 +1,219 @@
+{
+  "symbols": {
+    "even_start": 2,
+    "even_bit": 3,
+    "even_count": 6,
+    "odd_start": 11,
+    "odd_bit": 12,
+    "odd_count": 15,
+    "bad_parity": 20,
+    "stop": 21,
+    "bad_stop": 24,
+    "finish": 25,
+    "framing": 28
+  },
+  "listing": [
+    {
+      "address": 0,
+      "word": "7c0c3500",
+      "line": 2,
+      "source": "WAIT FALL, 0, 800000"
+    },
+    {
+      "address": 1,
+      "word": "5320001c",
+      "line": 3,
+      "source": "JMP PINHIGH, 1, framing"
+    },
+    {
+      "address": 2,
+      "word": "21000008",
+      "line": 5,
+      "source": "LDI X, 8"
+    },
+    {
+      "address": 3,
+      "word": "7c0c3500",
+      "line": 7,
+      "source": "WAIT FALL, 0, 800000"
+    },
+    {
+      "address": 4,
+      "word": "40000001",
+      "line": 8,
+      "source": "IN LSB, 1"
+    },
+    {
+      "address": 5,
+      "word": "5320000f",
+      "line": 9,
+      "source": "JMP PINHIGH, 1, odd_count"
+    },
+    {
+      "address": 6,
+      "word": "51000003",
+      "line": 11,
+      "source": "JMP LOOP, even_bit"
+    },
+    {
+      "address": 7,
+      "word": "80000000",
+      "line": 12,
+      "source": "PUSH"
+    },
+    {
+      "address": 8,
+      "word": "7c0c3500",
+      "line": 13,
+      "source": "WAIT FALL, 0, 800000"
+    },
+    {
+      "address": 9,
+      "word": "52200014",
+      "line": 14,
+      "source": "JMP PINLOW, 1, bad_parity"
+    },
+    {
+      "address": 10,
+      "word": "50000015",
+      "line": 15,
+      "source": "JMP stop"
+    },
+    {
+      "address": 11,
+      "word": "21000008",
+      "line": 17,
+      "source": "LDI X, 8"
+    },
+    {
+      "address": 12,
+      "word": "7c0c3500",
+      "line": 19,
+      "source": "WAIT FALL, 0, 800000"
+    },
+    {
+      "address": 13,
+      "word": "40000001",
+      "line": 20,
+      "source": "IN LSB, 1"
+    },
+    {
+      "address": 14,
+      "word": "53200006",
+      "line": 21,
+      "source": "JMP PINHIGH, 1, even_count"
+    },
+    {
+      "address": 15,
+      "word": "5100000c",
+      "line": 23,
+      "source": "JMP LOOP, odd_bit"
+    },
+    {
+      "address": 16,
+      "word": "80000000",
+      "line": 24,
+      "source": "PUSH"
+    },
+    {
+      "address": 17,
+      "word": "7c0c3500",
+      "line": 25,
+      "source": "WAIT FALL, 0, 800000"
+    },
+    {
+      "address": 18,
+      "word": "53200014",
+      "line": 26,
+      "source": "JMP PINHIGH, 1, bad_parity"
+    },
+    {
+      "address": 19,
+      "word": "50000015",
+      "line": 27,
+      "source": "JMP stop"
+    },
+    {
+      "address": 20,
+      "word": "22000001",
+      "line": 29,
+      "source": "LDI ISR, 1"
+    },
+    {
+      "address": 21,
+      "word": "7c0c3500",
+      "line": 31,
+      "source": "WAIT FALL, 0, 800000"
+    },
+    {
+      "address": 22,
+      "word": "52200018",
+      "line": 32,
+      "source": "JMP PINLOW, 1, bad_stop"
+    },
+    {
+      "address": 23,
+      "word": "50000019",
+      "line": 33,
+      "source": "JMP finish"
+    },
+    {
+      "address": 24,
+      "word": "22000002",
+      "line": 35,
+      "source": "LDI ISR, 2"
+    },
+    {
+      "address": 25,
+      "word": "740c3500",
+      "line": 37,
+      "source": "WAIT HIGH, 0, 800000"
+    },
+    {
+      "address": 26,
+      "word": "80000000",
+      "line": 38,
+      "source": "PUSH"
+    },
+    {
+      "address": 27,
+      "word": "00000000",
+      "line": 39,
+      "source": "HALT"
+    },
+    {
+      "address": 28,
+      "word": "80000000",
+      "line": 41,
+      "source": "PUSH"
+    },
+    {
+      "address": 29,
+      "word": "22000002",
+      "line": 42,
+      "source": "LDI ISR, 2"
+    },
+    {
+      "address": 30,
+      "word": "80000000",
+      "line": 43,
+      "source": "PUSH"
+    },
+    {
+      "address": 31,
+      "word": "00000000",
+      "line": 44,
+      "source": "HALT"
+    }
+  ],
+  "words": 32,
+  "address_width": 8,
+  "owner": 0,
+  "open_drain": 0,
+  "tx_bytes": 0,
+  "rx_bytes": 2,
+  "protocol": "PS/2 host receive",
+  "padded_words": 256,
+  "clock_hz": 40000000,
+  "status": "generated; consult verification evidence for tested capabilities"
+}

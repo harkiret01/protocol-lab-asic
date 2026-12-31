@@ -1,0 +1,129 @@
+{
+  "verdict": "PROVED",
+  "scope": "All 65536 exactly 2-byte preloaded TX vectors; one START, no refill or STOP; single digital protocol pin",
+  "search": {
+    "structures": [
+      "branch"
+    ],
+    "setup_clocks": [
+      14,
+      18,
+      12,
+      16,
+      20,
+      22,
+      24,
+      10,
+      8,
+      6,
+      4,
+      2,
+      26,
+      28,
+      30,
+      32
+    ],
+    "durations": [
+      "middle",
+      "lower",
+      "upper"
+    ],
+    "launch_clocks": [
+      65,
+      2,
+      128
+    ],
+    "grid_points": 144
+  },
+  "limits": {
+    "candidates": 500,
+    "full_proofs": 40,
+    "steps_per_proof": null,
+    "clocks_per_proof": null
+  },
+  "carrier": {
+    "pin": 2,
+    "period": 1053,
+    "high": 351,
+    "max_tail": 1052
+  },
+  "program": "; Generated from sampled-clock waveform rules at 40 MHz.\n; branch, 14 clocks setup, middle segment durations.\n; Legacy cadence. Pin 0 is the protocol output; use external idle bias.\n; Exactly the declared FIFO bytes must be preloaded before START.\nPULL 400000\nPINS 7, 0, 7\nWAIT_AT 51\n; Fixed leading waveform.\nWAIT_AT 12\nPINS 5, 5, 5\nLDI X, 170\ncarrier_1:\nWAIT_AT 351\nPINS 4, 0, 4\nWAIT_AT 702\nPINS 4, 4, 4\nWAIT_AT 351\nPINS 4, 0, 4\nWAIT_AT 702\nPINS 4, 4, 4\nJMP LOOP, carrier_1\nWAIT_AT 351\nPINS 4, 0, 4\nWAIT_AT 702\nPINS 4, 4, 4\nWAIT_AT 351\nPINS 4, 0, 4\nWAIT_AT 576\nPINS 5, 0, 5\nWAIT_AT 179988\n; FIFO byte 0, LSB first.\nLDI Y, 8\nbit_2:\nWAIT_AT 12\nPINS 5, 5, 5\nLDI X, 21\ncarrier_5:\nWAIT_AT 351\nPINS 4, 0, 4\nWAIT_AT 702\nPINS 4, 4, 4\nJMP LOOP, carrier_5\nWAIT_AT 351\nPINS 4, 0, 4\nOUT LSB, 1\nNOP\nIN LSB, 1\nJMP PINHIGH, 1, one_3\nWAIT_AT 36\nPINS 5, 0, 5\nWAIT_AT 22488\nJMP cell_end_4\none_3:\nWAIT_AT 36\nPINS 5, 0, 5\nWAIT_AT 67488\ncell_end_4:\nJMP YLOOP, bit_2\n; Complement formed from the sampled output bits.\nXOR ISR, 255\nMOV OSR, ISR\nLDI Y, 8\nbit_6:\nWAIT_AT 12\nPINS 5, 5, 5\nLDI X, 21\ncarrier_9:\nWAIT_AT 351\nPINS 4, 0, 4\nWAIT_AT 702\nPINS 4, 4, 4\nJMP LOOP, carrier_9\nWAIT_AT 351\nPINS 4, 0, 4\nOUT LSB, 1\nNOP\nJMP PINHIGH, 1, one_7\nWAIT_AT 36\nPINS 5, 0, 5\nWAIT_AT 22488\nJMP cell_end_8\none_7:\nWAIT_AT 36\nPINS 5, 0, 5\nWAIT_AT 67488\ncell_end_8:\nJMP YLOOP, bit_6\n; FIFO byte 1, LSB first.\nPULL 400000\nLDI Y, 8\nbit_10:\nWAIT_AT 12\nPINS 5, 5, 5\nLDI X, 21\ncarrier_13:\nWAIT_AT 351\nPINS 4, 0, 4\nWAIT_AT 702\nPINS 4, 4, 4\nJMP LOOP, carrier_13\nWAIT_AT 351\nPINS 4, 0, 4\nOUT LSB, 1\nNOP\nIN LSB, 1\nJMP PINHIGH, 1, one_11\nWAIT_AT 36\nPINS 5, 0, 5\nWAIT_AT 22488\nJMP cell_end_12\none_11:\nWAIT_AT 36\nPINS 5, 0, 5\nWAIT_AT 67488\ncell_end_12:\nJMP YLOOP, bit_10\n; Complement formed from the sampled output bits.\nXOR ISR, 255\nMOV OSR, ISR\nLDI Y, 8\nbit_14:\nWAIT_AT 12\nPINS 5, 5, 5\nLDI X, 21\ncarrier_17:\nWAIT_AT 351\nPINS 4, 0, 4\nWAIT_AT 702\nPINS 4, 4, 4\nJMP LOOP, carrier_17\nWAIT_AT 351\nPINS 4, 0, 4\nOUT LSB, 1\nNOP\nJMP PINHIGH, 1, one_15\nWAIT_AT 36\nPINS 5, 0, 5\nWAIT_AT 22488\nJMP cell_end_16\none_15:\nWAIT_AT 36\nPINS 5, 0, 5\nWAIT_AT 67488\ncell_end_16:\nJMP YLOOP, bit_14\n; Fixed trailing waveform.\nWAIT_AT 12\nPINS 5, 5, 5\nLDI X, 21\ncarrier_18:\nWAIT_AT 351\nPINS 4, 0, 4\nWAIT_AT 702\nPINS 4, 4, 4\nJMP LOOP, carrier_18\nWAIT_AT 351\nPINS 4, 0, 4\nWAIT_AT 24\n; Park at idle, hold quiet time, then release at HALT.\nWAIT_AT 12\nPINS 1, 0, 1\nWAIT_AT 38002\nHALT\n",
+  "words": 134,
+  "proof": {
+    "verdict": "PROVED",
+    "scope": "All 65536 exactly 2-byte preloaded TX vectors; one START, no refill or STOP; single digital protocol pin",
+    "l1": false,
+    "shifter": false,
+    "paths": 1,
+    "splits": 128,
+    "joins": 128,
+    "clocks": 17164264,
+    "max_clock": 2760567,
+    "steps": 30088,
+    "scenarios": 1,
+    "seconds": 1.289155,
+    "limits": {
+      "steps": 2000000,
+      "clocks": 3653009
+    }
+  },
+  "owner": 7,
+  "loopback": 2,
+  "program_sha256": "b772d544d387447a60cb6e57bd3e7af61678b70f35972bd50d3719a6c617fcd8",
+  "structure": "branch",
+  "timing": {
+    "lead": 14,
+    "launch": 65,
+    "rank": "middle"
+  },
+  "counts": {
+    "visited": 1,
+    "duplicate": 0,
+    "replay_rejections": 0,
+    "full_proofs": 1,
+    "failed_proofs": 0
+  },
+  "rejected": {},
+  "unresolved": {},
+  "counterexamples": 0,
+  "seconds": 1.290048,
+  "existing_contract": {
+    "verdict": "PROVED",
+    "scope": "All 2^16 preloaded address/command pairs, LSB first with complements; single NEC frame and 38 kHz carrier",
+    "l1": false,
+    "shifter": false,
+    "paths": 1,
+    "splits": 128,
+    "joins": 128,
+    "clocks": 17164264,
+    "max_clock": 2760567,
+    "steps": 30088,
+    "scenarios": 1,
+    "seconds": 1.439542,
+    "limits": {
+      "steps": 4000000,
+      "clocks": 3000000
+    }
+  },
+  "python": "3.9.6",
+  "rules_sha256": "2d2b9064fd3f71a63e4032f205475cdf7bed5a0e48c7225e490412d622339825",
+  "existing_contract_sha256": "28dfccc85c9689ce1d061516d4e1b43d47500bad2775f7e126ae67d5b0d33d97",
+  "concrete_vectors": [
+    "0000",
+    "ffff",
+    "9696",
+    "6969",
+    "5555",
+    "aaaa",
+    "4ee8",
+    "b76e",
+    "0366",
+    "5d95",
+    "346a",
+    "116b",
+    "1606",
+    "b426",
+    "0c38",
+    "4ea2"
+  ]
+}

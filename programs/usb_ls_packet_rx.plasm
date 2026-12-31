@@ -1,0 +1,49 @@
+; 40 MHz low-speed USB. Pin 0 D+, pin 1 D-. Start at the expected packet class.
+; Each entry captures the fields after SYNC and PID through the CRC, if present.
+JMP token
+
+token:
+RXLINE 1, 0, 0, 1, 77, 3
+RXSYNC 0x0187, 16, 1
+RXPOLY 5
+.word 0x28000000
+RXINIT
+.word 0xf8000000
+RXRES
+.word 0x60000000
+RXFRAME 2, 1, 6, 0, 0
+RXIN 1, 2000
+.word 0
+PUSH
+HALT
+
+data:
+RXLINE 1, 0, 0, 1, 77, 2
+RXSYNC 0x01c3, 16, 1
+RXPOLY 16
+.word 0x80050000
+RXINIT
+.word 0xffff0000
+RXRES
+.word 0x800d0000
+RXFRAME 2, 1, 6, 0, 0
+RXIN 3, 2000
+.word 0
+.word 0
+.word 0
+PUSH
+HALT
+
+ack:
+RXLINE 1, 0, 0, 1, 77, 2
+RXSYNC 0x014b, 16, 1
+RXPOLY 0
+.word 0x00000000
+RXINIT
+.word 0x00000000
+RXRES
+.word 0x00000000
+RXFRAME 2, 1, 6, 0, 0
+RXIN 0, 2000
+PUSH
+HALT

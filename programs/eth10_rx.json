@@ -1,0 +1,238 @@
+{
+  "symbols": {},
+  "listing": [
+    {
+      "address": 0,
+      "word": "f9080002",
+      "line": 3,
+      "source": "RXLINE 2, 0, 0, 0, 1024, 0"
+    },
+    {
+      "address": 1,
+      "word": "fa50aaab",
+      "line": 4,
+      "source": "RXSYNC 0xaaab, 16, 2"
+    },
+    {
+      "address": 2,
+      "word": "fb000020",
+      "line": 5,
+      "source": "RXPOLY 32"
+    },
+    {
+      "address": 3,
+      "word": "04c11db7",
+      "line": 6,
+      "source": ".word 0x04c11db7"
+    },
+    {
+      "address": 4,
+      "word": "fc000000",
+      "line": 7,
+      "source": "RXINIT"
+    },
+    {
+      "address": 5,
+      "word": "ffffffff",
+      "line": 8,
+      "source": ".word 0xffffffff"
+    },
+    {
+      "address": 6,
+      "word": "fd000000",
+      "line": 9,
+      "source": "RXRES"
+    },
+    {
+      "address": 7,
+      "word": "c704dd7b",
+      "line": 10,
+      "source": ".word 0xc704dd7b"
+    },
+    {
+      "address": 8,
+      "word": "fe000601",
+      "line": 11,
+      "source": "RXFRAME 1, 0, 0, 0, 3"
+    },
+    {
+      "address": 9,
+      "word": "ff07d019",
+      "line": 12,
+      "source": "RXIN 25, 2000"
+    },
+    {
+      "address": 10,
+      "word": "00000000",
+      "line": 13,
+      "source": ".word 0"
+    },
+    {
+      "address": 11,
+      "word": "00000000",
+      "line": 14,
+      "source": ".word 0"
+    },
+    {
+      "address": 12,
+      "word": "00000000",
+      "line": 15,
+      "source": ".word 0"
+    },
+    {
+      "address": 13,
+      "word": "00000000",
+      "line": 16,
+      "source": ".word 0"
+    },
+    {
+      "address": 14,
+      "word": "00000000",
+      "line": 17,
+      "source": ".word 0"
+    },
+    {
+      "address": 15,
+      "word": "00000000",
+      "line": 18,
+      "source": ".word 0"
+    },
+    {
+      "address": 16,
+      "word": "00000000",
+      "line": 19,
+      "source": ".word 0"
+    },
+    {
+      "address": 17,
+      "word": "00000000",
+      "line": 20,
+      "source": ".word 0"
+    },
+    {
+      "address": 18,
+      "word": "00000000",
+      "line": 21,
+      "source": ".word 0"
+    },
+    {
+      "address": 19,
+      "word": "00000000",
+      "line": 22,
+      "source": ".word 0"
+    },
+    {
+      "address": 20,
+      "word": "00000000",
+      "line": 23,
+      "source": ".word 0"
+    },
+    {
+      "address": 21,
+      "word": "00000000",
+      "line": 24,
+      "source": ".word 0"
+    },
+    {
+      "address": 22,
+      "word": "00000000",
+      "line": 25,
+      "source": ".word 0"
+    },
+    {
+      "address": 23,
+      "word": "00000000",
+      "line": 26,
+      "source": ".word 0"
+    },
+    {
+      "address": 24,
+      "word": "00000000",
+      "line": 27,
+      "source": ".word 0"
+    },
+    {
+      "address": 25,
+      "word": "00000000",
+      "line": 28,
+      "source": ".word 0"
+    },
+    {
+      "address": 26,
+      "word": "00000000",
+      "line": 29,
+      "source": ".word 0"
+    },
+    {
+      "address": 27,
+      "word": "00000000",
+      "line": 30,
+      "source": ".word 0"
+    },
+    {
+      "address": 28,
+      "word": "00000000",
+      "line": 31,
+      "source": ".word 0"
+    },
+    {
+      "address": 29,
+      "word": "00000000",
+      "line": 32,
+      "source": ".word 0"
+    },
+    {
+      "address": 30,
+      "word": "00000000",
+      "line": 33,
+      "source": ".word 0"
+    },
+    {
+      "address": 31,
+      "word": "00000000",
+      "line": 34,
+      "source": ".word 0"
+    },
+    {
+      "address": 32,
+      "word": "00000000",
+      "line": 35,
+      "source": ".word 0"
+    },
+    {
+      "address": 33,
+      "word": "00000000",
+      "line": 36,
+      "source": ".word 0"
+    },
+    {
+      "address": 34,
+      "word": "00000000",
+      "line": 37,
+      "source": ".word 0"
+    },
+    {
+      "address": 35,
+      "word": "80000000",
+      "line": 38,
+      "source": "PUSH"
+    },
+    {
+      "address": 36,
+      "word": "00000000",
+      "line": 39,
+      "source": "HALT"
+    }
+  ],
+  "words": 37,
+  "address_width": 8,
+  "owner": 1,
+  "open_drain": 0,
+  "tx_bytes": 0,
+  "rx_bytes": 1,
+  "protocol": "10BASE-T Manchester capture through FCS",
+  "mode": 4,
+  "padded_words": 256,
+  "clock_hz": 40000000,
+  "status": "generated; consult verification evidence for tested capabilities"
+}

@@ -7,6 +7,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 import time
 
+CAP_L1 = 1 << 0
+
 STATUS = {0:"accepted",1:"engine busy",2:"bad opcode/argument",3:"address outside store",
           4:"pin conflict",5:"RX empty",6:"TX full",7:"uninitialized instruction",8:"no trace"}
 
@@ -56,6 +58,21 @@ class ProtocolLab:
         r=self.request(0)
         if r.data!=0x504c0001: raise RuntimeError("unsupported Protocol Lab host/ISA version")
         return {"engines":r.info>>8,"program_words":(r.info&255) or 256,"version":r.data}
+
+    def capabilities(self):
+        """Return capability bits; original v1 devices advertise no extension."""
+        reply = self.request(6, address=5, check=False)
+        return 0 if reply.status == 2 else reply.require_ok().data
+
+    def set_l1(self, engine, enabled):
+        """Configure L1 while stopped. The lane samples it at its next START."""
+        if type(enabled) is not bool:
+            raise ValueError("enabled must be a bool")
+        self.request(0x0e, engine, data=int(enabled))
+
+    def get_l1(self, engine):
+        """Return the lane's configured L1 mode."""
+        return bool(self.request(6, engine, address=6).data & 1)
 
     def stop(self,engine):self.request(5,engine)
     def start(self,engine):self.request(4,engine)

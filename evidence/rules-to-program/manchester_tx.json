@@ -1,0 +1,125 @@
+{
+  "verdict": "PROVED",
+  "scope": "All 256 exactly 1-byte preloaded TX vectors; one START, no refill or STOP; single digital protocol pin",
+  "search": {
+    "structures": [
+      "staged",
+      "branch"
+    ],
+    "setup_clocks": [
+      14,
+      18,
+      12,
+      16,
+      20,
+      22,
+      24,
+      10,
+      8,
+      6,
+      4,
+      2,
+      26,
+      28,
+      30,
+      32
+    ],
+    "durations": [
+      "middle",
+      "lower",
+      "upper"
+    ],
+    "launch_clocks": [
+      65,
+      2,
+      128
+    ],
+    "grid_points": 288
+  },
+  "limits": {
+    "candidates": 500,
+    "full_proofs": 40,
+    "steps_per_proof": null,
+    "clocks_per_proof": null
+  },
+  "carrier": null,
+  "program": "; Generated from sampled-clock waveform rules at 40 MHz.\n; staged, 14 clocks setup, middle segment durations.\n; Legacy cadence. Pin 0 is the protocol output; use external idle bias.\n; Exactly the declared FIFO bytes must be preloaded before START.\nPULL 400000\nPINS 3, 0, 3\nWAIT_AT 51\n; Constant bit 0.\nSTAGE 1, 1, 1\nCOMMIT_AT 14\nSTAGE 1, 0, 1\nCOMMIT_AT 20\nWAIT_AT 6\n; FIFO byte 0, MSB first.\nLDI Y, 8\nbit_1:\nOUT MSB, 1\nNOP\nJMP PINHIGH, 1, one_2\nSTAGE 1, 1, 1\nCOMMIT_AT 14\nSTAGE 1, 0, 1\nCOMMIT_AT 20\nWAIT_AT 6\nJMP cell_end_3\none_2:\nSTAGE 1, 0, 1\nCOMMIT_AT 14\nSTAGE 1, 1, 1\nCOMMIT_AT 20\nWAIT_AT 6\ncell_end_3:\nJMP YLOOP, bit_1\n; Park at idle, hold quiet time, then release at HALT.\nSTAGE 1, 0, 1\nCOMMIT_AT 14\nWAIT_AT 40\nHALT\n",
+  "words": 28,
+  "proof": {
+    "verdict": "PROVED",
+    "scope": "All 256 exactly 1-byte preloaded TX vectors; one START, no refill or STOP; single digital protocol pin",
+    "l1": false,
+    "shifter": false,
+    "paths": 1,
+    "splits": 15,
+    "joins": 15,
+    "clocks": 864,
+    "max_clock": 467,
+    "steps": 263,
+    "scenarios": 1,
+    "seconds": 0.013428,
+    "limits": {
+      "steps": 2000000,
+      "clocks": 784
+    }
+  },
+  "owner": 3,
+  "loopback": 2,
+  "program_sha256": "3d3d92624dfcaf08da32c44836a7cc2060469ae10ffe9c7112f208d600e25174",
+  "structure": "staged",
+  "timing": {
+    "lead": 14,
+    "launch": 65,
+    "rank": "middle"
+  },
+  "counts": {
+    "visited": 1,
+    "duplicate": 0,
+    "replay_rejections": 0,
+    "full_proofs": 1,
+    "failed_proofs": 0
+  },
+  "rejected": {},
+  "unresolved": {},
+  "counterexamples": 0,
+  "seconds": 0.013756,
+  "existing_contract": {
+    "verdict": "PROVED",
+    "scope": "Every preloaded TX byte; zero start cell, eight MSB-first cells, exact 20-clock halves, low idle",
+    "l1": false,
+    "shifter": false,
+    "paths": 1,
+    "splits": 15,
+    "joins": 15,
+    "clocks": 864,
+    "max_clock": 467,
+    "steps": 263,
+    "scenarios": 1,
+    "seconds": 0.014355,
+    "limits": {
+      "steps": 2000000,
+      "clocks": 800
+    }
+  },
+  "python": "3.9.6",
+  "rules_sha256": "a6d5c20070d3bb56581306ce2af8542e2d44ac4321201df385fbce09fc1eeb9f",
+  "existing_contract_sha256": "34c7ebe51734bcc9fff819dea49758692c4ba1efc40b27b26d7824666d6ff1d8",
+  "concrete_vectors": [
+    "00",
+    "ff",
+    "96",
+    "69",
+    "55",
+    "aa",
+    "4e",
+    "e8",
+    "b7",
+    "6e",
+    "03",
+    "66",
+    "5d",
+    "95",
+    "34",
+    "6a"
+  ]
+}

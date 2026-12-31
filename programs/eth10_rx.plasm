@@ -1,0 +1,39 @@
+; 40 MHz, pin 0, 10BASE-T Manchester. Capture MAC header through FCS.
+; Stop after three edge-free cells; the buffer fits 64- and 98-byte demos.
+RXLINE 2, 0, 0, 0, 1024, 0
+RXSYNC 0xaaab, 16, 2
+RXPOLY 32
+.word 0x04c11db7
+RXINIT
+.word 0xffffffff
+RXRES
+.word 0xc704dd7b
+RXFRAME 1, 0, 0, 0, 3
+RXIN 25, 2000
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+PUSH
+HALT

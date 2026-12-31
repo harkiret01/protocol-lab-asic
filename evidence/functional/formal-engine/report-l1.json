@@ -1,0 +1,923 @@
+{
+  "run_id": "52402463937",
+  "run_attempt": "1",
+  "workflow_commit": "51fcb10ae198d90df66322bffe312cd758c68d64",
+  "harness_sha256": {
+    "verification/engine_formal.sv": "59d103838de5f1e440218dc6e041c015d9eca0286a09e626fd985e3f8a707845",
+    "verification/formal_engine.py": "5e96c11375e22fbba36490b9842a33b5e42771aa6e45b53c98adb68015419cde"
+  },
+  "assumptions": [
+    "The first rising edge samples rst_n low. No pre-reset pin or register values are assumed.",
+    "All inputs are arbitrary binary values on subsequent rising edges, including time_i, instruction words/validity, reset, START/STOP and supported feature selection."
+  ],
+  "solver_semantics": "Binary SAT with unconstrained initial RTL state and explicit reset.",
+  "properties": {
+    "ownership": {
+      "statement": "(oe_o & ~owner) == 0",
+      "covers": [
+        "owned_drive",
+        "staged_commit"
+      ]
+    },
+    "open_drain": {
+      "statement": "(oe_o & open_drain & pins_o) == 0",
+      "covers": [
+        "open_drain_low",
+        "open_drain_release"
+      ]
+    },
+    "open_drain_value": {
+      "statement": "(pins_o & open_drain) == 0, even when the pin is released",
+      "covers": [
+        "open_drain_release"
+      ]
+    },
+    "reset_release": {
+      "statement": "previous !rst_n implies !running_o && oe_o == 0",
+      "covers": [
+        "reset_while_driving"
+      ]
+    },
+    "stop_release": {
+      "statement": "previous stop_i implies !running_o && oe_o == 0, including simultaneous START, WAIT match, DELAY deadline or staged commit",
+      "covers": [
+        "stop_start",
+        "stop_match",
+        "stop_deadline",
+        "stop_commit"
+      ]
+    },
+    "fifo_tx_ready": {
+      "statement": "tx_pop_o implies tx_valid_i on the consuming edge",
+      "covers": [
+        "pull"
+      ]
+    },
+    "fifo_rx_space": {
+      "statement": "rx_push_o implies !rx_full_i on the consuming edge",
+      "covers": [
+        "push"
+      ]
+    },
+    "fifo_exclusive": {
+      "statement": "!(tx_pop_o && rx_push_o)",
+      "covers": [
+        "pull",
+        "push"
+      ]
+    },
+    "fifo_inhibited": {
+      "statement": "!rst_n || stop_i || start_i implies !tx_pop_o && !rx_push_o",
+      "covers": [
+        "inhibited_pull"
+      ]
+    },
+    "fetch_address": {
+      "statement": "A changed imem_addr_o implies previous !rst_n || running_o || accepted START",
+      "covers": [
+        "start_addr",
+        "running_addr"
+      ]
+    },
+    "fetch_reset": {
+      "statement": "previous !rst_n implies imem_addr_o == 0",
+      "covers": [
+        "reset_addr"
+      ]
+    },
+    "invalid_exec": {
+      "statement": "EXEC with !imem_valid_i outside RESET/STOP/START samples no FIFO pulse, then faults with code 2, goes idle with OE zero and done low, and preserves pin values, PC, shifters, loop counters, owner, open-drain, anchor and deadline values, staged payload, wait selection/history and symbol/stream state",
+      "covers": [
+        "invalid_load"
+      ]
+    },
+    "trace": {
+      "statement": "The previous edge has zero or one decoded cause. event_valid_o iff it has one. The event kind equals that cause's kind (pins, WAIT, RX, TX, HALT or FAULT)",
+      "covers": [
+        "trace_pins",
+        "trace_wait",
+        "trace_rx",
+        "trace_tx",
+        "trace_halt",
+        "trace_fault"
+      ]
+    },
+    "trace_time": {
+      "statement": "A decoded cause on the previous edge produces a valid event with event_time_o equal to that edge's time_i",
+      "covers": [
+        "trace_time"
+      ]
+    }
+  },
+  "wording_corrections": {
+    "fetch_address": {
+      "original": "A changed imem_addr_o implies previous running_o or accepted START",
+      "reason": "The synchronous reset branch takes priority and clears PC. Amendment 1 permits that edge and separately requires the resulting address to be zero.",
+      "run_id": "51158935013",
+      "witnesses": {
+        "main": {
+          "trace": "main/fetch-address.vcd",
+          "edge_sample": 5,
+          "addr_before": 16
+        },
+        "l1": {
+          "trace": "l1/fetch-address.vcd",
+          "edge_sample": 5,
+          "addr_before": 38
+        },
+        "shifter": {
+          "trace": "shifter/fetch-address.vcd",
+          "edge_sample": 5,
+          "addr_before": 1
+        }
+      },
+      "trace_summary": "At sample 5 the engine is idle with rst_n low and a nonzero address. At sample 6 the address is zero. START was not accepted on that edge."
+    }
+  },
+  "limitations": [
+    "IMEM_AW=8 only. The engine interface is the boundary for the mandatory gate.",
+    "Trace uses RTL decode and condition predicates to independently map causes to the kind and time. It does not establish full ISA decode correctness or event payload correctness.",
+    "Fault bookkeeping (staged cancellation, sticky anchor expiry and L1 read tags) and the fault trace are allowed on invalid EXEC. Full instruction semantics, FIFO data order, memory response consistency and progress/liveness are outside the gate.",
+    "No physical, analog, asynchronous signal timing or silicon properties are established."
+  ],
+  "tool": "Yosys 0.52 (git sha1 fee39a3284c90249e1d9684cf6944ffbbcbb8f90)",
+  "status": "PASS",
+  "engines": {
+    "rtl": {
+      "source_commit": null,
+      "engine_sha256": "51ae626711b22ac3c708c240f88f7d379afe17d77044d08ca16232546b09af99",
+      "parameters": {
+        "IMEM_AW": 8,
+        "L1_SUPPORTED": 1
+      },
+      "properties": {
+        "ownership": {
+          "exit_code": 0,
+          "log": "rtl/ownership-induction.log",
+          "trace": null,
+          "status": "PASS",
+          "method": "k-induction",
+          "bound": null,
+          "induction_depth": 1,
+          "joint_goals": [
+            "f_aux_owner"
+          ]
+        },
+        "open_drain": {
+          "exit_code": 0,
+          "log": "rtl/open_drain-induction.log",
+          "trace": null,
+          "status": "PASS",
+          "method": "k-induction",
+          "bound": null,
+          "induction_depth": 1,
+          "joint_goals": [
+            "f_ok_open_drain_value"
+          ]
+        },
+        "open_drain_value": {
+          "exit_code": 0,
+          "log": "rtl/open_drain_value-induction.log",
+          "trace": null,
+          "status": "PASS",
+          "method": "k-induction",
+          "bound": null,
+          "induction_depth": 1,
+          "joint_goals": []
+        },
+        "reset_release": {
+          "exit_code": 0,
+          "log": "rtl/reset_release-induction.log",
+          "trace": null,
+          "status": "PASS",
+          "method": "k-induction",
+          "bound": null,
+          "induction_depth": 1,
+          "joint_goals": []
+        },
+        "stop_release": {
+          "exit_code": 0,
+          "log": "rtl/stop_release-induction.log",
+          "trace": null,
+          "status": "PASS",
+          "method": "k-induction",
+          "bound": null,
+          "induction_depth": 1,
+          "joint_goals": []
+        },
+        "fifo_tx_ready": {
+          "exit_code": 0,
+          "log": "rtl/fifo_tx_ready-induction.log",
+          "trace": null,
+          "status": "PASS",
+          "method": "k-induction",
+          "bound": null,
+          "induction_depth": 1,
+          "joint_goals": []
+        },
+        "fifo_rx_space": {
+          "exit_code": 0,
+          "log": "rtl/fifo_rx_space-induction.log",
+          "trace": null,
+          "status": "PASS",
+          "method": "k-induction",
+          "bound": null,
+          "induction_depth": 1,
+          "joint_goals": []
+        },
+        "fifo_exclusive": {
+          "exit_code": 0,
+          "log": "rtl/fifo_exclusive-induction.log",
+          "trace": null,
+          "status": "PASS",
+          "method": "k-induction",
+          "bound": null,
+          "induction_depth": 1,
+          "joint_goals": []
+        },
+        "fifo_inhibited": {
+          "exit_code": 0,
+          "log": "rtl/fifo_inhibited-induction.log",
+          "trace": null,
+          "status": "PASS",
+          "method": "k-induction",
+          "bound": null,
+          "induction_depth": 1,
+          "joint_goals": []
+        },
+        "fetch_address": {
+          "exit_code": 0,
+          "log": "rtl/fetch_address-induction.log",
+          "trace": null,
+          "status": "PASS",
+          "method": "k-induction",
+          "bound": null,
+          "induction_depth": 1,
+          "joint_goals": []
+        },
+        "fetch_reset": {
+          "exit_code": 0,
+          "log": "rtl/fetch_reset-induction.log",
+          "trace": null,
+          "status": "PASS",
+          "method": "k-induction",
+          "bound": null,
+          "induction_depth": 1,
+          "joint_goals": []
+        },
+        "invalid_exec": {
+          "exit_code": 0,
+          "log": "rtl/invalid_exec-induction.log",
+          "trace": null,
+          "status": "PASS",
+          "method": "k-induction",
+          "bound": null,
+          "induction_depth": 1,
+          "joint_goals": []
+        },
+        "trace": {
+          "exit_code": 0,
+          "log": "rtl/trace-induction.log",
+          "trace": null,
+          "status": "PASS",
+          "method": "k-induction",
+          "bound": null,
+          "induction_depth": 1,
+          "joint_goals": [
+            "f_aux_wait_pc"
+          ]
+        },
+        "trace_time": {
+          "exit_code": 0,
+          "log": "rtl/trace_time-induction.log",
+          "trace": null,
+          "status": "PASS",
+          "method": "k-induction",
+          "bound": null,
+          "induction_depth": 1,
+          "joint_goals": []
+        }
+      },
+      "covers": {
+        "owned_drive": {
+          "exit_code": 0,
+          "log": "rtl/cover-owned_drive.log",
+          "trace": "rtl/cover-owned_drive.vcd",
+          "status": "REACHED",
+          "bound": 6
+        },
+        "staged_commit": {
+          "exit_code": 0,
+          "log": "rtl/cover-staged_commit.log",
+          "trace": "rtl/cover-staged_commit.vcd",
+          "status": "REACHED",
+          "bound": 10
+        },
+        "open_drain_low": {
+          "exit_code": 0,
+          "log": "rtl/cover-open_drain_low.log",
+          "trace": "rtl/cover-open_drain_low.vcd",
+          "status": "REACHED",
+          "bound": 6
+        },
+        "open_drain_release": {
+          "exit_code": 0,
+          "log": "rtl/cover-open_drain_release.log",
+          "trace": "rtl/cover-open_drain_release.vcd",
+          "status": "REACHED",
+          "bound": 6
+        },
+        "reset_while_driving": {
+          "exit_code": 0,
+          "log": "rtl/cover-reset_while_driving.log",
+          "trace": "rtl/cover-reset_while_driving.vcd",
+          "status": "REACHED",
+          "bound": 7
+        },
+        "stop_start": {
+          "exit_code": 0,
+          "log": "rtl/cover-stop_start.log",
+          "trace": "rtl/cover-stop_start.vcd",
+          "status": "REACHED",
+          "bound": 7
+        },
+        "stop_match": {
+          "exit_code": 0,
+          "log": "rtl/cover-stop_match.log",
+          "trace": "rtl/cover-stop_match.vcd",
+          "status": "REACHED",
+          "bound": 9
+        },
+        "stop_deadline": {
+          "exit_code": 0,
+          "log": "rtl/cover-stop_deadline.log",
+          "trace": "rtl/cover-stop_deadline.vcd",
+          "status": "REACHED",
+          "bound": 9
+        },
+        "stop_commit": {
+          "exit_code": 0,
+          "log": "rtl/cover-stop_commit.log",
+          "trace": "rtl/cover-stop_commit.vcd",
+          "status": "REACHED",
+          "bound": 10
+        },
+        "pull": {
+          "exit_code": 0,
+          "log": "rtl/cover-pull.log",
+          "trace": "rtl/cover-pull.vcd",
+          "status": "REACHED",
+          "bound": 6
+        },
+        "push": {
+          "exit_code": 0,
+          "log": "rtl/cover-push.log",
+          "trace": "rtl/cover-push.vcd",
+          "status": "REACHED",
+          "bound": 6
+        },
+        "inhibited_pull": {
+          "exit_code": 0,
+          "log": "rtl/cover-inhibited_pull.log",
+          "trace": "rtl/cover-inhibited_pull.vcd",
+          "status": "REACHED",
+          "bound": 6
+        },
+        "start_addr": {
+          "exit_code": 0,
+          "log": "rtl/cover-start_addr.log",
+          "trace": "rtl/cover-start_addr.vcd",
+          "status": "REACHED",
+          "bound": 6
+        },
+        "running_addr": {
+          "exit_code": 0,
+          "log": "rtl/cover-running_addr.log",
+          "trace": "rtl/cover-running_addr.vcd",
+          "status": "REACHED",
+          "bound": 6
+        },
+        "reset_addr": {
+          "exit_code": 0,
+          "log": "rtl/cover-reset_addr.log",
+          "trace": "rtl/cover-reset_addr.vcd",
+          "status": "REACHED",
+          "bound": 6
+        },
+        "invalid_load": {
+          "exit_code": 0,
+          "log": "rtl/cover-invalid_load.log",
+          "trace": "rtl/cover-invalid_load.vcd",
+          "status": "REACHED",
+          "bound": 6
+        },
+        "trace_pins": {
+          "exit_code": 0,
+          "log": "rtl/cover-trace_pins.log",
+          "trace": "rtl/cover-trace_pins.vcd",
+          "status": "REACHED",
+          "bound": 6
+        },
+        "trace_wait": {
+          "exit_code": 0,
+          "log": "rtl/cover-trace_wait.log",
+          "trace": "rtl/cover-trace_wait.vcd",
+          "status": "REACHED",
+          "bound": 6
+        },
+        "trace_rx": {
+          "exit_code": 0,
+          "log": "rtl/cover-trace_rx.log",
+          "trace": "rtl/cover-trace_rx.vcd",
+          "status": "REACHED",
+          "bound": 6
+        },
+        "trace_tx": {
+          "exit_code": 0,
+          "log": "rtl/cover-trace_tx.log",
+          "trace": "rtl/cover-trace_tx.vcd",
+          "status": "REACHED",
+          "bound": 6
+        },
+        "trace_halt": {
+          "exit_code": 0,
+          "log": "rtl/cover-trace_halt.log",
+          "trace": "rtl/cover-trace_halt.vcd",
+          "status": "REACHED",
+          "bound": 6
+        },
+        "trace_fault": {
+          "exit_code": 0,
+          "log": "rtl/cover-trace_fault.log",
+          "trace": "rtl/cover-trace_fault.vcd",
+          "status": "REACHED",
+          "bound": 6
+        },
+        "trace_time": {
+          "exit_code": 0,
+          "log": "rtl/cover-trace_time.log",
+          "trace": "rtl/cover-trace_time.vcd",
+          "status": "REACHED",
+          "bound": 6
+        },
+        "l1_prefetch": {
+          "exit_code": 0,
+          "log": "rtl/cover-l1_prefetch.log",
+          "trace": "rtl/cover-l1_prefetch.vcd",
+          "status": "REACHED",
+          "bound": 6
+        }
+      },
+      "mutants": {
+        "ownership": {
+          "property": "ownership",
+          "original": "if (|(mask & ~owner)) fail(8'd3);",
+          "replacement": "if (1'b0) fail(8'd3);",
+          "compile": {
+            "exit_code": 0,
+            "log": "mutants/rtl/ownership/compile.log",
+            "trace": null
+          },
+          "exit_code": 0,
+          "log": "mutants/rtl/ownership/mutant.log",
+          "trace": "mutants/rtl/ownership/mutant.vcd",
+          "status": "KILLED",
+          "method": "bounded SAT",
+          "bound": 7
+        },
+        "open_drain": {
+          "property": "open_drain",
+          "original": "pins_o <= updated_pins;",
+          "replacement": "pins_o <= updated_pins | (open_drain & mask);",
+          "compile": {
+            "exit_code": 0,
+            "log": "mutants/rtl/open_drain/compile.log",
+            "trace": null
+          },
+          "exit_code": 0,
+          "log": "mutants/rtl/open_drain/mutant.log",
+          "trace": "mutants/rtl/open_drain/mutant.vcd",
+          "status": "KILLED",
+          "method": "bounded SAT",
+          "bound": 7
+        },
+        "open_drain_value": {
+          "property": "open_drain_value",
+          "original": "pins_o <= updated_pins;",
+          "replacement": "pins_o <= updated_pins | (open_drain & mask & value);",
+          "compile": {
+            "exit_code": 0,
+            "log": "mutants/rtl/open_drain_value/compile.log",
+            "trace": null
+          },
+          "exit_code": 0,
+          "log": "mutants/rtl/open_drain_value/mutant.log",
+          "trace": "mutants/rtl/open_drain_value/mutant.vcd",
+          "status": "KILLED",
+          "method": "bounded SAT",
+          "bound": 7
+        },
+        "reset_release": {
+          "property": "reset_release",
+          "original": "            pins_o <= 0;\n            oe_o <= 0;",
+          "replacement": "            pins_o <= 0;\n            oe_o <= oe_o;",
+          "compile": {
+            "exit_code": 0,
+            "log": "mutants/rtl/reset_release/compile.log",
+            "trace": null
+          },
+          "exit_code": 0,
+          "log": "mutants/rtl/reset_release/mutant.log",
+          "trace": "mutants/rtl/reset_release/mutant.vcd",
+          "status": "KILLED",
+          "method": "bounded SAT",
+          "bound": 7
+        },
+        "stop_release": {
+          "property": "stop_release",
+          "original": "            if (stop_i) begin\n                state <= IDLE;\n                oe_o <= 0;",
+          "replacement": "            if (stop_i) begin\n                state <= IDLE;\n                oe_o <= oe_o;",
+          "compile": {
+            "exit_code": 0,
+            "log": "mutants/rtl/stop_release/compile.log",
+            "trace": null
+          },
+          "exit_code": 0,
+          "log": "mutants/rtl/stop_release/mutant.log",
+          "trace": "mutants/rtl/stop_release/mutant.vcd",
+          "status": "KILLED",
+          "method": "bounded SAT",
+          "bound": 7
+        },
+        "fifo_tx_ready": {
+          "property": "fifo_tx_ready",
+          "original": "assign tx_pop_o = rst_n && !stop_i && !start_i && tx_valid_i &&",
+          "replacement": "assign tx_pop_o = rst_n && !stop_i && !start_i &&",
+          "compile": {
+            "exit_code": 0,
+            "log": "mutants/rtl/fifo_tx_ready/compile.log",
+            "trace": null
+          },
+          "exit_code": 0,
+          "log": "mutants/rtl/fifo_tx_ready/mutant.log",
+          "trace": "mutants/rtl/fifo_tx_ready/mutant.vcd",
+          "status": "KILLED",
+          "method": "bounded SAT",
+          "bound": 7
+        },
+        "fifo_rx_space": {
+          "property": "fifo_rx_space",
+          "original": "assign rx_push_o = rst_n && !stop_i && !start_i && !rx_full_i &&",
+          "replacement": "assign rx_push_o = rst_n && !stop_i && !start_i &&",
+          "compile": {
+            "exit_code": 0,
+            "log": "mutants/rtl/fifo_rx_space/compile.log",
+            "trace": null
+          },
+          "exit_code": 0,
+          "log": "mutants/rtl/fifo_rx_space/mutant.log",
+          "trace": "mutants/rtl/fifo_rx_space/mutant.vcd",
+          "status": "KILLED",
+          "method": "bounded SAT",
+          "bound": 7
+        },
+        "fifo_exclusive": {
+          "property": "fifo_exclusive",
+          "original": "assign rx_push_o = rst_n && !stop_i && !start_i && !rx_full_i &&",
+          "replacement": "assign rx_push_o = tx_pop_o || (rst_n && !stop_i && !start_i && !rx_full_i) &&",
+          "compile": {
+            "exit_code": 0,
+            "log": "mutants/rtl/fifo_exclusive/compile.log",
+            "trace": null
+          },
+          "exit_code": 0,
+          "log": "mutants/rtl/fifo_exclusive/mutant.log",
+          "trace": "mutants/rtl/fifo_exclusive/mutant.vcd",
+          "status": "KILLED",
+          "method": "bounded SAT",
+          "bound": 7
+        },
+        "fifo_inhibited": {
+          "property": "fifo_inhibited",
+          "original": "assign tx_pop_o = rst_n && !stop_i && !start_i && tx_valid_i &&",
+          "replacement": "assign tx_pop_o = tx_valid_i &&",
+          "compile": {
+            "exit_code": 0,
+            "log": "mutants/rtl/fifo_inhibited/compile.log",
+            "trace": null
+          },
+          "exit_code": 0,
+          "log": "mutants/rtl/fifo_inhibited/mutant.log",
+          "trace": "mutants/rtl/fifo_inhibited/mutant.vcd",
+          "status": "KILLED",
+          "method": "bounded SAT",
+          "bound": 7
+        },
+        "fetch_address": {
+          "property": "fetch_address",
+          "original": "                    IDLE: begin end",
+          "replacement": "                    IDLE: pc <= pc + 1'b1;",
+          "compile": {
+            "exit_code": 0,
+            "log": "mutants/rtl/fetch_address/compile.log",
+            "trace": null
+          },
+          "exit_code": 0,
+          "log": "mutants/rtl/fetch_address/mutant.log",
+          "trace": "mutants/rtl/fetch_address/mutant.vcd",
+          "status": "KILLED",
+          "method": "bounded SAT",
+          "bound": 7
+        },
+        "fetch_reset": {
+          "property": "fetch_reset",
+          "original": "            pc <= 0;",
+          "replacement": "            pc <= 1;",
+          "compile": {
+            "exit_code": 0,
+            "log": "mutants/rtl/fetch_reset/compile.log",
+            "trace": null
+          },
+          "exit_code": 0,
+          "log": "mutants/rtl/fetch_reset/mutant.log",
+          "trace": "mutants/rtl/fetch_reset/mutant.vcd",
+          "status": "KILLED",
+          "method": "bounded SAT",
+          "bound": 7
+        },
+        "invalid_exec": {
+          "property": "invalid_exec",
+          "original": "if (!imem_valid_i) begin\n                            fail(8'd2);",
+          "replacement": "if (!imem_valid_i) begin\n                            fail(8'd2); osr <= imem_data_i[7:0];",
+          "compile": {
+            "exit_code": 0,
+            "log": "mutants/rtl/invalid_exec/compile.log",
+            "trace": null
+          },
+          "exit_code": 0,
+          "log": "mutants/rtl/invalid_exec/mutant.log",
+          "trace": "mutants/rtl/invalid_exec/mutant.vcd",
+          "status": "KILLED",
+          "method": "bounded SAT",
+          "bound": 7
+        },
+        "trace": {
+          "property": "trace",
+          "original": "            event_valid_o <= 1'b1;",
+          "replacement": "            event_valid_o <= 1'b0;",
+          "compile": {
+            "exit_code": 0,
+            "log": "mutants/rtl/trace/compile.log",
+            "trace": null
+          },
+          "exit_code": 0,
+          "log": "mutants/rtl/trace/mutant.log",
+          "trace": "mutants/rtl/trace/mutant.vcd",
+          "status": "KILLED",
+          "method": "bounded SAT",
+          "bound": 7
+        },
+        "trace_time": {
+          "property": "trace_time",
+          "original": "            event_time_o <= time_i;",
+          "replacement": "            event_time_o <= 0;",
+          "compile": {
+            "exit_code": 0,
+            "log": "mutants/rtl/trace_time/compile.log",
+            "trace": null
+          },
+          "exit_code": 0,
+          "log": "mutants/rtl/trace_time/mutant.log",
+          "trace": "mutants/rtl/trace_time/mutant.vcd",
+          "status": "KILLED",
+          "method": "bounded SAT",
+          "bound": 7
+        },
+        "stage_ownership": {
+          "property": "ownership",
+          "original": "if (|(mask & ~owner)) fail(8'd3);",
+          "replacement": "if (1'b0) fail(8'd3);",
+          "compile": {
+            "exit_code": 0,
+            "log": "mutants/rtl/stage_ownership/compile.log",
+            "trace": null
+          },
+          "exit_code": 0,
+          "log": "mutants/rtl/stage_ownership/mutant.log",
+          "trace": "mutants/rtl/stage_ownership/mutant.vcd",
+          "status": "KILLED",
+          "method": "bounded SAT",
+          "bound": 12
+        },
+        "shift_ownership": {
+          "property": "ownership",
+          "original": "if (!owner[bit_pin]) fail(8'd3);",
+          "replacement": "if (1'b0) fail(8'd3);",
+          "compile": {
+            "exit_code": 0,
+            "log": "mutants/rtl/shift_ownership/compile.log",
+            "trace": null
+          },
+          "exit_code": 0,
+          "log": "mutants/rtl/shift_ownership/mutant.log",
+          "trace": "mutants/rtl/shift_ownership/mutant.vcd",
+          "status": "KILLED",
+          "method": "bounded SAT",
+          "bound": 12
+        },
+        "shift_open_drain": {
+          "property": "open_drain_value",
+          "original": "pins_o[bit_pin] <= osr_bit && !open_drain[bit_pin];",
+          "replacement": "pins_o[bit_pin] <= osr_bit;",
+          "compile": {
+            "exit_code": 0,
+            "log": "mutants/rtl/shift_open_drain/compile.log",
+            "trace": null
+          },
+          "exit_code": 0,
+          "log": "mutants/rtl/shift_open_drain/mutant.log",
+          "trace": "mutants/rtl/shift_open_drain/mutant.vcd",
+          "status": "KILLED",
+          "method": "bounded SAT",
+          "bound": 12
+        },
+        "stop_loses_to_start": {
+          "property": "stop_release",
+          "original": "            if (stop_i) begin",
+          "replacement": "            if (stop_i && !start_i) begin",
+          "compile": {
+            "exit_code": 0,
+            "log": "mutants/rtl/stop_loses_to_start/compile.log",
+            "trace": null
+          },
+          "exit_code": 0,
+          "log": "mutants/rtl/stop_loses_to_start/mutant.log",
+          "trace": "mutants/rtl/stop_loses_to_start/mutant.vcd",
+          "status": "KILLED",
+          "method": "bounded SAT",
+          "bound": 12
+        }
+      },
+      "variant_covers": [
+        "l1_prefetch"
+      ],
+      "compile": {
+        "exit_code": 0,
+        "log": "rtl/compile.log",
+        "trace": null
+      }
+    }
+  },
+  "engine_status": "PASS",
+  "top": {
+    "scope": "project.v of this checkout, two lanes and IMEM_AW=8",
+    "sources_sha256": {
+      "verification/engine_top_formal.sv": "4d0979ad596f96da27b36172c6d6c4180ac6ea266ce83f56367e7188613c1f53",
+      "verification/formal_engine_top.py": "6f5c659bb3ac411cfd4db3ab6dabd0cc086cd84d918ab6e79c01b7ed8d2d81a0",
+      "src/project.v": "8ec1937d9ae0dd258039ede5b5561a1c254a33dabccbe438b31d1d9de8341445",
+      "src/pl_engine.v": "51ae626711b22ac3c708c240f88f7d379afe17d77044d08ca16232546b09af99",
+      "src/pl_fifo.v": "d436b516ce8e3a370917fc9d0feab23643c2633bca21b0f106866f8843147773"
+    },
+    "compile": {
+      "exit_code": 0,
+      "log": "top/rtl/compile.log",
+      "trace": null
+    },
+    "assumptions_and_abstractions": [
+      "First rising edge samples external reset low. All other external inputs are arbitrary.",
+      "Host transaction valid/word and instruction store valid/data are arbitrary cut inputs. The real host decoder, interlocks, clocks/reset, FIFOs, both engines and pad merge remain.",
+      "The SPI replay uses complete frames through the original top, receiver and program store."
+    ],
+    "properties": {
+      "pads": "!pins_enabled implies uio_oe == 0 && uio_out == 0 && uo_out == 0",
+      "conditional": "disjoint latched owners imply (lane0_oe & lane1_oe) == 0",
+      "contention": "(lane0_oe & lane1_oe) == 0 without assuming disjoint latched owners"
+    },
+    "diagnostic_statements": {
+      "latched": "latched engine owner masks remain disjoint under every host command sequence. Not required: an engine keeps its owner mask after it stops and reloads it on START, so a stopped lane can hold a stale mask while its output enables are zero. The contention proof does not assume this statement."
+    },
+    "checks": {
+      "pads": {
+        "exit_code": 0,
+        "log": "top/rtl/pads-induction.log",
+        "trace": null,
+        "induction_depth": 1,
+        "method": "k-induction",
+        "bound": null,
+        "status": "PASS"
+      },
+      "conditional": {
+        "exit_code": 0,
+        "log": "top/rtl/conditional-induction.log",
+        "trace": null,
+        "induction_depth": 1,
+        "method": "k-induction",
+        "bound": null,
+        "status": "PASS"
+      },
+      "contention": {
+        "exit_code": 0,
+        "log": "top/rtl/contention-induction.log",
+        "trace": null,
+        "induction_depth": 1,
+        "method": "k-induction",
+        "bound": null,
+        "status": "PASS"
+      }
+    },
+    "diagnostics": {
+      "latched": {
+        "exit_code": 0,
+        "log": "top/rtl/latched.log",
+        "trace": "top/rtl/latched.vcd",
+        "method": "bounded SAT",
+        "bound": 12,
+        "status": "COUNTEREXAMPLE"
+      }
+    },
+    "covers": {
+      "driving": {
+        "exit_code": 0,
+        "log": "top/rtl/cover-driving.log",
+        "trace": "top/rtl/cover-driving.vcd",
+        "method": "bounded SAT",
+        "bound": 12,
+        "status": "REACHED"
+      },
+      "gating": {
+        "exit_code": 0,
+        "log": "top/rtl/cover-gating.log",
+        "trace": "top/rtl/cover-gating.vcd",
+        "method": "bounded SAT",
+        "bound": 12,
+        "status": "REACHED"
+      },
+      "both_masks": {
+        "exit_code": 0,
+        "log": "top/rtl/cover-both_masks.log",
+        "trace": "top/rtl/cover-both_masks.vcd",
+        "method": "bounded SAT",
+        "bound": 12,
+        "status": "REACHED"
+      }
+    },
+    "mutants": {
+      "pads": {
+        "mutant": "pads",
+        "compile": {
+          "exit_code": 0,
+          "log": "top/mutant-pads/compile.log",
+          "trace": null
+        },
+        "exit_code": 0,
+        "log": "top/mutant-pads/pads.log",
+        "trace": "top/mutant-pads/pads.vcd",
+        "method": "bounded SAT",
+        "bound": 12,
+        "status": "KILLED"
+      },
+      "conditional": {
+        "mutant": "ownership",
+        "compile": {
+          "exit_code": 0,
+          "log": "top/mutant-conditional/compile.log",
+          "trace": null
+        },
+        "exit_code": 0,
+        "log": "top/mutant-conditional/conditional.log",
+        "trace": "top/mutant-conditional/conditional.vcd",
+        "method": "bounded SAT",
+        "bound": 12,
+        "status": "KILLED"
+      },
+      "contention": {
+        "mutant": "ownership",
+        "compile": {
+          "exit_code": 0,
+          "log": "top/mutant-contention/compile.log",
+          "trace": null
+        },
+        "exit_code": 0,
+        "log": "top/mutant-contention/contention.log",
+        "trace": "top/mutant-contention/contention.vcd",
+        "method": "bounded SAT",
+        "bound": 12,
+        "status": "KILLED"
+      }
+    },
+    "external_spi_replay": {
+      "sources_sha256": {
+        "verification/tb_engine_owner_replay.sv": "1ee766379e77a8caefb05afe98042a851ccf11baf2d15dfc430a04d84da99c90",
+        "src/project.v": "8ec1937d9ae0dd258039ede5b5561a1c254a33dabccbe438b31d1d9de8341445",
+        "src/pl_engine.v": "51ae626711b22ac3c708c240f88f7d379afe17d77044d08ca16232546b09af99",
+        "src/pl_host.v": "69ad70cdc749c36bcf328c10bc70d84c8d9b79e1cdf53e412585eac1d64ccd1b",
+        "src/pl_fifo.v": "d436b516ce8e3a370917fc9d0feab23643c2633bca21b0f106866f8843147773",
+        "src/pl_store.v": "5420d1bce86fcb9f300be41ad54b212d2962e9635761eccd8eac72c368b2847a"
+      },
+      "tool": "Icarus Verilog version 12.0 (stable) ()",
+      "log": "top/owner-replay.log",
+      "status": "REPRODUCED"
+    },
+    "status": "PASS"
+  }
+}

@@ -1,0 +1,2362 @@
+{
+  "proofs": {
+    "uart_tx": {
+      "verdict": "PROVED",
+      "scope": "Every preloaded TX byte, 8N1 LSB first, exact 347 sampled clocks per cell; empty FIFO timeout",
+      "l1": false,
+      "shifter": false,
+      "paths": 2,
+      "splits": 0,
+      "joins": 0,
+      "clocks": 403484,
+      "max_clock": 400002,
+      "steps": 47,
+      "scenarios": 2,
+      "seconds": 0.001768,
+      "limits": {
+        "steps": 2000000,
+        "clocks": 400010
+      },
+      "program_sha256": "e29d990d19188dc4d043777e75a398f5ab3a3074d762db3a7b42c7927dc624d4",
+      "contract_sha256": "4d4717ae6d85e9fed8ab9989e785a18d1597f7bfcdde1cf3f0e17108f4c7744d"
+    },
+    "manchester_tx": {
+      "verdict": "PROVED",
+      "scope": "Every preloaded TX byte; zero start cell, eight MSB-first cells, exact 20-clock halves, low idle",
+      "l1": false,
+      "shifter": false,
+      "paths": 1,
+      "splits": 15,
+      "joins": 15,
+      "clocks": 763,
+      "max_clock": 412,
+      "steps": 224,
+      "scenarios": 1,
+      "seconds": 0.011423,
+      "limits": {
+        "steps": 2000000,
+        "clocks": 800
+      },
+      "program_sha256": "2c25b88003c51fa046019cc8fc76b5ebcf4dda740a27cfe79d34d2ac83ef0d7e",
+      "contract_sha256": "34c7ebe51734bcc9fff819dea49758692c4ba1efc40b27b26d7824666d6ff1d8"
+    },
+    "ws2812b_tx": {
+      "verdict": "PROVED",
+      "scope": "All 2^48 preloaded GRB pixel pairs; legacy WS2812B high, low, period and reset limits at 40 MHz",
+      "l1": false,
+      "shifter": false,
+      "paths": 2,
+      "splits": 48,
+      "joins": 47,
+      "clocks": 40687,
+      "max_clock": 26406,
+      "steps": 1182,
+      "scenarios": 1,
+      "seconds": 0.053319,
+      "limits": {
+        "steps": 2000000,
+        "clocks": 35000
+      },
+      "program_sha256": "09b201e80c5f33660fd41827e5b7a55726c57f7b656efa2e371451c50689faf7",
+      "contract_sha256": "8bf021934cd418bc47f1ccdc6b3fa3db1176685c927ec1d409b9b640ff2340c0"
+    },
+    "nec_tx": {
+      "verdict": "PROVED",
+      "scope": "All 2^16 preloaded address/command pairs, LSB first with complements; single NEC frame and 38 kHz carrier",
+      "l1": false,
+      "shifter": false,
+      "paths": 2,
+      "splits": 128,
+      "joins": 127,
+      "clocks": 20082453,
+      "max_clock": 2762524,
+      "steps": 49275,
+      "scenarios": 1,
+      "seconds": 2.331312,
+      "limits": {
+        "steps": 4000000,
+        "clocks": 3000000
+      },
+      "program_sha256": "0c86e5022ed2abb7fa3adf783701f3d974acb17dd4210516577afd0901996d22",
+      "contract_sha256": "28dfccc85c9689ce1d061516d4e1b43d47500bad2775f7e126ae67d5b0d33d97"
+    },
+    "spi_mode0": {
+      "verdict": "PROVED",
+      "scope": "Mode 0; all 65,536 MOSI/MISO byte pairs; target MISO changes at an independently chosen delay of 0..4 clocks after each launch, with three-clock sampled feedback; CS setup 4..96 clocks, exact 20-clock SCLK half-period",
+      "l1": false,
+      "shifter": false,
+      "paths": 1,
+      "splits": 32,
+      "joins": 32,
+      "clocks": 581,
+      "max_clock": 404,
+      "steps": 214,
+      "scenarios": 1,
+      "seconds": 0.018975,
+      "limits": {
+        "steps": 2000000,
+        "clocks": 600
+      },
+      "program_sha256": "a584b5cc31334ebd81097dfac956a52c8c97a1bf279bc2338c53a50556cecf0a",
+      "contract_sha256": "94ad21c2511ed6412e26a0bbc7d9a0a07b86f1c4773796f34492536bde3decdb"
+    },
+    "spi_mode1": {
+      "verdict": "PROVED",
+      "scope": "Mode 1; all 65,536 MOSI/MISO byte pairs; target MISO changes at an independently chosen delay of 0..4 clocks after each launch, with three-clock sampled feedback; CS setup 4..96 clocks, exact 20-clock SCLK half-period",
+      "l1": false,
+      "shifter": false,
+      "paths": 1,
+      "splits": 32,
+      "joins": 32,
+      "clocks": 583,
+      "max_clock": 406,
+      "steps": 215,
+      "scenarios": 1,
+      "seconds": 0.018863,
+      "limits": {
+        "steps": 2000000,
+        "clocks": 600
+      },
+      "program_sha256": "16da2a9310d64b00ffe8c1d41b57f85524b6659a137838abb2e8da0fc1328073",
+      "contract_sha256": "1cf8fff8b56cc8314328f114ba152304dbf98372ac2db7cb9c09aaa7609be33e"
+    },
+    "spi_mode2": {
+      "verdict": "PROVED",
+      "scope": "Mode 2; all 65,536 MOSI/MISO byte pairs; target MISO changes at an independently chosen delay of 0..4 clocks after each launch, with three-clock sampled feedback; CS setup 4..96 clocks, exact 20-clock SCLK half-period",
+      "l1": false,
+      "shifter": false,
+      "paths": 1,
+      "splits": 32,
+      "joins": 32,
+      "clocks": 581,
+      "max_clock": 404,
+      "steps": 214,
+      "scenarios": 1,
+      "seconds": 0.018622,
+      "limits": {
+        "steps": 2000000,
+        "clocks": 600
+      },
+      "program_sha256": "e3445c244173bfaa49aae216789479f4a75b55769f194d262a4eec47f8ce088c",
+      "contract_sha256": "0a632970b70705ed74a7c0cba96b198f5f43af7cc186aa8fb5731b4c05829063"
+    },
+    "spi_mode3": {
+      "verdict": "PROVED",
+      "scope": "Mode 3; all 65,536 MOSI/MISO byte pairs; target MISO changes at an independently chosen delay of 0..4 clocks after each launch, with three-clock sampled feedback; CS setup 4..96 clocks, exact 20-clock SCLK half-period",
+      "l1": false,
+      "shifter": false,
+      "paths": 1,
+      "splits": 32,
+      "joins": 32,
+      "clocks": 583,
+      "max_clock": 406,
+      "steps": 215,
+      "scenarios": 1,
+      "seconds": 0.018731,
+      "limits": {
+        "steps": 2000000,
+        "clocks": 600
+      },
+      "program_sha256": "2351a46ed70ee7be292773f700c41ba3a9addf8b609bbb400eb5c438ceac28d9",
+      "contract_sha256": "a64c5c6da3df0738d1a8b1b8324c876903d169aedcdca7d557c98ad16f4bfe5f"
+    },
+    "i2c_write_400k": {
+      "verdict": "PROVED",
+      "scope": "All 112 nonreserved 7-bit addresses and all register bytes; all write data bytes; first NACK at any of three positions or all ACK; shared SCL stretch 0..4 clocks and independent target SDA delays 0..3 clocks; stuck SCL and empty TX FIFO",
+      "l1": false,
+      "shifter": false,
+      "paths": 22,
+      "splits": 450,
+      "joins": 450,
+      "clocks": 865393,
+      "max_clock": 400102,
+      "steps": 7873,
+      "scenarios": 22,
+      "seconds": 0.408129,
+      "limits": {
+        "steps": 2000000,
+        "clocks": 401000
+      },
+      "program_sha256": "21a75900750ca42c67da0614cd361f263352387ab823a5913b138733fdd0fa25",
+      "contract_sha256": "1db89aea0fd40e29f1f43456c5dd7b4c96a38f9460cc7f372d872ec6c50460d3"
+    },
+    "i2c_read_400k": {
+      "verdict": "PROVED",
+      "scope": "All 112 nonreserved 7-bit addresses and all register bytes; all peer read bytes, matching repeated-START address with R/W high; first NACK at any of three positions or all ACK; shared SCL stretch 0..4 clocks and independent target SDA delays 0..3 clocks; stuck SCL and empty TX FIFO",
+      "l1": false,
+      "shifter": false,
+      "paths": 22,
+      "splits": 930,
+      "joins": 930,
+      "clocks": 892893,
+      "max_clock": 400102,
+      "steps": 11010,
+      "scenarios": 22,
+      "seconds": 3.376051,
+      "limits": {
+        "steps": 2000000,
+        "clocks": 401000
+      },
+      "program_sha256": "035d434bfc4e8e2ad8857d71199a855d2f093a47504b0479012e971031feeb6d",
+      "contract_sha256": "4083be0ed953c2a3acb49fd8d5c9ec2f1c0fa7557ed2f798145c81bf60e7151e"
+    },
+    "uart_rx": {
+      "verdict": "PROVED",
+      "scope": "Every byte with good or bad stop, all start clocks 32..35, every sub-clock phase and real bit length 340..354 clocks under ideal digital quantization (about 113\u2013118 kbaud at 40 MHz); 40-clock false starts at each launch and absence of start",
+      "l1": false,
+      "shifter": false,
+      "paths": 11549,
+      "splits": 0,
+      "joins": 0,
+      "clocks": 38963613,
+      "max_clock": 400002,
+      "steps": 634971,
+      "scenarios": 11549,
+      "seconds": 17.88047,
+      "limits": {
+        "steps": 2000000,
+        "clocks": 400010
+      },
+      "program_sha256": "33341588f3ace4c54f0988d7aba4202278974f5f15f9f4366f95531d883814de",
+      "contract_sha256": "19cf97366b9094efacb48d35cb326a8dd2bc855fa4c931d91de6588b1b45bcaa"
+    },
+    "pulse_uart_heldout": {
+      "verdict": "PROVED",
+      "scope": "All 256 requests at sampled launch clocks 32..34, high widths 40/80 with 40-clock low gaps, XOR A5, exact 80-clock 8N1 response; missing first, missing fourth, and stuck-high request",
+      "l1": false,
+      "shifter": false,
+      "paths": 777,
+      "splits": 0,
+      "joins": 0,
+      "clocks": 1265871,
+      "max_clock": 1790,
+      "steps": 86139,
+      "scenarios": 777,
+      "seconds": 1.855142,
+      "limits": {
+        "steps": 2000000,
+        "clocks": 2400
+      },
+      "program_sha256": "a370eba30c7055f51b29bce7dd7375db04ad5de5488886cdc36c4bbff01788c7",
+      "contract_sha256": "536ee1fa86e6defb46c91e143bc852f4a96086db1acdba3e4ac43b2a31bd31a0"
+    },
+    "i2c_device": {
+      "verdict": "UNKNOWN",
+      "scope": "Finite diagnostic scripts only: reset read, wrong address, wrong register, write/repeated-START/read, and write/STOP/read. All stored bytes, digital pad launch clocks 60..63 (engine samples clocks 63..66), uniform SCL low 60..63 and high 40..43 clocks. Arbitrary controller traffic remains open.",
+      "l1": false,
+      "shifter": false,
+      "reason": "finite scripts completed; arbitrary controller traffic remains open",
+      "paths": 320,
+      "splits": 1920,
+      "joins": 1920,
+      "clocks": 1182432,
+      "max_clock": 7340,
+      "steps": 621632,
+      "scenarios": 320,
+      "seconds": 15.584162,
+      "limits": {
+        "steps": 2000000,
+        "clocks": 8000
+      },
+      "program_sha256": "4b559477f7288560d161c66686b66df6ff33c531429abcffcd75919669d9a571",
+      "contract_sha256": "c67f82a160951d20d42f2cc133d23faff24fb2bbbd7117fdce6f1ccc48d0411f"
+    }
+  },
+  "vacuity": {
+    "uart_tx": {
+      "nonempty_terminal_classes": 2,
+      "impossible_assumption": "impossible contract assumption"
+    },
+    "manchester_tx": {
+      "nonempty_terminal_classes": 1,
+      "impossible_assumption": "impossible contract assumption"
+    },
+    "ws2812b_tx": {
+      "nonempty_terminal_classes": 2,
+      "impossible_assumption": "impossible contract assumption"
+    },
+    "nec_tx": {
+      "nonempty_terminal_classes": 2,
+      "impossible_assumption": "impossible contract assumption"
+    },
+    "spi_mode0": {
+      "nonempty_terminal_classes": 1,
+      "impossible_assumption": "impossible contract assumption"
+    },
+    "spi_mode1": {
+      "nonempty_terminal_classes": 1,
+      "impossible_assumption": "impossible contract assumption"
+    },
+    "spi_mode2": {
+      "nonempty_terminal_classes": 1,
+      "impossible_assumption": "impossible contract assumption"
+    },
+    "spi_mode3": {
+      "nonempty_terminal_classes": 1,
+      "impossible_assumption": "impossible contract assumption"
+    },
+    "i2c_write_400k": {
+      "nonempty_terminal_classes": 22,
+      "impossible_assumption": "impossible contract assumption"
+    },
+    "i2c_read_400k": {
+      "nonempty_terminal_classes": 22,
+      "impossible_assumption": "impossible contract assumption"
+    },
+    "uart_rx": {
+      "nonempty_terminal_classes": 11549,
+      "impossible_assumption": "impossible contract assumption"
+    },
+    "pulse_uart_heldout": {
+      "nonempty_terminal_classes": 777,
+      "impossible_assumption": "impossible contract assumption"
+    },
+    "i2c_device": {
+      "nonempty_terminal_classes": 320,
+      "impossible_assumption": "impossible contract assumption"
+    }
+  },
+  "option_findings": {
+    "uart_tx": {
+      "verdict": "FAILED",
+      "scope": "Every preloaded TX byte, 8N1 LSB first, exact 347 sampled clocks per cell; empty FIFO timeout",
+      "l1": true,
+      "shifter": false,
+      "counterexample": {
+        "scenario": {
+          "name": "frame"
+        },
+        "bits": {
+          "tx0[0]": 1,
+          "tx0[1]": 0,
+          "tx0[2]": 0,
+          "tx0[3]": 0,
+          "tx0[4]": 0,
+          "tx0[5]": 0,
+          "tx0[6]": 0,
+          "tx0[7]": 0
+        },
+        "tx": [
+          1
+        ],
+        "peer": 0,
+        "cycle": 354,
+        "obligation": "pin 0 cell 1",
+        "symbolic_observation": {
+          "cycle": 354,
+          "obligation": "pin 0 cell 1",
+          "pins": 0,
+          "oe": 1,
+          "bus": 0,
+          "push": null,
+          "fault": 0
+        },
+        "peer_timing": {}
+      },
+      "model_replay": {
+        "cycle": 354,
+        "obligation": "pin 0 cell 1",
+        "pins": 0,
+        "oe": 1,
+        "bus": 0,
+        "push": null,
+        "fault": 0
+      },
+      "paths": 0,
+      "splits": 0,
+      "joins": 0,
+      "clocks": 355,
+      "max_clock": 354,
+      "steps": 11,
+      "scenarios": 1,
+      "seconds": 0.003514,
+      "limits": {
+        "steps": 2000000,
+        "clocks": 400010
+      }
+    },
+    "manchester_tx": {
+      "verdict": "FAILED",
+      "scope": "Every preloaded TX byte; zero start cell, eight MSB-first cells, exact 20-clock halves, low idle",
+      "l1": true,
+      "shifter": false,
+      "counterexample": {
+        "scenario": {
+          "name": "frame"
+        },
+        "bits": {
+          "tx0[0]": 0,
+          "tx0[1]": 0,
+          "tx0[2]": 0,
+          "tx0[3]": 0,
+          "tx0[4]": 0,
+          "tx0[5]": 0,
+          "tx0[6]": 0,
+          "tx0[7]": 0
+        },
+        "tx": [
+          0
+        ],
+        "peer": 0,
+        "cycle": 25,
+        "obligation": "pin 0 cell 0",
+        "symbolic_observation": {
+          "cycle": 25,
+          "obligation": "pin 0 cell 0",
+          "pins": 0,
+          "oe": 3,
+          "bus": 0,
+          "push": null,
+          "fault": 0
+        },
+        "peer_timing": {}
+      },
+      "model_replay": {
+        "cycle": 25,
+        "obligation": "pin 0 cell 0",
+        "pins": 0,
+        "oe": 3,
+        "bus": 0,
+        "push": null,
+        "fault": 0
+      },
+      "paths": 0,
+      "splits": 0,
+      "joins": 0,
+      "clocks": 26,
+      "max_clock": 25,
+      "steps": 11,
+      "scenarios": 1,
+      "seconds": 0.00064,
+      "limits": {
+        "steps": 2000000,
+        "clocks": 800
+      }
+    },
+    "pulse_uart_heldout": {
+      "verdict": "FAILED",
+      "scope": "All 256 requests at sampled launch clocks 32..34, high widths 40/80 with 40-clock low gaps, XOR A5, exact 80-clock 8N1 response; missing first, missing fourth, and stuck-high request",
+      "l1": true,
+      "shifter": false,
+      "counterexample": {
+        "scenario": {
+          "name": "frame",
+          "start": 32,
+          "data": 0,
+          "last": 632
+        },
+        "bits": {
+          "peer[0]": 0,
+          "peer[1]": 0,
+          "peer[2]": 0,
+          "peer[3]": 0,
+          "peer[4]": 0,
+          "peer[5]": 0,
+          "peer[6]": 0,
+          "peer[7]": 0
+        },
+        "tx": [],
+        "peer": 0,
+        "cycle": 770,
+        "obligation": "pin 1 cell 1",
+        "symbolic_observation": {
+          "cycle": 770,
+          "obligation": "pin 1 cell 1",
+          "pins": 0,
+          "oe": 2,
+          "bus": 0,
+          "push": null,
+          "fault": 0
+        },
+        "peer_timing": {}
+      },
+      "model_replay": {
+        "cycle": 770,
+        "obligation": "pin 1 cell 1",
+        "pins": 0,
+        "oe": 2,
+        "bus": 0,
+        "push": null,
+        "fault": 0
+      },
+      "paths": 0,
+      "splits": 0,
+      "joins": 0,
+      "clocks": 771,
+      "max_clock": 770,
+      "steps": 110,
+      "scenarios": 1,
+      "seconds": 0.009229,
+      "limits": {
+        "steps": 2000000,
+        "clocks": 2400
+      }
+    },
+    "spi_mode0_extra_cs_grid": {
+      "verdict": "FAILED",
+      "scope": "Mode 0; all 65,536 MOSI/MISO byte pairs; target MISO changes at an independently chosen delay of 0..4 clocks after each launch, with three-clock sampled feedback; CS setup 4..96 clocks, exact 20-clock SCLK half-period",
+      "l1": false,
+      "shifter": false,
+      "counterexample": {
+        "scenario": {
+          "name": "full duplex"
+        },
+        "bits": {
+          "tx0[0]": 0,
+          "tx0[1]": 0,
+          "tx0[2]": 0,
+          "tx0[3]": 0,
+          "tx0[4]": 0,
+          "tx0[5]": 0,
+          "tx0[6]": 0,
+          "tx0[7]": 0,
+          "peer[0]": 0,
+          "peer[1]": 0,
+          "peer[2]": 0,
+          "peer[3]": 0,
+          "peer[4]": 0,
+          "peer[5]": 0,
+          "peer[6]": 0,
+          "peer[7]": 0,
+          "miso_delay0[0]": 0,
+          "miso_delay0[1]": 0,
+          "miso_delay0[2]": 0,
+          "miso_delay1[0]": 0,
+          "miso_delay1[1]": 0,
+          "miso_delay1[2]": 0,
+          "miso_delay2[0]": 0,
+          "miso_delay2[1]": 0,
+          "miso_delay2[2]": 0,
+          "miso_delay3[0]": 0,
+          "miso_delay3[1]": 0,
+          "miso_delay3[2]": 0,
+          "miso_delay4[0]": 0,
+          "miso_delay4[1]": 0,
+          "miso_delay4[2]": 0,
+          "miso_delay5[0]": 0,
+          "miso_delay5[1]": 0,
+          "miso_delay5[2]": 0,
+          "miso_delay6[0]": 0,
+          "miso_delay6[1]": 0,
+          "miso_delay6[2]": 0,
+          "miso_delay7[0]": 0,
+          "miso_delay7[1]": 0,
+          "miso_delay7[2]": 0
+        },
+        "tx": [
+          0
+        ],
+        "peer": 0,
+        "cycle": 51,
+        "obligation": "SPI missing first SCLK edge",
+        "symbolic_observation": {
+          "cycle": 51,
+          "obligation": "SPI missing first SCLK edge",
+          "pins": 0,
+          "oe": 11,
+          "bus": 0,
+          "push": null,
+          "fault": 0
+        },
+        "peer_timing": {
+          "miso_delay0": 0,
+          "miso_delay1": 0,
+          "miso_delay2": 0,
+          "miso_delay3": 0,
+          "miso_delay4": 0,
+          "miso_delay5": 0,
+          "miso_delay6": 0,
+          "miso_delay7": 0
+        }
+      },
+      "model_replay": {
+        "cycle": 51,
+        "obligation": "SPI missing first SCLK edge",
+        "pins": 0,
+        "oe": 11,
+        "bus": 0,
+        "push": null,
+        "fault": 0
+      },
+      "paths": 0,
+      "splits": 4,
+      "joins": 4,
+      "clocks": 74,
+      "max_clock": 51,
+      "steps": 27,
+      "scenarios": 1,
+      "seconds": 0.002958,
+      "limits": {
+        "steps": 2000000,
+        "clocks": 600
+      }
+    },
+    "spi_mode1_extra_cs_grid": {
+      "verdict": "FAILED",
+      "scope": "Mode 1; all 65,536 MOSI/MISO byte pairs; target MISO changes at an independently chosen delay of 0..4 clocks after each launch, with three-clock sampled feedback; CS setup 4..96 clocks, exact 20-clock SCLK half-period",
+      "l1": false,
+      "shifter": false,
+      "counterexample": {
+        "scenario": {
+          "name": "full duplex"
+        },
+        "bits": {
+          "tx0[0]": 0,
+          "tx0[1]": 0,
+          "tx0[2]": 0,
+          "tx0[3]": 0,
+          "tx0[4]": 0,
+          "tx0[5]": 0,
+          "tx0[6]": 0,
+          "tx0[7]": 0,
+          "peer[0]": 0,
+          "peer[1]": 0,
+          "peer[2]": 0,
+          "peer[3]": 0,
+          "peer[4]": 0,
+          "peer[5]": 0,
+          "peer[6]": 0,
+          "peer[7]": 0,
+          "miso_delay0[0]": 0,
+          "miso_delay0[1]": 0,
+          "miso_delay0[2]": 0,
+          "miso_delay1[0]": 0,
+          "miso_delay1[1]": 0,
+          "miso_delay1[2]": 0,
+          "miso_delay2[0]": 0,
+          "miso_delay2[1]": 0,
+          "miso_delay2[2]": 0,
+          "miso_delay3[0]": 0,
+          "miso_delay3[1]": 0,
+          "miso_delay3[2]": 0,
+          "miso_delay4[0]": 0,
+          "miso_delay4[1]": 0,
+          "miso_delay4[2]": 0,
+          "miso_delay5[0]": 0,
+          "miso_delay5[1]": 0,
+          "miso_delay5[2]": 0,
+          "miso_delay6[0]": 0,
+          "miso_delay6[1]": 0,
+          "miso_delay6[2]": 0,
+          "miso_delay7[0]": 0,
+          "miso_delay7[1]": 0,
+          "miso_delay7[2]": 0
+        },
+        "tx": [
+          0
+        ],
+        "peer": 0,
+        "cycle": 51,
+        "obligation": "SPI missing first SCLK edge",
+        "symbolic_observation": {
+          "cycle": 51,
+          "obligation": "SPI missing first SCLK edge",
+          "pins": 0,
+          "oe": 11,
+          "bus": 0,
+          "push": null,
+          "fault": 0
+        },
+        "peer_timing": {
+          "miso_delay0": 0,
+          "miso_delay1": 0,
+          "miso_delay2": 0,
+          "miso_delay3": 0,
+          "miso_delay4": 0,
+          "miso_delay5": 0,
+          "miso_delay6": 0,
+          "miso_delay7": 0
+        }
+      },
+      "model_replay": {
+        "cycle": 51,
+        "obligation": "SPI missing first SCLK edge",
+        "pins": 0,
+        "oe": 11,
+        "bus": 0,
+        "push": null,
+        "fault": 0
+      },
+      "paths": 0,
+      "splits": 0,
+      "joins": 0,
+      "clocks": 52,
+      "max_clock": 51,
+      "steps": 11,
+      "scenarios": 1,
+      "seconds": 0.001466,
+      "limits": {
+        "steps": 2000000,
+        "clocks": 600
+      }
+    },
+    "spi_mode2_extra_cs_grid": {
+      "verdict": "FAILED",
+      "scope": "Mode 2; all 65,536 MOSI/MISO byte pairs; target MISO changes at an independently chosen delay of 0..4 clocks after each launch, with three-clock sampled feedback; CS setup 4..96 clocks, exact 20-clock SCLK half-period",
+      "l1": false,
+      "shifter": false,
+      "counterexample": {
+        "scenario": {
+          "name": "full duplex"
+        },
+        "bits": {
+          "tx0[0]": 0,
+          "tx0[1]": 0,
+          "tx0[2]": 0,
+          "tx0[3]": 0,
+          "tx0[4]": 0,
+          "tx0[5]": 0,
+          "tx0[6]": 0,
+          "tx0[7]": 0,
+          "peer[0]": 0,
+          "peer[1]": 0,
+          "peer[2]": 0,
+          "peer[3]": 0,
+          "peer[4]": 0,
+          "peer[5]": 0,
+          "peer[6]": 0,
+          "peer[7]": 0,
+          "miso_delay0[0]": 0,
+          "miso_delay0[1]": 0,
+          "miso_delay0[2]": 0,
+          "miso_delay1[0]": 0,
+          "miso_delay1[1]": 0,
+          "miso_delay1[2]": 0,
+          "miso_delay2[0]": 0,
+          "miso_delay2[1]": 0,
+          "miso_delay2[2]": 0,
+          "miso_delay3[0]": 0,
+          "miso_delay3[1]": 0,
+          "miso_delay3[2]": 0,
+          "miso_delay4[0]": 0,
+          "miso_delay4[1]": 0,
+          "miso_delay4[2]": 0,
+          "miso_delay5[0]": 0,
+          "miso_delay5[1]": 0,
+          "miso_delay5[2]": 0,
+          "miso_delay6[0]": 0,
+          "miso_delay6[1]": 0,
+          "miso_delay6[2]": 0,
+          "miso_delay7[0]": 0,
+          "miso_delay7[1]": 0,
+          "miso_delay7[2]": 0
+        },
+        "tx": [
+          0
+        ],
+        "peer": 0,
+        "cycle": 51,
+        "obligation": "SPI missing first SCLK edge",
+        "symbolic_observation": {
+          "cycle": 51,
+          "obligation": "SPI missing first SCLK edge",
+          "pins": 1,
+          "oe": 11,
+          "bus": 1,
+          "push": null,
+          "fault": 0
+        },
+        "peer_timing": {
+          "miso_delay0": 0,
+          "miso_delay1": 0,
+          "miso_delay2": 0,
+          "miso_delay3": 0,
+          "miso_delay4": 0,
+          "miso_delay5": 0,
+          "miso_delay6": 0,
+          "miso_delay7": 0
+        }
+      },
+      "model_replay": {
+        "cycle": 51,
+        "obligation": "SPI missing first SCLK edge",
+        "pins": 1,
+        "oe": 11,
+        "bus": 1,
+        "push": null,
+        "fault": 0
+      },
+      "paths": 0,
+      "splits": 4,
+      "joins": 4,
+      "clocks": 74,
+      "max_clock": 51,
+      "steps": 27,
+      "scenarios": 1,
+      "seconds": 0.002837,
+      "limits": {
+        "steps": 2000000,
+        "clocks": 600
+      }
+    },
+    "spi_mode3_extra_cs_grid": {
+      "verdict": "FAILED",
+      "scope": "Mode 3; all 65,536 MOSI/MISO byte pairs; target MISO changes at an independently chosen delay of 0..4 clocks after each launch, with three-clock sampled feedback; CS setup 4..96 clocks, exact 20-clock SCLK half-period",
+      "l1": false,
+      "shifter": false,
+      "counterexample": {
+        "scenario": {
+          "name": "full duplex"
+        },
+        "bits": {
+          "tx0[0]": 0,
+          "tx0[1]": 0,
+          "tx0[2]": 0,
+          "tx0[3]": 0,
+          "tx0[4]": 0,
+          "tx0[5]": 0,
+          "tx0[6]": 0,
+          "tx0[7]": 0,
+          "peer[0]": 0,
+          "peer[1]": 0,
+          "peer[2]": 0,
+          "peer[3]": 0,
+          "peer[4]": 0,
+          "peer[5]": 0,
+          "peer[6]": 0,
+          "peer[7]": 0,
+          "miso_delay0[0]": 0,
+          "miso_delay0[1]": 0,
+          "miso_delay0[2]": 0,
+          "miso_delay1[0]": 0,
+          "miso_delay1[1]": 0,
+          "miso_delay1[2]": 0,
+          "miso_delay2[0]": 0,
+          "miso_delay2[1]": 0,
+          "miso_delay2[2]": 0,
+          "miso_delay3[0]": 0,
+          "miso_delay3[1]": 0,
+          "miso_delay3[2]": 0,
+          "miso_delay4[0]": 0,
+          "miso_delay4[1]": 0,
+          "miso_delay4[2]": 0,
+          "miso_delay5[0]": 0,
+          "miso_delay5[1]": 0,
+          "miso_delay5[2]": 0,
+          "miso_delay6[0]": 0,
+          "miso_delay6[1]": 0,
+          "miso_delay6[2]": 0,
+          "miso_delay7[0]": 0,
+          "miso_delay7[1]": 0,
+          "miso_delay7[2]": 0
+        },
+        "tx": [
+          0
+        ],
+        "peer": 0,
+        "cycle": 51,
+        "obligation": "SPI missing first SCLK edge",
+        "symbolic_observation": {
+          "cycle": 51,
+          "obligation": "SPI missing first SCLK edge",
+          "pins": 1,
+          "oe": 11,
+          "bus": 1,
+          "push": null,
+          "fault": 0
+        },
+        "peer_timing": {
+          "miso_delay0": 0,
+          "miso_delay1": 0,
+          "miso_delay2": 0,
+          "miso_delay3": 0,
+          "miso_delay4": 0,
+          "miso_delay5": 0,
+          "miso_delay6": 0,
+          "miso_delay7": 0
+        }
+      },
+      "model_replay": {
+        "cycle": 51,
+        "obligation": "SPI missing first SCLK edge",
+        "pins": 1,
+        "oe": 11,
+        "bus": 1,
+        "push": null,
+        "fault": 0
+      },
+      "paths": 0,
+      "splits": 0,
+      "joins": 0,
+      "clocks": 52,
+      "max_clock": 51,
+      "steps": 11,
+      "scenarios": 1,
+      "seconds": 0.001556,
+      "limits": {
+        "steps": 2000000,
+        "clocks": 600
+      }
+    }
+  },
+  "limit_test": {
+    "verdict": "UNKNOWN",
+    "scope": "Every preloaded TX byte, 8N1 LSB first, exact 347 sampled clocks per cell; empty FIFO timeout",
+    "l1": false,
+    "shifter": false,
+    "reason": "state step limit",
+    "paths": 0,
+    "splits": 0,
+    "joins": 0,
+    "clocks": 1,
+    "max_clock": 0,
+    "steps": 2,
+    "scenarios": 1,
+    "seconds": 9.4e-05,
+    "limits": {
+      "steps": 1,
+      "clocks": 400010
+    }
+  },
+  "mutants": [
+    {
+      "category": "program",
+      "label": "wrong bit order",
+      "program": "uart_tx",
+      "old": "OUT LSB, 0",
+      "new": "OUT MSB, 0",
+      "sha256": "67df88e13f24cec7b713c20fcd981364e1f7e867834d5d3a632f0482a4fe9726",
+      "timing_only": "bounded_under_assumptions",
+      "replay": {
+        "cycle": 357,
+        "obligation": "pin 0 cell 1",
+        "pins": 1,
+        "oe": 1,
+        "bus": 1,
+        "push": null,
+        "fault": 0
+      },
+      "witness": {
+        "scenario": {
+          "name": "frame"
+        },
+        "bits": {
+          "tx0[0]": 0,
+          "tx0[1]": 0,
+          "tx0[2]": 0,
+          "tx0[3]": 0,
+          "tx0[4]": 0,
+          "tx0[5]": 0,
+          "tx0[6]": 0,
+          "tx0[7]": 1
+        },
+        "tx": [
+          128
+        ],
+        "peer": 0,
+        "cycle": 357,
+        "obligation": "pin 0 cell 1",
+        "symbolic_observation": {
+          "cycle": 357,
+          "obligation": "pin 0 cell 1",
+          "pins": 1,
+          "oe": 1,
+          "bus": 1,
+          "push": null,
+          "fault": 0
+        },
+        "peer_timing": {}
+      }
+    },
+    {
+      "category": "program",
+      "label": "one clock late",
+      "program": "uart_tx",
+      "old": "WAIT_AT BIT",
+      "new": "WAIT_AT 348",
+      "sha256": "6daaaa8823c04a89f4cbd34883b038496b26fa3a943ccab5bd8c0e0b356dcf42",
+      "timing_only": "bounded_under_assumptions",
+      "replay": {
+        "cycle": 357,
+        "obligation": "pin 0 cell 1",
+        "pins": 0,
+        "oe": 1,
+        "bus": 0,
+        "push": null,
+        "fault": 0
+      },
+      "witness": {
+        "scenario": {
+          "name": "frame"
+        },
+        "bits": {
+          "tx0[0]": 1,
+          "tx0[1]": 0,
+          "tx0[2]": 0,
+          "tx0[3]": 0,
+          "tx0[4]": 0,
+          "tx0[5]": 0,
+          "tx0[6]": 0,
+          "tx0[7]": 0
+        },
+        "tx": [
+          1
+        ],
+        "peer": 0,
+        "cycle": 357,
+        "obligation": "pin 0 cell 1",
+        "symbolic_observation": {
+          "cycle": 357,
+          "obligation": "pin 0 cell 1",
+          "pins": 0,
+          "oe": 1,
+          "bus": 0,
+          "push": null,
+          "fault": 0
+        },
+        "peer_timing": {}
+      }
+    },
+    {
+      "category": "program",
+      "label": "dropped branch",
+      "program": "uart_tx",
+      "old": "JMP LOOP, bits",
+      "new": "NOP",
+      "sha256": "a7ec9be93815c7fcec7f5655291368cfd3bd5b48b821cf313c146f6349876de5",
+      "timing_only": "bounded_under_assumptions",
+      "replay": {
+        "cycle": 704,
+        "obligation": "pin 0 cell 2",
+        "pins": 1,
+        "oe": 1,
+        "bus": 1,
+        "push": null,
+        "fault": 0
+      },
+      "witness": {
+        "scenario": {
+          "name": "frame"
+        },
+        "bits": {
+          "tx0[0]": 0,
+          "tx0[1]": 0,
+          "tx0[2]": 0,
+          "tx0[3]": 0,
+          "tx0[4]": 0,
+          "tx0[5]": 0,
+          "tx0[6]": 0,
+          "tx0[7]": 0
+        },
+        "tx": [
+          0
+        ],
+        "peer": 0,
+        "cycle": 704,
+        "obligation": "pin 0 cell 2",
+        "symbolic_observation": {
+          "cycle": 704,
+          "obligation": "pin 0 cell 2",
+          "pins": 1,
+          "oe": 1,
+          "bus": 1,
+          "push": null,
+          "fault": 0
+        },
+        "peer_timing": {}
+      }
+    },
+    {
+      "category": "program",
+      "label": "lost path condition",
+      "program": "parity",
+      "old": "JMP PINLOW, 0, even",
+      "new": "JMP even",
+      "sha256": "34fc1da1ea3a497179bab5e8e5576a04adce7af4f67731797ca530db07bc4594",
+      "timing_only": "bounded_under_assumptions",
+      "replay": {
+        "cycle": 3133,
+        "obligation": "pin 0 cell 9",
+        "pins": 0,
+        "oe": 1,
+        "bus": 0,
+        "push": null,
+        "fault": 0
+      },
+      "witness": {
+        "scenario": {
+          "name": "frame"
+        },
+        "bits": {
+          "tx0[0]": 0,
+          "tx0[1]": 0,
+          "tx0[2]": 0,
+          "tx0[3]": 0,
+          "tx0[4]": 0,
+          "tx0[5]": 0,
+          "tx0[6]": 0,
+          "tx0[7]": 1
+        },
+        "tx": [
+          128
+        ],
+        "peer": 0,
+        "cycle": 3133,
+        "obligation": "pin 0 cell 9",
+        "symbolic_observation": {
+          "cycle": 3133,
+          "obligation": "pin 0 cell 9",
+          "pins": 0,
+          "oe": 1,
+          "bus": 0,
+          "push": null,
+          "fault": 0
+        },
+        "peer_timing": {}
+      }
+    },
+    {
+      "category": "program",
+      "label": "wrong parity",
+      "program": "parity",
+      "old": "XOR ISR, 1",
+      "new": "XOR ISR, 0",
+      "sha256": "eb4e3c5c2dceb3cdfa4f00924a4fc410473fe75c306adf0061d0b941f9a24b1c",
+      "timing_only": "bounded_under_assumptions",
+      "replay": {
+        "cycle": 3133,
+        "obligation": "pin 0 cell 9",
+        "pins": 0,
+        "oe": 1,
+        "bus": 0,
+        "push": null,
+        "fault": 0
+      },
+      "witness": {
+        "scenario": {
+          "name": "frame"
+        },
+        "bits": {
+          "tx0[0]": 0,
+          "tx0[1]": 0,
+          "tx0[2]": 0,
+          "tx0[3]": 0,
+          "tx0[4]": 0,
+          "tx0[5]": 0,
+          "tx0[6]": 0,
+          "tx0[7]": 1
+        },
+        "tx": [
+          128
+        ],
+        "peer": 0,
+        "cycle": 3133,
+        "obligation": "pin 0 cell 9",
+        "symbolic_observation": {
+          "cycle": 3133,
+          "obligation": "pin 0 cell 9",
+          "pins": 0,
+          "oe": 1,
+          "bus": 0,
+          "push": null,
+          "fault": 0
+        },
+        "peer_timing": {}
+      }
+    },
+    {
+      "category": "program",
+      "label": "swapped pin",
+      "program": "spi_mode0",
+      "old": "OUT MSB, 1",
+      "new": "OUT MSB, 0",
+      "sha256": "a8633ec6282b2db655ec9f64ff52a0bc0b09c28315b5138820ccd47a4c3c56d1",
+      "timing_only": "bounded_under_assumptions",
+      "replay": {
+        "cycle": 34,
+        "obligation": "SPI pin 1 bit 0",
+        "pins": 1,
+        "oe": 11,
+        "bus": 1,
+        "push": null,
+        "fault": 0
+      },
+      "witness": {
+        "scenario": {
+          "name": "full duplex"
+        },
+        "bits": {
+          "tx0[0]": 0,
+          "tx0[1]": 0,
+          "tx0[2]": 0,
+          "tx0[3]": 0,
+          "tx0[4]": 0,
+          "tx0[5]": 0,
+          "tx0[6]": 0,
+          "tx0[7]": 1,
+          "peer[0]": 0,
+          "peer[1]": 0,
+          "peer[2]": 0,
+          "peer[3]": 0,
+          "peer[4]": 0,
+          "peer[5]": 0,
+          "peer[6]": 0,
+          "peer[7]": 0,
+          "miso_delay0[0]": 0,
+          "miso_delay0[1]": 1,
+          "miso_delay0[2]": 0,
+          "miso_delay1[0]": 0,
+          "miso_delay1[1]": 0,
+          "miso_delay1[2]": 0,
+          "miso_delay2[0]": 0,
+          "miso_delay2[1]": 0,
+          "miso_delay2[2]": 0,
+          "miso_delay3[0]": 0,
+          "miso_delay3[1]": 0,
+          "miso_delay3[2]": 0,
+          "miso_delay4[0]": 0,
+          "miso_delay4[1]": 0,
+          "miso_delay4[2]": 0,
+          "miso_delay5[0]": 0,
+          "miso_delay5[1]": 0,
+          "miso_delay5[2]": 0,
+          "miso_delay6[0]": 0,
+          "miso_delay6[1]": 0,
+          "miso_delay6[2]": 0,
+          "miso_delay7[0]": 0,
+          "miso_delay7[1]": 0,
+          "miso_delay7[2]": 0
+        },
+        "tx": [
+          128
+        ],
+        "peer": 0,
+        "cycle": 34,
+        "obligation": "SPI pin 1 bit 0",
+        "symbolic_observation": {
+          "cycle": 34,
+          "obligation": "SPI pin 1 bit 0",
+          "pins": 1,
+          "oe": 11,
+          "bus": 1,
+          "push": null,
+          "fault": 0
+        },
+        "peer_timing": {
+          "miso_delay0": 2,
+          "miso_delay1": 0,
+          "miso_delay2": 0,
+          "miso_delay3": 0,
+          "miso_delay4": 0,
+          "miso_delay5": 0,
+          "miso_delay6": 0,
+          "miso_delay7": 0
+        }
+      }
+    },
+    {
+      "category": "program",
+      "label": "Manchester bit order",
+      "program": "manchester_tx",
+      "old": "OUT MSB, 1",
+      "new": "OUT LSB, 1",
+      "sha256": "96b2e1b86b948fae1b7ee3f9ae940b3a4cf7bea02e593c8400106d7e238bff7f",
+      "timing_only": "bounded_under_assumptions",
+      "replay": {
+        "cycle": 48,
+        "obligation": "pin 0 cell 2",
+        "pins": 2,
+        "oe": 3,
+        "bus": 2,
+        "push": null,
+        "fault": 0
+      },
+      "witness": {
+        "scenario": {
+          "name": "frame"
+        },
+        "bits": {
+          "tx0[0]": 1,
+          "tx0[1]": 0,
+          "tx0[2]": 0,
+          "tx0[3]": 0,
+          "tx0[4]": 0,
+          "tx0[5]": 0,
+          "tx0[6]": 0,
+          "tx0[7]": 0
+        },
+        "tx": [
+          1
+        ],
+        "peer": 0,
+        "cycle": 48,
+        "obligation": "pin 0 cell 2",
+        "symbolic_observation": {
+          "cycle": 48,
+          "obligation": "pin 0 cell 2",
+          "pins": 2,
+          "oe": 3,
+          "bus": 2,
+          "push": null,
+          "fault": 0
+        },
+        "peer_timing": {}
+      }
+    },
+    {
+      "category": "program",
+      "label": "WS2812B bit order",
+      "program": "ws2812b_tx",
+      "old": "OUT MSB, 1",
+      "new": "OUT LSB, 1",
+      "sha256": "3b14f20c3ce2a67eebec6c6442b23ffa4447b12c6a3680bf9e329d73fcfef69c",
+      "timing_only": "unproven",
+      "replay": {
+        "cycle": 12032,
+        "obligation": "WS2812B high bit 0",
+        "pins": 0,
+        "oe": 3,
+        "bus": 0,
+        "push": null,
+        "fault": 0
+      },
+      "witness": {
+        "scenario": {
+          "name": "frame"
+        },
+        "bits": {
+          "tx0[0]": 0,
+          "tx0[1]": 0,
+          "tx0[2]": 0,
+          "tx0[3]": 0,
+          "tx0[4]": 0,
+          "tx0[5]": 0,
+          "tx0[6]": 0,
+          "tx0[7]": 1,
+          "tx1[0]": 0,
+          "tx1[1]": 0,
+          "tx1[2]": 0,
+          "tx1[3]": 0,
+          "tx1[4]": 0,
+          "tx1[5]": 0,
+          "tx1[6]": 0,
+          "tx1[7]": 0,
+          "tx2[0]": 0,
+          "tx2[1]": 0,
+          "tx2[2]": 0,
+          "tx2[3]": 0,
+          "tx2[4]": 0,
+          "tx2[5]": 0,
+          "tx2[6]": 0,
+          "tx2[7]": 0,
+          "tx3[0]": 0,
+          "tx3[1]": 0,
+          "tx3[2]": 0,
+          "tx3[3]": 0,
+          "tx3[4]": 0,
+          "tx3[5]": 0,
+          "tx3[6]": 0,
+          "tx3[7]": 0,
+          "tx4[0]": 0,
+          "tx4[1]": 0,
+          "tx4[2]": 0,
+          "tx4[3]": 0,
+          "tx4[4]": 0,
+          "tx4[5]": 0,
+          "tx4[6]": 0,
+          "tx4[7]": 0,
+          "tx5[0]": 0,
+          "tx5[1]": 0,
+          "tx5[2]": 0,
+          "tx5[3]": 0,
+          "tx5[4]": 0,
+          "tx5[5]": 0,
+          "tx5[6]": 0,
+          "tx5[7]": 0
+        },
+        "tx": [
+          128,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "peer": 0,
+        "cycle": 12032,
+        "obligation": "WS2812B high bit 0",
+        "symbolic_observation": {
+          "cycle": 12032,
+          "obligation": "WS2812B high bit 0",
+          "pins": 0,
+          "oe": 3,
+          "bus": 0,
+          "push": null,
+          "fault": 0
+        },
+        "peer_timing": {}
+      }
+    },
+    {
+      "category": "program",
+      "label": "NEC wrong complement",
+      "program": "nec_tx",
+      "old": "XOR ISR, 255",
+      "new": "XOR ISR, 254",
+      "sha256": "aa1e3df70253cfd92472472de6792e6e3fcb5b34b2aa19b21bb83e92af28d9b0",
+      "timing_only": "unproven",
+      "replay": {
+        "cycle": 945012,
+        "obligation": "NEC space bit 8",
+        "pins": 7,
+        "oe": 7,
+        "bus": 7,
+        "push": null,
+        "fault": 0
+      },
+      "witness": {
+        "scenario": {
+          "name": "frame"
+        },
+        "bits": {
+          "tx0[0]": 0,
+          "tx0[1]": 0,
+          "tx0[2]": 0,
+          "tx0[3]": 0,
+          "tx0[4]": 0,
+          "tx0[5]": 0,
+          "tx0[6]": 0,
+          "tx0[7]": 0,
+          "tx1[0]": 0,
+          "tx1[1]": 0,
+          "tx1[2]": 0,
+          "tx1[3]": 0,
+          "tx1[4]": 0,
+          "tx1[5]": 0,
+          "tx1[6]": 0,
+          "tx1[7]": 0
+        },
+        "tx": [
+          0,
+          0
+        ],
+        "peer": 0,
+        "cycle": 945012,
+        "obligation": "NEC space bit 8",
+        "symbolic_observation": {
+          "cycle": 945012,
+          "obligation": "NEC space bit 8",
+          "pins": 7,
+          "oe": 7,
+          "bus": 7,
+          "push": null,
+          "fault": 0
+        },
+        "peer_timing": {}
+      }
+    },
+    {
+      "category": "program",
+      "label": "SPI mode 1 wrong receive order",
+      "program": "spi_mode1",
+      "old": "IN MSB, 2",
+      "new": "IN LSB, 2",
+      "sha256": "acab5a4f7bb57d3bc7907f3648f32bf6f38844ef330a658ba1fcc663d8bcb08a",
+      "timing_only": "bounded_under_assumptions",
+      "replay": {
+        "cycle": 358,
+        "obligation": "RX push 0",
+        "pins": 0,
+        "oe": 11,
+        "bus": 0,
+        "push": 1,
+        "fault": 0
+      },
+      "witness": {
+        "scenario": {
+          "name": "full duplex"
+        },
+        "bits": {
+          "tx0[0]": 0,
+          "tx0[1]": 0,
+          "tx0[2]": 0,
+          "tx0[3]": 0,
+          "tx0[4]": 0,
+          "tx0[5]": 0,
+          "tx0[6]": 0,
+          "tx0[7]": 0,
+          "peer[0]": 0,
+          "peer[1]": 0,
+          "peer[2]": 0,
+          "peer[3]": 0,
+          "peer[4]": 0,
+          "peer[5]": 0,
+          "peer[6]": 0,
+          "peer[7]": 1,
+          "miso_delay0[0]": 0,
+          "miso_delay0[1]": 0,
+          "miso_delay0[2]": 0,
+          "miso_delay1[0]": 0,
+          "miso_delay1[1]": 0,
+          "miso_delay1[2]": 0,
+          "miso_delay2[0]": 0,
+          "miso_delay2[1]": 0,
+          "miso_delay2[2]": 0,
+          "miso_delay3[0]": 0,
+          "miso_delay3[1]": 0,
+          "miso_delay3[2]": 0,
+          "miso_delay4[0]": 0,
+          "miso_delay4[1]": 0,
+          "miso_delay4[2]": 0,
+          "miso_delay5[0]": 0,
+          "miso_delay5[1]": 0,
+          "miso_delay5[2]": 0,
+          "miso_delay6[0]": 0,
+          "miso_delay6[1]": 0,
+          "miso_delay6[2]": 0,
+          "miso_delay7[0]": 0,
+          "miso_delay7[1]": 0,
+          "miso_delay7[2]": 0
+        },
+        "tx": [
+          0
+        ],
+        "peer": 128,
+        "cycle": 358,
+        "obligation": "RX push 0",
+        "symbolic_observation": {
+          "cycle": 358,
+          "obligation": "RX push 0",
+          "pins": 0,
+          "oe": 11,
+          "bus": 0,
+          "push": 1,
+          "fault": 0
+        },
+        "peer_timing": {
+          "miso_delay0": 0,
+          "miso_delay1": 0,
+          "miso_delay2": 0,
+          "miso_delay3": 0,
+          "miso_delay4": 0,
+          "miso_delay5": 0,
+          "miso_delay6": 0,
+          "miso_delay7": 0
+        }
+      }
+    },
+    {
+      "category": "program",
+      "label": "SPI mode 2 wrong receive order",
+      "program": "spi_mode2",
+      "old": "IN MSB, 2",
+      "new": "IN LSB, 2",
+      "sha256": "24b8ace813f26829846cefc9d1bb503071353b80ef22278771d0e0a39d6f1648",
+      "timing_only": "bounded_under_assumptions",
+      "replay": {
+        "cycle": 356,
+        "obligation": "RX push 0",
+        "pins": 1,
+        "oe": 11,
+        "bus": 1,
+        "push": 1,
+        "fault": 0
+      },
+      "witness": {
+        "scenario": {
+          "name": "full duplex"
+        },
+        "bits": {
+          "tx0[0]": 0,
+          "tx0[1]": 0,
+          "tx0[2]": 0,
+          "tx0[3]": 0,
+          "tx0[4]": 0,
+          "tx0[5]": 0,
+          "tx0[6]": 0,
+          "tx0[7]": 0,
+          "peer[0]": 0,
+          "peer[1]": 0,
+          "peer[2]": 0,
+          "peer[3]": 0,
+          "peer[4]": 0,
+          "peer[5]": 0,
+          "peer[6]": 0,
+          "peer[7]": 1,
+          "miso_delay0[0]": 0,
+          "miso_delay0[1]": 0,
+          "miso_delay0[2]": 0,
+          "miso_delay1[0]": 0,
+          "miso_delay1[1]": 0,
+          "miso_delay1[2]": 0,
+          "miso_delay2[0]": 0,
+          "miso_delay2[1]": 0,
+          "miso_delay2[2]": 0,
+          "miso_delay3[0]": 0,
+          "miso_delay3[1]": 0,
+          "miso_delay3[2]": 0,
+          "miso_delay4[0]": 0,
+          "miso_delay4[1]": 0,
+          "miso_delay4[2]": 0,
+          "miso_delay5[0]": 0,
+          "miso_delay5[1]": 0,
+          "miso_delay5[2]": 0,
+          "miso_delay6[0]": 0,
+          "miso_delay6[1]": 0,
+          "miso_delay6[2]": 0,
+          "miso_delay7[0]": 0,
+          "miso_delay7[1]": 0,
+          "miso_delay7[2]": 0
+        },
+        "tx": [
+          0
+        ],
+        "peer": 128,
+        "cycle": 356,
+        "obligation": "RX push 0",
+        "symbolic_observation": {
+          "cycle": 356,
+          "obligation": "RX push 0",
+          "pins": 1,
+          "oe": 11,
+          "bus": 1,
+          "push": 1,
+          "fault": 0
+        },
+        "peer_timing": {
+          "miso_delay0": 0,
+          "miso_delay1": 0,
+          "miso_delay2": 0,
+          "miso_delay3": 0,
+          "miso_delay4": 0,
+          "miso_delay5": 0,
+          "miso_delay6": 0,
+          "miso_delay7": 0
+        }
+      }
+    },
+    {
+      "category": "program",
+      "label": "SPI mode 3 wrong receive order",
+      "program": "spi_mode3",
+      "old": "IN MSB, 2",
+      "new": "IN LSB, 2",
+      "sha256": "d5169c2b4690b0e5e3780c263ef668fe3b265fa3aa28b3ca6f7ec35b43c363d7",
+      "timing_only": "bounded_under_assumptions",
+      "replay": {
+        "cycle": 358,
+        "obligation": "RX push 0",
+        "pins": 1,
+        "oe": 11,
+        "bus": 1,
+        "push": 1,
+        "fault": 0
+      },
+      "witness": {
+        "scenario": {
+          "name": "full duplex"
+        },
+        "bits": {
+          "tx0[0]": 0,
+          "tx0[1]": 0,
+          "tx0[2]": 0,
+          "tx0[3]": 0,
+          "tx0[4]": 0,
+          "tx0[5]": 0,
+          "tx0[6]": 0,
+          "tx0[7]": 0,
+          "peer[0]": 0,
+          "peer[1]": 0,
+          "peer[2]": 0,
+          "peer[3]": 0,
+          "peer[4]": 0,
+          "peer[5]": 0,
+          "peer[6]": 0,
+          "peer[7]": 1,
+          "miso_delay0[0]": 0,
+          "miso_delay0[1]": 0,
+          "miso_delay0[2]": 0,
+          "miso_delay1[0]": 0,
+          "miso_delay1[1]": 0,
+          "miso_delay1[2]": 0,
+          "miso_delay2[0]": 0,
+          "miso_delay2[1]": 0,
+          "miso_delay2[2]": 0,
+          "miso_delay3[0]": 0,
+          "miso_delay3[1]": 0,
+          "miso_delay3[2]": 0,
+          "miso_delay4[0]": 0,
+          "miso_delay4[1]": 0,
+          "miso_delay4[2]": 0,
+          "miso_delay5[0]": 0,
+          "miso_delay5[1]": 0,
+          "miso_delay5[2]": 0,
+          "miso_delay6[0]": 0,
+          "miso_delay6[1]": 0,
+          "miso_delay6[2]": 0,
+          "miso_delay7[0]": 0,
+          "miso_delay7[1]": 0,
+          "miso_delay7[2]": 0
+        },
+        "tx": [
+          0
+        ],
+        "peer": 128,
+        "cycle": 358,
+        "obligation": "RX push 0",
+        "symbolic_observation": {
+          "cycle": 358,
+          "obligation": "RX push 0",
+          "pins": 1,
+          "oe": 11,
+          "bus": 1,
+          "push": 1,
+          "fault": 0
+        },
+        "peer_timing": {
+          "miso_delay0": 0,
+          "miso_delay1": 0,
+          "miso_delay2": 0,
+          "miso_delay3": 0,
+          "miso_delay4": 0,
+          "miso_delay5": 0,
+          "miso_delay6": 0,
+          "miso_delay7": 0
+        }
+      }
+    },
+    {
+      "category": "program",
+      "label": "I2C write bit order",
+      "program": "i2c_write_400k",
+      "old": "OUT MSB, 1",
+      "new": "OUT LSB, 1",
+      "sha256": "f00eb7a90e185aaa17d2882a2f03adc584bf36c7154465f342ea553720320dee",
+      "timing_only": "bounded_under_assumptions",
+      "replay": {
+        "cycle": 170,
+        "obligation": "I2C pin 1 wire slot 1",
+        "pins": 0,
+        "oe": 2,
+        "bus": 1,
+        "push": null,
+        "fault": 0
+      },
+      "witness": {
+        "scenario": {
+          "name": "ACK all",
+          "nack": null,
+          "stretch": 0
+        },
+        "bits": {
+          "tx0[0]": 0,
+          "tx0[1]": 0,
+          "tx0[2]": 0,
+          "tx0[3]": 0,
+          "tx0[4]": 0,
+          "tx0[5]": 0,
+          "tx0[6]": 0,
+          "tx0[7]": 1,
+          "tx1[0]": 0,
+          "tx1[1]": 0,
+          "tx1[2]": 0,
+          "tx1[3]": 0,
+          "tx1[4]": 0,
+          "tx1[5]": 0,
+          "tx1[6]": 0,
+          "tx1[7]": 0,
+          "tx2[0]": 0,
+          "tx2[1]": 0,
+          "tx2[2]": 0,
+          "tx2[3]": 0,
+          "tx2[4]": 0,
+          "tx2[5]": 0,
+          "tx2[6]": 0,
+          "tx2[7]": 0,
+          "sda_delay0[0]": 0,
+          "sda_delay0[1]": 0,
+          "sda_delay1[0]": 0,
+          "sda_delay1[1]": 0,
+          "sda_delay2[0]": 0,
+          "sda_delay2[1]": 0,
+          "sda_delay3[0]": 0,
+          "sda_delay3[1]": 0,
+          "sda_delay4[0]": 0,
+          "sda_delay4[1]": 0,
+          "sda_delay5[0]": 0,
+          "sda_delay5[1]": 0,
+          "sda_delay6[0]": 0,
+          "sda_delay6[1]": 0,
+          "sda_delay7[0]": 0,
+          "sda_delay7[1]": 0,
+          "sda_delay8[0]": 0,
+          "sda_delay8[1]": 0,
+          "sda_delay9[0]": 0,
+          "sda_delay9[1]": 0,
+          "sda_delay10[0]": 0,
+          "sda_delay10[1]": 0,
+          "sda_delay11[0]": 0,
+          "sda_delay11[1]": 0,
+          "sda_delay12[0]": 0,
+          "sda_delay12[1]": 0,
+          "sda_delay13[0]": 0,
+          "sda_delay13[1]": 0,
+          "sda_delay14[0]": 0,
+          "sda_delay14[1]": 0,
+          "sda_delay15[0]": 0,
+          "sda_delay15[1]": 0,
+          "sda_delay16[0]": 0,
+          "sda_delay16[1]": 0,
+          "sda_delay17[0]": 0,
+          "sda_delay17[1]": 0,
+          "sda_delay18[0]": 0,
+          "sda_delay18[1]": 0,
+          "sda_delay19[0]": 0,
+          "sda_delay19[1]": 0,
+          "sda_delay20[0]": 0,
+          "sda_delay20[1]": 0,
+          "sda_delay21[0]": 0,
+          "sda_delay21[1]": 0,
+          "sda_delay22[0]": 0,
+          "sda_delay22[1]": 0,
+          "sda_delay23[0]": 0,
+          "sda_delay23[1]": 0,
+          "sda_delay24[0]": 0,
+          "sda_delay24[1]": 0,
+          "sda_delay25[0]": 0,
+          "sda_delay25[1]": 0,
+          "sda_delay26[0]": 0,
+          "sda_delay26[1]": 0,
+          "sda_delay27[0]": 0,
+          "sda_delay27[1]": 0
+        },
+        "tx": [
+          128,
+          0,
+          0
+        ],
+        "peer": 0,
+        "cycle": 170,
+        "obligation": "I2C pin 1 wire slot 1",
+        "symbolic_observation": {
+          "cycle": 170,
+          "obligation": "I2C pin 1 wire slot 1",
+          "pins": 0,
+          "oe": 2,
+          "bus": 1,
+          "push": null,
+          "fault": 0
+        },
+        "peer_timing": {
+          "sda_delay0": 0,
+          "sda_delay1": 0,
+          "sda_delay2": 0,
+          "sda_delay3": 0,
+          "sda_delay4": 0,
+          "sda_delay5": 0,
+          "sda_delay6": 0,
+          "sda_delay7": 0,
+          "sda_delay8": 0,
+          "sda_delay9": 0,
+          "sda_delay10": 0,
+          "sda_delay11": 0,
+          "sda_delay12": 0,
+          "sda_delay13": 0,
+          "sda_delay14": 0,
+          "sda_delay15": 0,
+          "sda_delay16": 0,
+          "sda_delay17": 0,
+          "sda_delay18": 0,
+          "sda_delay19": 0,
+          "sda_delay20": 0,
+          "sda_delay21": 0,
+          "sda_delay22": 0,
+          "sda_delay23": 0,
+          "sda_delay24": 0,
+          "sda_delay25": 0,
+          "sda_delay26": 0,
+          "sda_delay27": 0
+        }
+      }
+    },
+    {
+      "category": "program",
+      "label": "I2C read bit order",
+      "program": "i2c_read_400k",
+      "old": "IN MSB, 1",
+      "new": "IN LSB, 1",
+      "sha256": "3d096762ebd49ca4d3658e291de9bc5e14a19edb6ed2f9036545c8b825740962",
+      "timing_only": "bounded_under_assumptions",
+      "replay": {
+        "cycle": 4320,
+        "obligation": "RX push 0",
+        "pins": 0,
+        "oe": 1,
+        "bus": 2,
+        "push": 1,
+        "fault": 0
+      },
+      "witness": {
+        "scenario": {
+          "name": "ACK all",
+          "nack": null,
+          "stretch": 0
+        },
+        "bits": {
+          "tx0[0]": 0,
+          "tx0[1]": 0,
+          "tx0[2]": 0,
+          "tx0[3]": 0,
+          "tx0[4]": 0,
+          "tx0[5]": 0,
+          "tx0[6]": 0,
+          "tx0[7]": 1,
+          "tx1[0]": 0,
+          "tx1[1]": 0,
+          "tx1[2]": 0,
+          "tx1[3]": 0,
+          "tx1[4]": 0,
+          "tx1[5]": 0,
+          "tx1[6]": 0,
+          "tx1[7]": 0,
+          "tx2[0]": 1,
+          "tx2[1]": 0,
+          "tx2[2]": 0,
+          "tx2[3]": 0,
+          "tx2[4]": 0,
+          "tx2[5]": 0,
+          "tx2[6]": 0,
+          "tx2[7]": 1,
+          "peer[0]": 0,
+          "peer[1]": 0,
+          "peer[2]": 0,
+          "peer[3]": 0,
+          "peer[4]": 0,
+          "peer[5]": 0,
+          "peer[6]": 0,
+          "peer[7]": 1,
+          "sda_delay0[0]": 0,
+          "sda_delay0[1]": 0,
+          "sda_delay1[0]": 0,
+          "sda_delay1[1]": 0,
+          "sda_delay2[0]": 0,
+          "sda_delay2[1]": 0,
+          "sda_delay3[0]": 0,
+          "sda_delay3[1]": 0,
+          "sda_delay4[0]": 0,
+          "sda_delay4[1]": 0,
+          "sda_delay5[0]": 0,
+          "sda_delay5[1]": 0,
+          "sda_delay6[0]": 0,
+          "sda_delay6[1]": 0,
+          "sda_delay7[0]": 0,
+          "sda_delay7[1]": 0,
+          "sda_delay8[0]": 0,
+          "sda_delay8[1]": 0,
+          "sda_delay9[0]": 0,
+          "sda_delay9[1]": 0,
+          "sda_delay10[0]": 0,
+          "sda_delay10[1]": 0,
+          "sda_delay11[0]": 0,
+          "sda_delay11[1]": 0,
+          "sda_delay12[0]": 0,
+          "sda_delay12[1]": 0,
+          "sda_delay13[0]": 0,
+          "sda_delay13[1]": 0,
+          "sda_delay14[0]": 0,
+          "sda_delay14[1]": 0,
+          "sda_delay15[0]": 0,
+          "sda_delay15[1]": 0,
+          "sda_delay16[0]": 0,
+          "sda_delay16[1]": 0,
+          "sda_delay17[0]": 0,
+          "sda_delay17[1]": 0,
+          "sda_delay18[0]": 0,
+          "sda_delay18[1]": 0,
+          "sda_delay19[0]": 0,
+          "sda_delay19[1]": 0,
+          "sda_delay20[0]": 0,
+          "sda_delay20[1]": 0,
+          "sda_delay21[0]": 0,
+          "sda_delay21[1]": 0,
+          "sda_delay22[0]": 0,
+          "sda_delay22[1]": 0,
+          "sda_delay23[0]": 0,
+          "sda_delay23[1]": 0,
+          "sda_delay24[0]": 0,
+          "sda_delay24[1]": 0,
+          "sda_delay25[0]": 0,
+          "sda_delay25[1]": 0,
+          "sda_delay26[0]": 0,
+          "sda_delay26[1]": 0,
+          "sda_delay27[0]": 0,
+          "sda_delay27[1]": 0,
+          "sda_delay28[0]": 0,
+          "sda_delay28[1]": 0,
+          "sda_delay29[0]": 0,
+          "sda_delay29[1]": 0,
+          "sda_delay30[0]": 0,
+          "sda_delay30[1]": 0,
+          "sda_delay31[0]": 0,
+          "sda_delay31[1]": 0,
+          "sda_delay32[0]": 0,
+          "sda_delay32[1]": 0,
+          "sda_delay33[0]": 0,
+          "sda_delay33[1]": 0,
+          "sda_delay34[0]": 0,
+          "sda_delay34[1]": 0,
+          "sda_delay35[0]": 0,
+          "sda_delay35[1]": 0,
+          "sda_delay36[0]": 1,
+          "sda_delay36[1]": 1,
+          "sda_delay37[0]": 0,
+          "sda_delay37[1]": 0
+        },
+        "tx": [
+          128,
+          0,
+          129
+        ],
+        "peer": 128,
+        "cycle": 4320,
+        "obligation": "RX push 0",
+        "symbolic_observation": {
+          "cycle": 4320,
+          "obligation": "RX push 0",
+          "pins": 0,
+          "oe": 1,
+          "bus": 2,
+          "push": 1,
+          "fault": 0
+        },
+        "peer_timing": {
+          "sda_delay0": 0,
+          "sda_delay1": 0,
+          "sda_delay2": 0,
+          "sda_delay3": 0,
+          "sda_delay4": 0,
+          "sda_delay5": 0,
+          "sda_delay6": 0,
+          "sda_delay7": 0,
+          "sda_delay8": 0,
+          "sda_delay9": 0,
+          "sda_delay10": 0,
+          "sda_delay11": 0,
+          "sda_delay12": 0,
+          "sda_delay13": 0,
+          "sda_delay14": 0,
+          "sda_delay15": 0,
+          "sda_delay16": 0,
+          "sda_delay17": 0,
+          "sda_delay18": 0,
+          "sda_delay19": 0,
+          "sda_delay20": 0,
+          "sda_delay21": 0,
+          "sda_delay22": 0,
+          "sda_delay23": 0,
+          "sda_delay24": 0,
+          "sda_delay25": 0,
+          "sda_delay26": 0,
+          "sda_delay27": 0,
+          "sda_delay28": 0,
+          "sda_delay29": 0,
+          "sda_delay30": 0,
+          "sda_delay31": 0,
+          "sda_delay32": 0,
+          "sda_delay33": 0,
+          "sda_delay34": 0,
+          "sda_delay35": 0,
+          "sda_delay36": 3,
+          "sda_delay37": 0
+        }
+      }
+    },
+    {
+      "category": "program",
+      "label": "UART receive bit order",
+      "program": "uart_rx",
+      "old": "IN LSB, 0",
+      "new": "IN MSB, 0",
+      "sha256": "8f1bd4a8c0ada37e3868f4d0edce43f66b3d376a923acdbad5a61c179b6132f0",
+      "timing_only": "bounded_under_assumptions",
+      "replay": {
+        "cycle": 3332,
+        "obligation": "RX push 0",
+        "pins": 0,
+        "oe": 0,
+        "bus": 1,
+        "push": 1,
+        "fault": 0
+      },
+      "witness": {
+        "scenario": {
+          "name": "frame",
+          "start": 32,
+          "offsets": [
+            0,
+            340,
+            680,
+            1020,
+            1360,
+            1700,
+            2040,
+            2380,
+            2720,
+            3060
+          ],
+          "last": 3092
+        },
+        "bits": {
+          "peer[0]": 0,
+          "peer[1]": 0,
+          "peer[2]": 0,
+          "peer[3]": 0,
+          "peer[4]": 0,
+          "peer[5]": 0,
+          "peer[6]": 0,
+          "peer[7]": 1
+        },
+        "tx": [],
+        "peer": 128,
+        "cycle": 3332,
+        "obligation": "RX push 0",
+        "symbolic_observation": {
+          "cycle": 3332,
+          "obligation": "RX push 0",
+          "pins": 0,
+          "oe": 0,
+          "bus": 1,
+          "push": 1,
+          "fault": 0
+        },
+        "peer_timing": {}
+      }
+    },
+    {
+      "category": "program",
+      "label": "held-out wrong transform",
+      "program": "pulse_uart_heldout",
+      "old": "XOR ISR, 0xa5",
+      "new": "XOR ISR, 0xa4",
+      "sha256": "414fd0c63bafe4073a6965c6a45a31d55695a3bd33c494f2a10b708dbb25daa7",
+      "timing_only": "bounded_under_assumptions",
+      "replay": {
+        "cycle": 772,
+        "obligation": "pin 1 cell 1",
+        "pins": 0,
+        "oe": 2,
+        "bus": 0,
+        "push": null,
+        "fault": 0
+      },
+      "witness": {
+        "scenario": {
+          "name": "frame",
+          "start": 32,
+          "data": 0,
+          "last": 632
+        },
+        "bits": {
+          "peer[0]": 0,
+          "peer[1]": 0,
+          "peer[2]": 0,
+          "peer[3]": 0,
+          "peer[4]": 0,
+          "peer[5]": 0,
+          "peer[6]": 0,
+          "peer[7]": 0
+        },
+        "tx": [],
+        "peer": 0,
+        "cycle": 772,
+        "obligation": "pin 1 cell 1",
+        "symbolic_observation": {
+          "cycle": 772,
+          "obligation": "pin 1 cell 1",
+          "pins": 0,
+          "oe": 2,
+          "bus": 0,
+          "push": null,
+          "fault": 0
+        },
+        "peer_timing": {}
+      }
+    },
+    {
+      "category": "program",
+      "label": "I2C device wrong address ACK",
+      "program": "i2c_device",
+      "old": "XOR ISR, 0xa0",
+      "new": "XOR ISR, 0xa2",
+      "sha256": "fe2aa43b0d5af00510b7332b856b1fd4440fc08f8f3a6204ca78434c6bde76e2",
+      "timing_only": "unproven",
+      "replay": {
+        "cycle": 936,
+        "obligation": "I2C device pin 2 drive",
+        "pins": 0,
+        "oe": 0,
+        "bus": 4,
+        "push": null,
+        "fault": 0
+      },
+      "witness": {
+        "scenario": {
+          "name": "read-reset",
+          "start": 60,
+          "low": 60,
+          "high": 40
+        },
+        "bits": {
+          "peer[0]": 0,
+          "peer[1]": 0,
+          "peer[2]": 0,
+          "peer[3]": 0,
+          "peer[4]": 0,
+          "peer[5]": 0,
+          "peer[6]": 0,
+          "peer[7]": 0
+        },
+        "tx": [],
+        "peer": 0,
+        "cycle": 936,
+        "obligation": "I2C device pin 2 drive",
+        "symbolic_observation": {
+          "cycle": 936,
+          "obligation": "I2C device pin 2 drive",
+          "pins": 0,
+          "oe": 0,
+          "bus": 4,
+          "push": null,
+          "fault": 0
+        },
+        "peer_timing": {}
+      }
+    },
+    {
+      "category": "contract",
+      "label": "UART wrong period",
+      "program": "uart_tx",
+      "field": "cell",
+      "value": 348,
+      "replay": {
+        "cycle": 357,
+        "obligation": "pin 0 cell 0",
+        "pins": 1,
+        "oe": 1,
+        "bus": 1,
+        "push": null,
+        "fault": 0
+      }
+    },
+    {
+      "category": "contract",
+      "label": "Manchester changed half-cell",
+      "program": "manchester_tx",
+      "field": "cell",
+      "value": 19,
+      "replay": {
+        "cycle": 27,
+        "obligation": "pin 0 cell 1",
+        "pins": 1,
+        "oe": 3,
+        "bus": 1,
+        "push": null,
+        "fault": 0
+      }
+    },
+    {
+      "category": "contract",
+      "label": "SPI shifted clock phase",
+      "program": "spi_mode2",
+      "field": "mode",
+      "value": 3,
+      "replay": {
+        "cycle": 34,
+        "obligation": "SPI pin 1 pre-launch idle",
+        "pins": 3,
+        "oe": 11,
+        "bus": 3,
+        "push": null,
+        "fault": 0
+      }
+    },
+    {
+      "category": "contract",
+      "label": "I2C too-long START setup minimum",
+      "program": "i2c_read_400k",
+      "field": "delimiter_setup",
+      "value": 100,
+      "replay": {
+        "cycle": 98,
+        "obligation": "I2C START hold 28 clocks (minimum 100)",
+        "pins": 0,
+        "oe": 3,
+        "bus": 0,
+        "push": null,
+        "fault": 0
+      }
+    },
+    {
+      "category": "contract",
+      "label": "held-out wrong response XOR",
+      "program": "pulse_uart_heldout",
+      "field": "xor",
+      "value": 164,
+      "replay": {
+        "cycle": 772,
+        "obligation": "pin 1 cell 1",
+        "pins": 2,
+        "oe": 2,
+        "bus": 2,
+        "push": null,
+        "fault": 0
+      }
+    },
+    {
+      "category": "semantics",
+      "label": "wrong symbolic XOR",
+      "file": "plproof_bits.py",
+      "old": "return self.operation(\"^\", other)",
+      "new": "return self.operation(\"|\", other)",
+      "rejection": "AssertionError: symbolic byte XOR"
+    },
+    {
+      "category": "semantics",
+      "label": "lost inherited path guard",
+      "file": "plproof_bits.py",
+      "old": "no = self.apply(\"&\", self.condition, self.invert(node))",
+      "new": "no = self.invert(node)",
+      "rejection": "AssertionError: unnecessary split"
+    },
+    {
+      "category": "semantics",
+      "label": "wrong WAIT edge polarity",
+      "file": "plproof_model.py",
+      "old": "int(mode == 2))",
+      "new": "int(mode == 3))",
+      "rejection": "AssertionError: silent span hid event at 4"
+    },
+    {
+      "category": "semantics",
+      "label": "symbolic ISR right shift reversed",
+      "file": "plproof_bits.py",
+      "old": "self.nodes[n:] + (0,) * n",
+      "new": "(0,) * n + self.nodes[:8 - n]",
+      "rejection": "AssertionError: nested_loops L1=False Shifter=False clock 6 isr: 0 != 128"
+    },
+    {
+      "category": "semantics",
+      "label": "drop one symbolic branch",
+      "file": "plprove.py",
+      "old": "pending.extend((branch.no, branch.yes))",
+      "new": "pending.append(branch.yes)",
+      "rejection": "terminal conditions do not cover the entire assumed input set"
+    }
+  ],
+  "python": "3.9.6",
+  "sources_sha256": {
+    "src/pl_engine.v": "bf701645bb0c72185796ff1dd9c038d655037b7f22ea4639614d6ef855ee3509",
+    "src/project.v": "e8f1629d0a3ef6347ce5e60de233a4aae89d7c5b7ec6ecef0a1c1475ac16b511",
+    "tools/plasm.py": "d2f4b3429fb950cfc8e074e70f1544b50c03438a4bc34359984660fa82719eb4",
+    "tools/plmodel.py": "772fbe10ff5534cc8ca52e75cc273865e81692ec1423caf2fe7d4f6e6d1e5937",
+    "tools/plproof_bits.py": "566aa7ac966066822bd7ba79f874b95e59b0d910a2e47f6df6c19a119302ed9d",
+    "tools/plproof_bus.py": "54c707e293c55ec7cbaa4f4138f1016fa7c8be7fd6d45818e299a97944134492",
+    "tools/plproof_contracts.py": "bf519fbbc3d0bee11a570e125a838febfb2a4bcdcf91ec46e8c61c7c81670ed0",
+    "tools/plproof_device.py": "0b2151f46bc1fcc1083671bdfea2ab5a7b09182e7ccf1f972578d62eaf1f2386",
+    "tools/plproof_model.py": "babe620adb4b21790670fe7fabded26db65ae6e886cb55fa7e890863bf32bfe6",
+    "tools/plproof_peer.py": "7d46e1954c7100bd03adb694a7d90a9a78fdf0882b40d1eaafbcabb5c1437df2",
+    "tools/plprove.py": "f5a5a166eecfd05f30a5c913ee3a9a42d32d0eac29a0771b6349331d539fce3b",
+    "tools/timing_check.py": "5ce85a53705e75a404341c48e8f5a62d4cf43ab063cebc945a1e95620a4ad1e3",
+    "verification/firmware_proof_cases.py": "3a3d93828a88723739504e8652a01e276d196ce3c1f9863d319b37c916af2845"
+  }
+}

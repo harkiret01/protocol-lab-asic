@@ -1,0 +1,9 @@
+{
+  "protocol": "ws2812b",
+  "reference": "Worldsemi legacy WS2812B data transfer table; two GRB pixels",
+  "scope": "All 2^48 preloaded GRB pixel pairs; legacy WS2812B high, low, period and reset limits at 40 MHz",
+  "owner": 3, "scratch": 2, "bias": 0, "loopback": 2, "tx_bytes": 6,
+  "launch": [2001, 16000], "high": [[10, 22], [26, 38]],
+  "low": [[28, 40], [12, 24]], "cell": [44, 56],
+  "tail": [2001, 16000], "max_cycles": 35000
+}

@@ -1,0 +1,663 @@
+{
+  "symbols": {
+    "chunk_0": 57,
+    "rest_0": 61,
+    "done_0": 64,
+    "chunk_8": 66,
+    "chunk_16": 71,
+    "chunk_24": 76,
+    "chunk_32": 81,
+    "chunk_40": 86,
+    "end": 94,
+    "lost": 97,
+    "bit_error": 101
+  },
+  "listing": [
+    {
+      "address": 0,
+      "word": "10010101",
+      "line": 2,
+      "source": "PINS 1, 1, 1"
+    },
+    {
+      "address": 1,
+      "word": "60000dc0",
+      "line": 3,
+      "source": "DELAY 3520"
+    },
+    {
+      "address": 2,
+      "word": "a0000000",
+      "line": 4,
+      "source": "MARK"
+    },
+    {
+      "address": 3,
+      "word": "c0010001",
+      "line": 5,
+      "source": "STAGE 1, 0, 1"
+    },
+    {
+      "address": 4,
+      "word": "d0000140",
+      "line": 6,
+      "source": "COMMIT_AT 320"
+    },
+    {
+      "address": 5,
+      "word": "b00000f0",
+      "line": 7,
+      "source": "WAIT_AT 240"
+    },
+    {
+      "address": 6,
+      "word": "53200065",
+      "line": 8,
+      "source": "JMP PINHIGH, 1, bit_error"
+    },
+    {
+      "address": 7,
+      "word": "c0010001",
+      "line": 9,
+      "source": "STAGE 1, 0, 1"
+    },
+    {
+      "address": 8,
+      "word": "d0000050",
+      "line": 10,
+      "source": "COMMIT_AT 80"
+    },
+    {
+      "address": 9,
+      "word": "b00000f0",
+      "line": 11,
+      "source": "WAIT_AT 240"
+    },
+    {
+      "address": 10,
+      "word": "53200065",
+      "line": 12,
+      "source": "JMP PINHIGH, 1, bit_error"
+    },
+    {
+      "address": 11,
+      "word": "c0010001",
+      "line": 13,
+      "source": "STAGE 1, 0, 1"
+    },
+    {
+      "address": 12,
+      "word": "d0000050",
+      "line": 14,
+      "source": "COMMIT_AT 80"
+    },
+    {
+      "address": 13,
+      "word": "b00000f0",
+      "line": 15,
+      "source": "WAIT_AT 240"
+    },
+    {
+      "address": 14,
+      "word": "53200065",
+      "line": 16,
+      "source": "JMP PINHIGH, 1, bit_error"
+    },
+    {
+      "address": 15,
+      "word": "c0010101",
+      "line": 17,
+      "source": "STAGE 1, 1, 1"
+    },
+    {
+      "address": 16,
+      "word": "d0000050",
+      "line": 18,
+      "source": "COMMIT_AT 80"
+    },
+    {
+      "address": 17,
+      "word": "b00000f0",
+      "line": 19,
+      "source": "WAIT_AT 240"
+    },
+    {
+      "address": 18,
+      "word": "52200061",
+      "line": 20,
+      "source": "JMP PINLOW, 1, lost"
+    },
+    {
+      "address": 19,
+      "word": "c0010001",
+      "line": 21,
+      "source": "STAGE 1, 0, 1"
+    },
+    {
+      "address": 20,
+      "word": "d0000050",
+      "line": 22,
+      "source": "COMMIT_AT 80"
+    },
+    {
+      "address": 21,
+      "word": "b00000f0",
+      "line": 23,
+      "source": "WAIT_AT 240"
+    },
+    {
+      "address": 22,
+      "word": "53200065",
+      "line": 24,
+      "source": "JMP PINHIGH, 1, bit_error"
+    },
+    {
+      "address": 23,
+      "word": "c0010001",
+      "line": 25,
+      "source": "STAGE 1, 0, 1"
+    },
+    {
+      "address": 24,
+      "word": "d0000050",
+      "line": 26,
+      "source": "COMMIT_AT 80"
+    },
+    {
+      "address": 25,
+      "word": "b00000f0",
+      "line": 27,
+      "source": "WAIT_AT 240"
+    },
+    {
+      "address": 26,
+      "word": "53200065",
+      "line": 28,
+      "source": "JMP PINHIGH, 1, bit_error"
+    },
+    {
+      "address": 27,
+      "word": "c0010101",
+      "line": 29,
+      "source": "STAGE 1, 1, 1"
+    },
+    {
+      "address": 28,
+      "word": "d0000050",
+      "line": 30,
+      "source": "COMMIT_AT 80"
+    },
+    {
+      "address": 29,
+      "word": "b00000f0",
+      "line": 31,
+      "source": "WAIT_AT 240"
+    },
+    {
+      "address": 30,
+      "word": "52200061",
+      "line": 32,
+      "source": "JMP PINLOW, 1, lost"
+    },
+    {
+      "address": 31,
+      "word": "c0010001",
+      "line": 33,
+      "source": "STAGE 1, 0, 1"
+    },
+    {
+      "address": 32,
+      "word": "d0000050",
+      "line": 34,
+      "source": "COMMIT_AT 80"
+    },
+    {
+      "address": 33,
+      "word": "b00000f0",
+      "line": 35,
+      "source": "WAIT_AT 240"
+    },
+    {
+      "address": 34,
+      "word": "53200065",
+      "line": 36,
+      "source": "JMP PINHIGH, 1, bit_error"
+    },
+    {
+      "address": 35,
+      "word": "c0010001",
+      "line": 37,
+      "source": "STAGE 1, 0, 1"
+    },
+    {
+      "address": 36,
+      "word": "d0000050",
+      "line": 38,
+      "source": "COMMIT_AT 80"
+    },
+    {
+      "address": 37,
+      "word": "b00000f0",
+      "line": 39,
+      "source": "WAIT_AT 240"
+    },
+    {
+      "address": 38,
+      "word": "53200065",
+      "line": 40,
+      "source": "JMP PINHIGH, 1, bit_error"
+    },
+    {
+      "address": 39,
+      "word": "c0010001",
+      "line": 41,
+      "source": "STAGE 1, 0, 1"
+    },
+    {
+      "address": 40,
+      "word": "d0000050",
+      "line": 42,
+      "source": "COMMIT_AT 80"
+    },
+    {
+      "address": 41,
+      "word": "b00000f0",
+      "line": 43,
+      "source": "WAIT_AT 240"
+    },
+    {
+      "address": 42,
+      "word": "53200065",
+      "line": 44,
+      "source": "JMP PINHIGH, 1, bit_error"
+    },
+    {
+      "address": 43,
+      "word": "c0010101",
+      "line": 45,
+      "source": "STAGE 1, 1, 1"
+    },
+    {
+      "address": 44,
+      "word": "d0000050",
+      "line": 46,
+      "source": "COMMIT_AT 80"
+    },
+    {
+      "address": 45,
+      "word": "b00000f0",
+      "line": 47,
+      "source": "WAIT_AT 240"
+    },
+    {
+      "address": 46,
+      "word": "52200061",
+      "line": 48,
+      "source": "JMP PINLOW, 1, lost"
+    },
+    {
+      "address": 47,
+      "word": "c0010101",
+      "line": 49,
+      "source": "STAGE 1, 1, 1"
+    },
+    {
+      "address": 48,
+      "word": "d0000050",
+      "line": 50,
+      "source": "COMMIT_AT 80"
+    },
+    {
+      "address": 49,
+      "word": "b00000f0",
+      "line": 51,
+      "source": "WAIT_AT 240"
+    },
+    {
+      "address": 50,
+      "word": "52200061",
+      "line": 52,
+      "source": "JMP PINLOW, 1, lost"
+    },
+    {
+      "address": 51,
+      "word": "c0010001",
+      "line": 53,
+      "source": "STAGE 1, 0, 1"
+    },
+    {
+      "address": 52,
+      "word": "d0000050",
+      "line": 54,
+      "source": "COMMIT_AT 80"
+    },
+    {
+      "address": 53,
+      "word": "b00000f0",
+      "line": 55,
+      "source": "WAIT_AT 240"
+    },
+    {
+      "address": 54,
+      "word": "53200065",
+      "line": 56,
+      "source": "JMP PINHIGH, 1, bit_error"
+    },
+    {
+      "address": 55,
+      "word": "2000000c",
+      "line": 57,
+      "source": "LDI OSR, 12"
+    },
+    {
+      "address": 56,
+      "word": "21000008",
+      "line": 58,
+      "source": "LDI X, 8"
+    },
+    {
+      "address": 57,
+      "word": "b000004e",
+      "line": 60,
+      "source": "WAIT_AT 78"
+    },
+    {
+      "address": 58,
+      "word": "38000000",
+      "line": 61,
+      "source": "OUT MSB, 0"
+    },
+    {
+      "address": 59,
+      "word": "5100003d",
+      "line": 62,
+      "source": "JMP LOOP, rest_0"
+    },
+    {
+      "address": 60,
+      "word": "50000040",
+      "line": 63,
+      "source": "JMP done_0"
+    },
+    {
+      "address": 61,
+      "word": "b0000140",
+      "line": 65,
+      "source": "WAIT_AT 320"
+    },
+    {
+      "address": 62,
+      "word": "38000000",
+      "line": 66,
+      "source": "OUT MSB, 0"
+    },
+    {
+      "address": 63,
+      "word": "5100003d",
+      "line": 67,
+      "source": "JMP LOOP, rest_0"
+    },
+    {
+      "address": 64,
+      "word": "20000010",
+      "line": 69,
+      "source": "LDI OSR, 16"
+    },
+    {
+      "address": 65,
+      "word": "21000008",
+      "line": 70,
+      "source": "LDI X, 8"
+    },
+    {
+      "address": 66,
+      "word": "b0000140",
+      "line": 72,
+      "source": "WAIT_AT 320"
+    },
+    {
+      "address": 67,
+      "word": "38000000",
+      "line": 73,
+      "source": "OUT MSB, 0"
+    },
+    {
+      "address": 68,
+      "word": "51000042",
+      "line": 74,
+      "source": "JMP LOOP, chunk_8"
+    },
+    {
+      "address": 69,
+      "word": "200000fb",
+      "line": 75,
+      "source": "LDI OSR, 251"
+    },
+    {
+      "address": 70,
+      "word": "21000008",
+      "line": 76,
+      "source": "LDI X, 8"
+    },
+    {
+      "address": 71,
+      "word": "b0000140",
+      "line": 78,
+      "source": "WAIT_AT 320"
+    },
+    {
+      "address": 72,
+      "word": "38000000",
+      "line": 79,
+      "source": "OUT MSB, 0"
+    },
+    {
+      "address": 73,
+      "word": "51000047",
+      "line": 80,
+      "source": "JMP LOOP, chunk_16"
+    },
+    {
+      "address": 74,
+      "word": "200000e1",
+      "line": 81,
+      "source": "LDI OSR, 225"
+    },
+    {
+      "address": 75,
+      "word": "21000008",
+      "line": 82,
+      "source": "LDI X, 8"
+    },
+    {
+      "address": 76,
+      "word": "b0000140",
+      "line": 84,
+      "source": "WAIT_AT 320"
+    },
+    {
+      "address": 77,
+      "word": "38000000",
+      "line": 85,
+      "source": "OUT MSB, 0"
+    },
+    {
+      "address": 78,
+      "word": "5100004c",
+      "line": 86,
+      "source": "JMP LOOP, chunk_24"
+    },
+    {
+      "address": 79,
+      "word": "200000f1",
+      "line": 87,
+      "source": "LDI OSR, 241"
+    },
+    {
+      "address": 80,
+      "word": "21000008",
+      "line": 88,
+      "source": "LDI X, 8"
+    },
+    {
+      "address": 81,
+      "word": "b0000140",
+      "line": 90,
+      "source": "WAIT_AT 320"
+    },
+    {
+      "address": 82,
+      "word": "38000000",
+      "line": 91,
+      "source": "OUT MSB, 0"
+    },
+    {
+      "address": 83,
+      "word": "51000051",
+      "line": 92,
+      "source": "JMP LOOP, chunk_32"
+    },
+    {
+      "address": 84,
+      "word": "200000a0",
+      "line": 93,
+      "source": "LDI OSR, 160"
+    },
+    {
+      "address": 85,
+      "word": "21000003",
+      "line": 94,
+      "source": "LDI X, 3"
+    },
+    {
+      "address": 86,
+      "word": "b0000140",
+      "line": 96,
+      "source": "WAIT_AT 320"
+    },
+    {
+      "address": 87,
+      "word": "38000000",
+      "line": 97,
+      "source": "OUT MSB, 0"
+    },
+    {
+      "address": 88,
+      "word": "51000056",
+      "line": 98,
+      "source": "JMP LOOP, chunk_40"
+    },
+    {
+      "address": 89,
+      "word": "b0000140",
+      "line": 99,
+      "source": "WAIT_AT 320"
+    },
+    {
+      "address": 90,
+      "word": "10010101",
+      "line": 100,
+      "source": "PINS 1, 1, 1"
+    },
+    {
+      "address": 91,
+      "word": "b00000f0",
+      "line": 101,
+      "source": "WAIT_AT 240"
+    },
+    {
+      "address": 92,
+      "word": "5220005e",
+      "line": 102,
+      "source": "JMP PINLOW, 1, end"
+    },
+    {
+      "address": 93,
+      "word": "22000001",
+      "line": 103,
+      "source": "LDI ISR, 1"
+    },
+    {
+      "address": 94,
+      "word": "b0000e10",
+      "line": 105,
+      "source": "WAIT_AT 3600"
+    },
+    {
+      "address": 95,
+      "word": "80000000",
+      "line": 106,
+      "source": "PUSH"
+    },
+    {
+      "address": 96,
+      "word": "00000000",
+      "line": 107,
+      "source": "HALT"
+    },
+    {
+      "address": 97,
+      "word": "10010100",
+      "line": 109,
+      "source": "PINS 1, 1, 0"
+    },
+    {
+      "address": 98,
+      "word": "22000002",
+      "line": 110,
+      "source": "LDI ISR, 2"
+    },
+    {
+      "address": 99,
+      "word": "80000000",
+      "line": 111,
+      "source": "PUSH"
+    },
+    {
+      "address": 100,
+      "word": "00000000",
+      "line": 112,
+      "source": "HALT"
+    },
+    {
+      "address": 101,
+      "word": "10010100",
+      "line": 114,
+      "source": "PINS 1, 1, 0"
+    },
+    {
+      "address": 102,
+      "word": "22000003",
+      "line": 115,
+      "source": "LDI ISR, 3"
+    },
+    {
+      "address": 103,
+      "word": "80000000",
+      "line": 116,
+      "source": "PUSH"
+    },
+    {
+      "address": 104,
+      "word": "00000000",
+      "line": 117,
+      "source": "HALT"
+    }
+  ],
+  "words": 105,
+  "address_width": 8,
+  "owner": 1,
+  "open_drain": 0,
+  "tx_bytes": 0,
+  "rx_bytes": 1,
+  "protocol": "Classical CAN base data frame tx",
+  "rate": 125000,
+  "identifier": 291,
+  "payload": [
+    0,
+    255
+  ],
+  "padded_words": 256,
+  "clock_hz": 40000000,
+  "status": "generated; consult verification evidence for tested capabilities"
+}

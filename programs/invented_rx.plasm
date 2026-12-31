@@ -1,0 +1,16 @@
+; Negative-logic NRZ, sync D2B, nine 4-bit codewords, marker and CRC-7.
+; Pack MSB first and report the exact bit count, including the CRC.
+RXLINE 0, 1, 0, 0, 410, 0
+RXSYNC 0xd2b, 12, 2
+RXPOLY 7
+.word 0x56000000
+RXINIT
+.word 0xa4000000
+RXRES
+.word 0
+RXFRAME 0, 0, 0, 1, 44
+RXIN 2, 2000
+.word 0
+.word 0
+PUSH
+HALT

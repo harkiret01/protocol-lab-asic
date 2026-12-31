@@ -1,0 +1,467 @@
+{
+  "symbols": {},
+  "listing": [
+    {
+      "address": 0,
+      "word": "10010101",
+      "line": 2,
+      "source": "PINS 1, 1, 1"
+    },
+    {
+      "address": 1,
+      "word": "60013880",
+      "line": 3,
+      "source": "DELAY 80000"
+    },
+    {
+      "address": 2,
+      "word": "a0000000",
+      "line": 4,
+      "source": "MARK"
+    },
+    {
+      "address": 3,
+      "word": "c0010001",
+      "line": 5,
+      "source": "STAGE 1, 0, 1"
+    },
+    {
+      "address": 4,
+      "word": "d000411b",
+      "line": 6,
+      "source": "COMMIT_AT 16667"
+    },
+    {
+      "address": 5,
+      "word": "c0010101",
+      "line": 7,
+      "source": "STAGE 1, 1, 1"
+    },
+    {
+      "address": 6,
+      "word": "d000411b",
+      "line": 8,
+      "source": "COMMIT_AT 16667"
+    },
+    {
+      "address": 7,
+      "word": "c0010101",
+      "line": 9,
+      "source": "STAGE 1, 1, 1"
+    },
+    {
+      "address": 8,
+      "word": "d000411b",
+      "line": 10,
+      "source": "COMMIT_AT 16667"
+    },
+    {
+      "address": 9,
+      "word": "c0010001",
+      "line": 11,
+      "source": "STAGE 1, 0, 1"
+    },
+    {
+      "address": 10,
+      "word": "d000411b",
+      "line": 12,
+      "source": "COMMIT_AT 16667"
+    },
+    {
+      "address": 11,
+      "word": "c0010101",
+      "line": 13,
+      "source": "STAGE 1, 1, 1"
+    },
+    {
+      "address": 12,
+      "word": "d000411b",
+      "line": 14,
+      "source": "COMMIT_AT 16667"
+    },
+    {
+      "address": 13,
+      "word": "c0010001",
+      "line": 15,
+      "source": "STAGE 1, 0, 1"
+    },
+    {
+      "address": 14,
+      "word": "d000411b",
+      "line": 16,
+      "source": "COMMIT_AT 16667"
+    },
+    {
+      "address": 15,
+      "word": "c0010101",
+      "line": 17,
+      "source": "STAGE 1, 1, 1"
+    },
+    {
+      "address": 16,
+      "word": "d000411b",
+      "line": 18,
+      "source": "COMMIT_AT 16667"
+    },
+    {
+      "address": 17,
+      "word": "c0010001",
+      "line": 19,
+      "source": "STAGE 1, 0, 1"
+    },
+    {
+      "address": 18,
+      "word": "d000411b",
+      "line": 20,
+      "source": "COMMIT_AT 16667"
+    },
+    {
+      "address": 19,
+      "word": "c0010101",
+      "line": 21,
+      "source": "STAGE 1, 1, 1"
+    },
+    {
+      "address": 20,
+      "word": "d000411b",
+      "line": 22,
+      "source": "COMMIT_AT 16667"
+    },
+    {
+      "address": 21,
+      "word": "c0010001",
+      "line": 23,
+      "source": "STAGE 1, 0, 1"
+    },
+    {
+      "address": 22,
+      "word": "d000411b",
+      "line": 24,
+      "source": "COMMIT_AT 16667"
+    },
+    {
+      "address": 23,
+      "word": "c0010101",
+      "line": 25,
+      "source": "STAGE 1, 1, 1"
+    },
+    {
+      "address": 24,
+      "word": "d000411b",
+      "line": 26,
+      "source": "COMMIT_AT 16667"
+    },
+    {
+      "address": 25,
+      "word": "c0010001",
+      "line": 27,
+      "source": "STAGE 1, 0, 1"
+    },
+    {
+      "address": 26,
+      "word": "d000411b",
+      "line": 28,
+      "source": "COMMIT_AT 16667"
+    },
+    {
+      "address": 27,
+      "word": "c0010101",
+      "line": 29,
+      "source": "STAGE 1, 1, 1"
+    },
+    {
+      "address": 28,
+      "word": "d000411b",
+      "line": 30,
+      "source": "COMMIT_AT 16667"
+    },
+    {
+      "address": 29,
+      "word": "c0010001",
+      "line": 31,
+      "source": "STAGE 1, 0, 1"
+    },
+    {
+      "address": 30,
+      "word": "d000411b",
+      "line": 32,
+      "source": "COMMIT_AT 16667"
+    },
+    {
+      "address": 31,
+      "word": "c0010101",
+      "line": 33,
+      "source": "STAGE 1, 1, 1"
+    },
+    {
+      "address": 32,
+      "word": "d000411b",
+      "line": 34,
+      "source": "COMMIT_AT 16667"
+    },
+    {
+      "address": 33,
+      "word": "c0010001",
+      "line": 35,
+      "source": "STAGE 1, 0, 1"
+    },
+    {
+      "address": 34,
+      "word": "d000411b",
+      "line": 36,
+      "source": "COMMIT_AT 16667"
+    },
+    {
+      "address": 35,
+      "word": "c0010001",
+      "line": 37,
+      "source": "STAGE 1, 0, 1"
+    },
+    {
+      "address": 36,
+      "word": "d000411b",
+      "line": 38,
+      "source": "COMMIT_AT 16667"
+    },
+    {
+      "address": 37,
+      "word": "c0010101",
+      "line": 39,
+      "source": "STAGE 1, 1, 1"
+    },
+    {
+      "address": 38,
+      "word": "d000411b",
+      "line": 40,
+      "source": "COMMIT_AT 16667"
+    },
+    {
+      "address": 39,
+      "word": "c0010101",
+      "line": 41,
+      "source": "STAGE 1, 1, 1"
+    },
+    {
+      "address": 40,
+      "word": "d000411b",
+      "line": 42,
+      "source": "COMMIT_AT 16667"
+    },
+    {
+      "address": 41,
+      "word": "c0010001",
+      "line": 43,
+      "source": "STAGE 1, 0, 1"
+    },
+    {
+      "address": 42,
+      "word": "d000411b",
+      "line": 44,
+      "source": "COMMIT_AT 16667"
+    },
+    {
+      "address": 43,
+      "word": "c0010101",
+      "line": 45,
+      "source": "STAGE 1, 1, 1"
+    },
+    {
+      "address": 44,
+      "word": "d000411b",
+      "line": 46,
+      "source": "COMMIT_AT 16667"
+    },
+    {
+      "address": 45,
+      "word": "c0010001",
+      "line": 47,
+      "source": "STAGE 1, 0, 1"
+    },
+    {
+      "address": 46,
+      "word": "d000411b",
+      "line": 48,
+      "source": "COMMIT_AT 16667"
+    },
+    {
+      "address": 47,
+      "word": "c0010001",
+      "line": 49,
+      "source": "STAGE 1, 0, 1"
+    },
+    {
+      "address": 48,
+      "word": "d000411b",
+      "line": 50,
+      "source": "COMMIT_AT 16667"
+    },
+    {
+      "address": 49,
+      "word": "c0010101",
+      "line": 51,
+      "source": "STAGE 1, 1, 1"
+    },
+    {
+      "address": 50,
+      "word": "d000411b",
+      "line": 52,
+      "source": "COMMIT_AT 16667"
+    },
+    {
+      "address": 51,
+      "word": "c0010101",
+      "line": 53,
+      "source": "STAGE 1, 1, 1"
+    },
+    {
+      "address": 52,
+      "word": "d000411b",
+      "line": 54,
+      "source": "COMMIT_AT 16667"
+    },
+    {
+      "address": 53,
+      "word": "c0010001",
+      "line": 55,
+      "source": "STAGE 1, 0, 1"
+    },
+    {
+      "address": 54,
+      "word": "d000411b",
+      "line": 56,
+      "source": "COMMIT_AT 16667"
+    },
+    {
+      "address": 55,
+      "word": "c0010101",
+      "line": 57,
+      "source": "STAGE 1, 1, 1"
+    },
+    {
+      "address": 56,
+      "word": "d000411b",
+      "line": 58,
+      "source": "COMMIT_AT 16667"
+    },
+    {
+      "address": 57,
+      "word": "c0010001",
+      "line": 59,
+      "source": "STAGE 1, 0, 1"
+    },
+    {
+      "address": 58,
+      "word": "d000411b",
+      "line": 60,
+      "source": "COMMIT_AT 16667"
+    },
+    {
+      "address": 59,
+      "word": "c0010101",
+      "line": 61,
+      "source": "STAGE 1, 1, 1"
+    },
+    {
+      "address": 60,
+      "word": "d000411b",
+      "line": 62,
+      "source": "COMMIT_AT 16667"
+    },
+    {
+      "address": 61,
+      "word": "c0010001",
+      "line": 63,
+      "source": "STAGE 1, 0, 1"
+    },
+    {
+      "address": 62,
+      "word": "d000411b",
+      "line": 64,
+      "source": "COMMIT_AT 16667"
+    },
+    {
+      "address": 63,
+      "word": "c0010101",
+      "line": 65,
+      "source": "STAGE 1, 1, 1"
+    },
+    {
+      "address": 64,
+      "word": "d000411b",
+      "line": 66,
+      "source": "COMMIT_AT 16667"
+    },
+    {
+      "address": 65,
+      "word": "c0010001",
+      "line": 67,
+      "source": "STAGE 1, 0, 1"
+    },
+    {
+      "address": 66,
+      "word": "d000411b",
+      "line": 68,
+      "source": "COMMIT_AT 16667"
+    },
+    {
+      "address": 67,
+      "word": "c0010101",
+      "line": 69,
+      "source": "STAGE 1, 1, 1"
+    },
+    {
+      "address": 68,
+      "word": "d000411b",
+      "line": 70,
+      "source": "COMMIT_AT 16667"
+    },
+    {
+      "address": 69,
+      "word": "c0010001",
+      "line": 71,
+      "source": "STAGE 1, 0, 1"
+    },
+    {
+      "address": 70,
+      "word": "d000411b",
+      "line": 72,
+      "source": "COMMIT_AT 16667"
+    },
+    {
+      "address": 71,
+      "word": "c0010101",
+      "line": 73,
+      "source": "STAGE 1, 1, 1"
+    },
+    {
+      "address": 72,
+      "word": "d000411b",
+      "line": 74,
+      "source": "COMMIT_AT 16667"
+    },
+    {
+      "address": 73,
+      "word": "6001046c",
+      "line": 75,
+      "source": "DELAY 66668"
+    },
+    {
+      "address": 74,
+      "word": "00000000",
+      "line": 76,
+      "source": "HALT"
+    }
+  ],
+  "words": 75,
+  "address_width": 8,
+  "owner": 1,
+  "open_drain": 0,
+  "tx_bytes": 0,
+  "rx_bytes": 0,
+  "protocol": "DALI forward frame",
+  "address": 1,
+  "data": 32,
+  "padded_words": 256,
+  "clock_hz": 40000000,
+  "status": "generated; consult verification evidence for tested capabilities"
+}
