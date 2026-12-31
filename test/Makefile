@@ -45,7 +45,8 @@ VERILOG_SOURCES += $(PWD)/tb.v
 TOPLEVEL = tb
 
 # List test modules to run, separated by commas and without the .py suffix:
-COCOTB_TEST_MODULES = test
+# Both use only the chip's pins, so they also run on the finished layout.
+COCOTB_TEST_MODULES = test,test_receiver_pins
 
 # The default suite and the Receiver suite both run on the full hardware.
 ifneq ($(GATES),yes)

@@ -7,6 +7,10 @@ on:
         description: "Optional: finished gds run ID whose netlist the gate-level tests should replay"
         required: false
         type: string
+      gate_tests:
+        description: "Optional: replay only this test module, for example test_receiver_pins"
+        required: false
+        type: string
 jobs:
   test:
     runs-on: ubuntu-26.04
@@ -139,11 +143,14 @@ jobs:
           sudo apt-get install -y ./iverilog_13.0-1_amd64.deb
       - name: Run the gate-level tests
         shell: bash
+        env:
+          GATE_TESTS: ${{ inputs.gate_tests }}
         run: |
+          [[ "$GATE_TESTS" =~ ^[a-z_]*$ ]]
           cp tt_submission/*.v test/gate_level_netlist.v
           cd test
           make clean
-          GATES=yes make
+          GATES=yes make ${GATE_TESTS:+COCOTB_TEST_MODULES="$GATE_TESTS"}
           python -m cocotb_tools.check_results results.xml
       - uses: actions/upload-artifact@v7
         if: always()

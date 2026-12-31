@@ -123,21 +123,46 @@ macro. Mapped with one generic Yosys gate set, the chip grows from about
 gives 123,000, 126,000 and 150,000 for the three hardware versions already
 routed at 373,968, 384,745 and 468,259 µm² (3.0–3.1 µm² per transistor, or
 3.4 for the Shifter's increment). On that basis the Receiver should add about
-165,000–185,000 µm². This is an estimate, not a routed result.
+165,000–185,000 µm². The routed increase was 197,555 µm² (below).
 
 The longest generic logic path, with the memory macro removed, grows from 37
-to 44 gates. It is now the Receiver's own clock tracking, from the pin select
-to the sampled cell, so the 40 MHz setup margin may shrink. Registering the
-selected pin first would shorten it at the cost of one clock of latency.
-Routed area, setup and hold results are **PENDING** a full chip build.
-The build's placement density target is raised from 45% to 55%: the Shifter
-build started placement at 33% use, and the larger Receiver netlist is
-expected near 45–46%, too close to the old target.
+to 44 gates, in the Receiver's clock tracking. In the routed chip it is not
+the limit: the slowest paths still run from the instruction memory into the
+engine.
 
-The first full build (run 52864212540) stopped at placement. Synthesis had
-mapped three internal nets to `sg13cmos5l_IOPadOut16mA`, a chip pad cell that
-cannot be placed in a tile, because the flow offers the pad library to logic
-mapping. `EXTRA_EXCLUDED_CELLS` now rules the pad cells out. That netlist had
-about 517,000 µm² of ordinary cells before placement repair, against 337,000
-for the Shifter build, so the size estimate above is too low.
+## Full chip build
+
+Tiny Tapeout flow, commit `2b14267`, run 52867646089, compared with the
+Shifter build (`c106649`, run 52413754861). Both at 40 MHz.
+
+| | Shifter | With Receiver |
+|---|---:|---:|
+| Setup slack, worst corner | +6.562 ns | +4.273 ns |
+| Hold slack, worst corner | +0.094 ns | +0.111 ns |
+| Setup, hold, slew, capacitance violations | 0 | 0 |
+| Routing DRC, antenna, LVS errors | 0 | 0 |
+| Precheck | 10/10 | 10/10 |
+| Standard cells | 468,259 µm² | 665,814 µm² |
+| Core area used, with memories | 46.9% | 63.3% |
+| Flip-flops and other sequential cells | 2,989 | 3,919 |
+| Estimated power (tool default activity) | 10.6 mW | 14.0 mW |
+
+The separate power-connectivity check passes (run 52894048780): no
+disconnected shapes, and only the 34 known false shorts inside the memory
+macros.
+
+That build's gate-level run passed 17 of 17 tests, but none of them turned the
+Receiver on. `test/test_receiver_pins.py` adds three that do, using only the
+chip's pins: Ethernet, USB (with the sender 1.2% fast and slow) and the
+invented protocol, on both engines, with a bad-CRC packet for Ethernet and
+USB. Expected data comes from the independent judges. All three pass on the
+RTL, and each of eight defects planted in the Receiver fails at least one.
+On the finished layout they are **PENDING**. Gate-level simulation has no wire
+delays; timing is covered by the slack figures above.
+
+Two build settings changed. The placement density target went from 45% to 55%,
+because the Receiver design would not fit under the old one. The first build
+(run 52864212540) stopped at placement because synthesis had mapped three
+internal nets to `sg13cmos5l_IOPadOut16mA`, a chip pad cell that cannot be
+placed in a tile. `EXTRA_EXCLUDED_CELLS` now rules the pad cells out.
 [Mapped-area basis](../../evidence/ppa/two256_sram_mapped/statistics.json)
